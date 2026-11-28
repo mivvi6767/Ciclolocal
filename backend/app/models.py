@@ -45,6 +45,7 @@ class SavedPlan(Base):
 
 class DemandSignal(Base):
     __tablename__ = "demand_signals"
+    __table_args__ = (UniqueConstraint("event_key", name="uq_demand_signals_event_key"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     plan_id: Mapped[str] = mapped_column(ForeignKey("saved_plans.id"), unique=True)
@@ -54,6 +55,8 @@ class DemandSignal(Base):
     matched: Mapped[bool | None] = mapped_column(Boolean)
     period: Mapped[str] = mapped_column(String(7), index=True)
     consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    event_key: Mapped[str | None] = mapped_column(String(64))
+    market: Mapped[dict | None] = mapped_column(JSON)
 
 
 class DemandRelease(Base):

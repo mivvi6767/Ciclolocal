@@ -52,6 +52,7 @@ def test_upgrade_from_0001_keeps_existing_listing_and_plan_contract(tmp_path, mo
         "reusability",
         "free_only",
         "display_currency",
+        "discovery_channel",
     ):
         request["preferences"].pop(field)
     snapshot = {

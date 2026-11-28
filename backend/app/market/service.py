@@ -1,0 +1,328 @@
+from collections import Counter, defaultdict
+from datetime import timedelta
+from functools import lru_cache
+from pathlib import Path
+
+from sqlalchemy import select
+
+from app.catalogue.query import demo_listings
+from app.errors import ApiError
+from app.models import CatalogRecord, DemandRelease
+from app.services.demand import BUDGET_BREAKS, MINIMUM_COHORT
+from app.services.plans import local_month
+from app.services.search_evidence import GAP_OUTCOMES
+
+from .contracts import (
+    BudgetCount,
+    LiveMarketSnapshot,
+    MarketMetrics,
+    MarketOpportunity,
+    MarketOverview,
+    MarketPriceRange,
+    MarketRegion,
+    MetricGroup,
+    PublicCohort,
+    SupplyEvidence,
+)
+
+
+def budget_count(currency, band, requests):
+    first, second = BUDGET_BREAKS[currency]
+    lower, upper = {"free": (0, None), "low": (0, first), "medium": (first, second), "high": (second, None)}[
+        band
+    ]
+    return BudgetCount(
+        currency=currency, band=band, requests=requests, minimum=lower, maximum_exclusive=upper
+    )
+
+
+@lru_cache(maxsize=4)
+def read_live_snapshot(path: Path, _changed: int) -> LiveMarketSnapshot:
+    if path.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("Live snapshot exceeds permitted size")
+    return LiveMarketSnapshot.model_validate_json(path.read_bytes())
+
+
+def live_evidence(path: Path | None) -> LiveMarketSnapshot:
+    if path is None:
+        return LiveMarketSnapshot()
+    try:
+        return read_live_snapshot(path, path.stat().st_mtime_ns)
+    except (OSError, ValueError):
+        raise ApiError("unavailable", 503) from None
+
+
+def demo_cohorts(db, regions):
+    rows = {}
+    for record in db.scalars(select(CatalogRecord).where(CatalogRecord.kind == "market_baseline")):
+        cell = PublicCohort.model_validate(record.data)
+        rows[(cell.country, cell.region.id, cell.category, cell.period)] = cell
+    for release in db.scalars(select(DemandRelease)):
+        for group in release.groups:
+            if group["requests"] < MINIMUM_COHORT:
+                continue
+            region = group["region_id"]
+            cell = PublicCohort(
+                country=group.get("country", "CR"),
+                region=MarketRegion(id=region, name=group.get("region_label") or regions.get(region, region)),
+                category=group["category"],
+                period=release.period,
+                requests=group["requests"],
+                outcomes=group.get("outcomes"),
+                budgets=[budget_count(**item) for item in group.get("budgets", [])],
+                basis="sealed_demo",
+            )
+            rows[(cell.country, region, cell.category, cell.period)] = cell
+    return list(rows.values())
+
+
+def demo_supply(db, regions, now, stale_days):
+    evidence, locations = [], {}
+    for row in demo_listings(db, now, stale_days):
+        verified = (
+            row.access_type == "retail"
+            and row.store_reference
+            and row.availability_observed_at
+            and row.stock_observation_status == "current"
+            and row.availability in {"in_stock", "out_of_stock"}
+        )
+        item = SupplyEvidence(
+            id=row.id,
+            name=row.name,
+            country="CR",
+            region=MarketRegion(id=row.region_id, name=regions[row.region_id])
+            if row.region_id in regions
+            else None,
+            category=row.category,
+            kind="community" if row.access_type != "retail" else "listing",
+            retailer=row.retailer_name,
+            site_reference=row.store_reference,
+            scope="branch" if row.store_reference else "area" if row.region_id else "unknown",
+            price=row.price_crc,
+            currency="CRC" if row.price_crc is not None else None,
+            unit="pack",
+            pack_quantity=row.pack_quantity,
+            unit_kind=row.unit_kind,
+            access=row.access_type,
+            price_status=row.price_status,
+            stock="confirmed"
+            if verified
+            else "outdated"
+            if row.stock_observation_status == "stale"
+            else "unknown",
+            availability=row.availability if verified else None,
+            stock_units=row.stock_units if verified else None,
+            observed_at=row.price_observed_at.date() if row.price_observed_at else None,
+            stock_observed_at=row.availability_observed_at.date() if row.availability_observed_at else None,
+            source=row.source_label or row.source,
+            source_url=row.source_url,
+            is_sample=True,
+        )
+        evidence.append(item)
+        if row.store_reference and row.retailer_name and row.access_type == "retail":
+            key = (row.store_reference, row.retailer_name, row.region_id)
+            locations.setdefault(
+                key,
+                SupplyEvidence(
+                    id="location-" + row.id,
+                    name={"en": row.retailer_name, "es": row.retailer_name},
+                    country="CR",
+                    region=item.region,
+                    kind="retailer",
+                    retailer=row.retailer_name,
+                    site_reference=row.store_reference,
+                    scope="branch",
+                    observed_at=item.observed_at,
+                    source=item.source,
+                    source_url=item.source_url,
+                    is_sample=True,
+                ),
+            )
+    return [*evidence, *locations.values()]
+
+
+def totals(cells):
+    if not cells or any(cell.outcomes is None for cell in cells):
+        return None, None, None
+    outcomes = Counter()
+    for cell in cells:
+        outcomes.update(cell.outcomes)
+    suitable, gap = outcomes["suitable"], sum(outcomes[key] for key in GAP_OUTCOMES)
+    return (suitable, gap, dict(outcomes)) if suitable + gap else (None, None, dict(outcomes))
+
+
+def series(cells, group):
+    groups = defaultdict(list)
+    for cell in cells:
+        groups[group(cell)].append(cell)
+    result = []
+    for (id_, label), group_cells in sorted(groups.items()):
+        suitable, gap, _ = totals(group_cells)
+        result.append(
+            MetricGroup(
+                id=id_,
+                label=label,
+                requests=sum(cell.requests for cell in group_cells),
+                suitable=suitable,
+                without_suitable=gap,
+            )
+        )
+    return result
+
+
+def prices_for(supply):
+    prices = defaultdict(list)
+    for row in supply:
+        if row.kind == "listing" and all(
+            value is not None
+            for value in (row.category, row.currency, row.pack_quantity, row.unit_kind, row.price)
+        ):
+            prices[(row.category, row.currency, row.pack_quantity, row.unit_kind)].append(row.price)
+    return [
+        MarketPriceRange(
+            category=category,
+            currency=currency,
+            pack_quantity=count,
+            unit_kind=unit,
+            minimum=min(values),
+            maximum=max(values),
+            observations=len(values),
+        )
+        for (category, currency, count, unit), values in sorted(prices.items())
+    ]
+
+
+def opportunities_for(cells, supply):
+    by_market = defaultdict(list)
+    for cell in cells:
+        by_market[(cell.region.id, cell.category)].append(cell)
+    result = []
+    for (region, category), group in by_market.items():
+        _, gap, outcomes = totals(group)
+        evidence = [
+            row for row in supply if row.region and row.region.id == region and row.category == category
+        ]
+        if evidence and not gap:
+            continue
+        result.append(
+            MarketOpportunity(
+                id=f"{region}:{category}",
+                region=group[0].region,
+                country=group[0].country,
+                category=category,
+                start=min(cell.period for cell in group),
+                end=max(cell.period for cell in group),
+                requests=sum(cell.requests for cell in group),
+                without_suitable=gap,
+                outside_budget=outcomes.get("outside_budget", 0) if outcomes is not None else None,
+                observed_listings=sum(row.kind != "retailer" for row in evidence) if evidence else None,
+                basis="recorded_gap" if gap and evidence else "coverage_review",
+                sources=evidence[:5],
+            )
+        )
+    return sorted(
+        result,
+        key=lambda item: (
+            item.basis != "recorded_gap",
+            -(item.without_suitable or 0),
+            -item.requests,
+            item.id,
+        ),
+    )[:25]
+
+
+def overview(db, filters, settings, now):
+    if filters.mode == "demo":
+        names = {
+            row.id: row.data["name"]
+            for row in db.scalars(select(CatalogRecord).where(CatalogRecord.kind == "region"))
+        }
+        cells = demo_cohorts(db, names)
+        supply = demo_supply(db, names, now, settings.stale_days)
+    else:
+        live = live_evidence(settings.market_live_snapshot)
+        cells = [cell for cell in live.cohorts if cell.period < local_month(now)]
+        limit = now.date() - timedelta(days=settings.stale_days)
+        supply = [
+            row.model_copy(update={"stock": "outdated", "stock_units": None, "availability": None})
+            if row.stock == "confirmed" and row.stock_observed_at < limit
+            else row
+            for row in live.supply
+            if row.observed_at <= now.date()
+            and (row.stock_observed_at is None or row.stock_observed_at <= now.date())
+        ]
+    countries_cells = [cell for cell in cells if cell.country == filters.country]
+    countries_supply = [row for row in supply if row.country == filters.country]
+    available = {
+        region.id: region
+        for region in (
+            [cell.region for cell in countries_cells] + [row.region for row in countries_supply if row.region]
+        )
+    }
+    months = sorted(
+        {cell.period for cell in countries_cells}
+        | {row.observed_at.strftime("%Y-%m") for row in countries_supply if row.observed_at}
+    )
+    start, end = (
+        filters.start or (months[0] if months else local_month(now)),
+        filters.end or (months[-1] if months else local_month(now)),
+    )
+    if not filters.start and filters.end and start > end:
+        start = end
+    if not filters.end and filters.start and start > end:
+        end = start
+    selected = filters.model_copy(update={"start": start, "end": end})
+    cells = [
+        cell
+        for cell in countries_cells
+        if start <= cell.period <= end
+        and (not filters.region or filters.region == cell.region.id)
+        and (not filters.category or filters.category == cell.category)
+    ]
+    supply = [
+        row
+        for row in countries_supply
+        if (not filters.region or (row.region and filters.region == row.region.id))
+        and (not filters.category or filters.category == row.category)
+        and (not row.observed_at or start <= row.observed_at.strftime("%Y-%m") <= end)
+    ]
+    suitable, gap, outcomes = totals(cells)
+    known = (suitable + gap) if suitable is not None else 0
+    budgets = Counter()
+    for cell in cells:
+        for item in cell.budgets:
+            budgets[(item.currency, item.band)] += item.requests
+    return MarketOverview(
+        filters=selected,
+        minimum_cohort=MINIMUM_COHORT,
+        reporting_months=months,
+        regions=sorted(available.values(), key=lambda item: item.name),
+        release_bases=sorted({cell.basis for cell in cells}),
+        metrics=MarketMetrics(
+            requests=sum(cell.requests for cell in cells) if cells else None,
+            suitable=suitable,
+            without_suitable=gap,
+            match_rate=round(100 * suitable / known, 1) if known else None,
+            listings=sum(row.kind != "retailer" for row in supply) if supply else None,
+            retailer_locations=len(
+                {
+                    (row.retailer or row.id, row.region.id if row.region else None, row.site_reference)
+                    for row in supply
+                    if row.kind == "retailer" or row.scope == "branch"
+                }
+            )
+            if supply
+            else None,
+            verified_stock_listings=sum(row.stock == "confirmed" for row in supply) if supply else None,
+            participating_localities=len({row.region.id for row in supply if row.region}) if supply else None,
+        ),
+        outcomes=outcomes,
+        trends=series(cells, lambda cell: (cell.period, cell.period)),
+        categories=series(cells, lambda cell: (cell.category, cell.category)),
+        geography=series(cells, lambda cell: (cell.region.id, cell.region.name)),
+        budgets=[budget_count(currency, band, count) for (currency, band), count in sorted(budgets.items())],
+        prices=prices_for(supply),
+        supply=supply,
+        supply_limited=not any(row.kind != "retailer" for row in supply),
+        opportunities=opportunities_for(cells, supply),
+    )

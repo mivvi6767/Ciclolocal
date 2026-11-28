@@ -7,18 +7,26 @@ from app.config import Settings
 from app.database import make_engine
 from app.models import utcnow
 from app.schemas import Period
-from app.services.demand import publish
+from app.services.demand import prune, publish
 
 
 def main():
     parser = argparse.ArgumentParser(description="Publish a closed month of fictional demand aggregates.")
-    parser.add_argument("period", help="YYYY-MM in America/Costa_Rica")
+    parser.add_argument("period", nargs="?", help="YYYY-MM in America/Costa_Rica")
+    parser.add_argument(
+        "--prune", action="store_true", help="Delete individual consented requests older than retention"
+    )
     args = parser.parse_args()
     settings = Settings()
     if not settings.demo_mode or not settings.db_url:
         raise SystemExit("Set DEMO_MODE=true and DATABASE_URL before publishing")
-    period = TypeAdapter(Period).validate_python(args.period)
+    if bool(args.period) == args.prune:
+        parser.error("Select one closed period or --prune")
     with Session(make_engine(settings.db_url)) as db:
+        if args.prune:
+            print(f"Expired individual requests removed: {prune(db, utcnow())}")
+            return
+        period = TypeAdapter(Period).validate_python(args.period)
         published = publish(db, period, utcnow())
     print("Reporting period published." if published else "Reporting period is already sealed.")
 

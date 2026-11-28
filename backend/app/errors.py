@@ -8,6 +8,7 @@ MESSAGES = {
     "forbidden": ("Esta sesión no tiene acceso.", "This session doesn’t have access."),
     "unavailable": ("El servicio no está disponible. Intenta de nuevo.", "Service unavailable. Try again."),
     "too_large": ("La solicitud es demasiado larga.", "The request is too large."),
+    "rate_limited": ("Espera un momento e inténtalo de nuevo.", "Wait a moment and try again."),
     "conflict": (
         "La solicitud cambió. Actualiza e intenta de nuevo.",
         "The request changed. Refresh and try again.",

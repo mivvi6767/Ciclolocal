@@ -222,7 +222,11 @@ def test_saved_plan_keeps_public_locality_id_and_supports_equivalent_retry(api, 
         headers={"Authorization": "Bearer " + saved["token"]},
         json={"plan_id": saved["id"], "consent": True},
     )
-    assert demand.status_code == 422
+    assert demand.status_code == 201
+    assert saved["result"]["discovery_outcome"] == "limited_coverage"
+    with Session(engine) as db:
+        signal = db.get(DemandSignal, demand.json()["id"])
+        assert signal.region_id == "gt-guatemala" and signal.market["outcome"] == "limited_coverage"
 
     input_["client_request_id"] = str(uuid4())
     input_["preferences"]["access_area"] = {"country": "CR", "query": "San Jose"}

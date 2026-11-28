@@ -2,14 +2,13 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
-from sqlalchemy import select
 
 from app.ai.assistant import assist
 from app.ai.education import GuideRequest, GuideResponse, answer
 from app.catalogue.query import ProductQuery, demo_listings, page
 from app.dependencies import DB, Token
 from app.errors import ApiError, language
-from app.models import DemandSignal, utcnow
+from app.models import utcnow
 from app.schemas import (
     BudgetInput,
     Catalog,
@@ -33,6 +32,7 @@ from app.schemas import (
 from app.services import demand, discovery, plans
 from app.services.catalog import age_status, records
 from app.services.matching import recommend, snapshot_stale
+from app.services.search_evidence import classify
 
 router = APIRouter()
 
@@ -107,7 +107,7 @@ def match(
     listings = demo_listings(
         db, now, stale_days, sample_regions=coverage.sample_regions if coverage else None
     )
-    return recommend(
+    result = recommend(
         listings,
         preferences,
         now,
@@ -116,6 +116,8 @@ def match(
         discovery.estimate(preferences.budget_input),
         discovery.display_price(preferences.display_currency),
     )
+    result.discovery_outcome = classify(result)
+    return result
 
 
 @router.post("/recommendations", response_model=Recommendations)
@@ -149,7 +151,7 @@ def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: T
 @router.get("/plans/{plan_id}", response_model=ConsumerPlan)
 def get_plan(plan_id: UUID, request: Request, db: DB, token: Token):
     row = plans.authorized_plan(db, plan_id, token, "consumer")
-    receipt = db.scalar(select(DemandSignal.id).where(DemandSignal.plan_id == row.id))
+    receipt = demand.receipt_for_plan(db, row)
     data = plans.plan_data(row)
     now = utcnow()
     stale_days = request.app.state.settings.stale_days

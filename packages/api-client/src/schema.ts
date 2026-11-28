@@ -327,6 +327,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_analytics_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_v1_analytics_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports */
+        get: operations["reports_api_v1_reports_get"];
+        put?: never;
+        /** Save Report */
+        post: operations["save_report_api_v1_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reopen Report */
+        get: operations["reopen_report_api_v1_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -344,6 +413,25 @@ export interface components {
             query?: string | null;
             /** Radius Km */
             radius_km?: number | null;
+        };
+        /** BudgetCount */
+        BudgetCount: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR";
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "free" | "low" | "medium" | "high";
+            /** Requests */
+            requests: number;
+            /** Minimum */
+            minimum?: string | null;
+            /** Maximum Exclusive */
+            maximum_exclusive?: string | null;
         };
         /** BudgetEstimate */
         BudgetEstimate: {
@@ -718,6 +806,8 @@ export interface components {
             variant_id?: string | null;
             /** Retailer Name */
             retailer_name?: string | null;
+            /** Store Reference */
+            store_reference?: string | null;
             /** Brand */
             brand?: string | null;
             /** Variant Label */
@@ -797,6 +887,254 @@ export interface components {
             country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
             /** Query */
             query: string;
+        };
+        /** MarketAnswer */
+        MarketAnswer: {
+            /** Text */
+            text: string;
+            /** Basis */
+            basis: string;
+            /** Next Action */
+            next_action: string;
+            /** Source Ids */
+            source_ids: string[];
+            /** Sources */
+            sources: components["schemas"]["SupplyEvidence"][];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reviewed" | "assisted";
+        };
+        /** MarketFilter */
+        MarketFilter: {
+            /**
+             * Mode
+             * @default demo
+             * @enum {string}
+             */
+            mode: "demo" | "live";
+            /**
+             * Country
+             * @default CR
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Region */
+            region?: string | null;
+            /** Category */
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure") | null;
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+        };
+        /** MarketMetrics */
+        MarketMetrics: {
+            /** Requests */
+            requests: number | null;
+            /** Suitable */
+            suitable: number | null;
+            /** Without Suitable */
+            without_suitable: number | null;
+            /** Match Rate */
+            match_rate: number | null;
+            /** Listings */
+            listings: number | null;
+            /** Retailer Locations */
+            retailer_locations: number | null;
+            /** Verified Stock Listings */
+            verified_stock_listings: number | null;
+            /** Participating Localities */
+            participating_localities: number | null;
+        };
+        /** MarketOpportunity */
+        MarketOpportunity: {
+            /** Id */
+            id: string;
+            region: components["schemas"]["MarketRegion"];
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure";
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Requests */
+            requests: number;
+            /** Without Suitable */
+            without_suitable: number | null;
+            /** Outside Budget */
+            outside_budget: number | null;
+            /** Observed Listings */
+            observed_listings: number | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "recorded_gap" | "coverage_review";
+            /** Sources */
+            sources: components["schemas"]["SupplyEvidence"][];
+        };
+        /** MarketOverview */
+        MarketOverview: {
+            filters: components["schemas"]["MarketFilter"];
+            /** Minimum Cohort */
+            minimum_cohort: number;
+            /** Reporting Months */
+            reporting_months: string[];
+            /** Regions */
+            regions: components["schemas"]["MarketRegion"][];
+            /** Release Bases */
+            release_bases: ("fictional_baseline" | "sealed_demo" | "sealed_live")[];
+            metrics: components["schemas"]["MarketMetrics"];
+            /** Outcomes */
+            outcomes: {
+                [key: string]: number;
+            } | null;
+            /** Trends */
+            trends: components["schemas"]["MetricGroup"][];
+            /** Categories */
+            categories: components["schemas"]["MetricGroup"][];
+            /** Geography */
+            geography: components["schemas"]["MetricGroup"][];
+            /** Budgets */
+            budgets: components["schemas"]["BudgetCount"][];
+            /** Prices */
+            prices: components["schemas"]["MarketPriceRange"][];
+            /** Supply */
+            supply: components["schemas"]["SupplyEvidence"][];
+            /** Supply Limited */
+            supply_limited: boolean;
+            /** Opportunities */
+            opportunities: components["schemas"]["MarketOpportunity"][];
+        };
+        /** MarketPriceRange */
+        MarketPriceRange: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other";
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR";
+            /** Pack Quantity */
+            pack_quantity: number;
+            /** Unit Kind */
+            unit_kind: string;
+            /** Minimum */
+            minimum: string;
+            /** Maximum */
+            maximum: string;
+            /** Observations */
+            observations: number;
+        };
+        /** MarketQuestion */
+        MarketQuestion: {
+            filters: components["schemas"]["MarketFilter"];
+            /** Question */
+            question: string;
+        };
+        /** MarketRegion */
+        MarketRegion: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** MarketReportCreated */
+        MarketReportCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "opportunity" | "distribution" | "overview";
+            filters: components["schemas"]["MarketFilter"];
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            snapshot: components["schemas"]["MarketOverview"];
+            /** Token */
+            token: string;
+        };
+        /** MarketReportRequest */
+        MarketReportRequest: {
+            /**
+             * Client Request Id
+             * Format: uuid
+             */
+            client_request_id: string;
+            filters: components["schemas"]["MarketFilter"];
+            /**
+             * Purpose
+             * @default overview
+             * @enum {string}
+             */
+            purpose: "opportunity" | "distribution" | "overview";
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+        };
+        /** MarketReportSummary */
+        MarketReportSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "opportunity" | "distribution" | "overview";
+            filters: components["schemas"]["MarketFilter"];
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+        };
+        /** MarketSavedReport */
+        MarketSavedReport: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "opportunity" | "distribution" | "overview";
+            filters: components["schemas"]["MarketFilter"];
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            snapshot: components["schemas"]["MarketOverview"];
         };
         /** Material */
         Material: {
@@ -878,6 +1216,19 @@ export interface components {
             /** Reasons */
             reasons: string[];
         };
+        /** MetricGroup */
+        MetricGroup: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Requests */
+            requests: number;
+            /** Suitable */
+            suitable?: number | null;
+            /** Without Suitable */
+            without_suitable?: number | null;
+        };
         /** Opportunity */
         Opportunity: {
             /**
@@ -939,6 +1290,8 @@ export interface components {
             budget_input?: components["schemas"]["BudgetInput-Input"] | null;
             /** Cost Basis */
             cost_basis?: "one_pack" | null;
+            /** Discovery Channel */
+            discovery_channel?: "assistant" | null;
         };
         /** Preferences */
         "Preferences-Output": {
@@ -984,6 +1337,8 @@ export interface components {
             budget_input?: components["schemas"]["BudgetInput-Output"] | null;
             /** Cost Basis */
             cost_basis?: "one_pack" | null;
+            /** Discovery Channel */
+            discovery_channel?: "assistant" | null;
         };
         /** ProductOption */
         ProductOption: {
@@ -1124,6 +1479,8 @@ export interface components {
              * @enum {string}
              */
             outcome: "matched" | "unmatched" | "uncertain";
+            /** Discovery Outcome */
+            discovery_outcome?: ("suitable" | "no_suitable_option" | "outside_budget" | "availability_unknown" | "limited_coverage" | "location_unresolved" | "provider_unavailable" | "unknown") | null;
             coverage?: components["schemas"]["SearchCoverage"] | null;
             budget_estimate?: components["schemas"]["BudgetEstimate"] | null;
             /**
@@ -1272,6 +1629,69 @@ export interface components {
             region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo";
             /** Source */
             source: string;
+        };
+        /** SupplyEvidence */
+        SupplyEvidence: {
+            /** Id */
+            id: string;
+            name: components["schemas"]["LocalText"];
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            region?: components["schemas"]["MarketRegion"] | null;
+            /** Category */
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "retailer" | "listing" | "community";
+            /** Retailer */
+            retailer?: string | null;
+            /** Site Reference */
+            site_reference?: string | null;
+            /**
+             * Scope
+             * @default unknown
+             * @enum {string}
+             */
+            scope: "branch" | "chain" | "area" | "unknown";
+            /** Price */
+            price?: string | null;
+            /** Currency */
+            currency?: ("BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR") | null;
+            /** Unit */
+            unit?: "pack" | null;
+            /** Pack Quantity */
+            pack_quantity?: number | null;
+            /** Unit Kind */
+            unit_kind?: string | null;
+            /** Price Status */
+            price_status?: ("current" | "stale" | "unverified" | "unknown" | "conditional" | "expired") | null;
+            /**
+             * Stock
+             * @default unknown
+             * @enum {string}
+             */
+            stock: "confirmed" | "outdated" | "unknown";
+            /** Availability */
+            availability?: ("in_stock" | "out_of_stock") | null;
+            /** Stock Units */
+            stock_units?: number | null;
+            /** Access */
+            access?: ("retail" | "donated" | "subsidized") | null;
+            /** Observed At */
+            observed_at?: string | null;
+            /** Stock Observed At */
+            stock_observed_at?: string | null;
+            /** Source */
+            source: string;
+            /** Source Url */
+            source_url?: string | null;
+            /** Is Sample */
+            is_sample: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1888,6 +2308,159 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_analytics_overview_get: {
+        parameters: {
+            query?: {
+                mode?: "demo" | "live";
+                country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+                region?: string | null;
+                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure") | null;
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_analytics_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reports_api_v1_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketReportSummary"][];
+                };
+            };
+        };
+    };
+    save_report_api_v1_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketReportCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_report_api_v1_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketSavedReport"];
                 };
             };
             /** @description Validation Error */

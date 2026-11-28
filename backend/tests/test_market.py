@@ -1,0 +1,229 @@
+import json
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.ai.mock import MockProvider
+from app.main import create_app
+from app.models import DemandSignal, utcnow
+from app.services.demand import prune, publish
+
+PREFIX = "/api/v1"
+CLOSED = "2025-08"
+AFTER_CLOSE = datetime(2025, 9, 1, 12, tzinfo=UTC)
+
+
+def auth(token):
+    return {"Authorization": "Bearer " + token, "Accept-Language": "en"}
+
+
+def role(api, name="business"):
+    return auth(api.post(PREFIX + "/demo/session", json={"role": name}).json()["token"])
+
+
+def market(api, headers, **params):
+    response = api.get(PREFIX + "/analytics/overview", headers=headers, params=params)
+    assert response.status_code == 200, response.json()
+    return response.json()
+
+
+def plan(api, session, **changes):
+    created = api.post(
+        PREFIX + "/plans",
+        headers=session,
+        json={
+            "client_request_id": str(uuid4()),
+            "preferences": {
+                "region_id": "sample-santa-cruz",
+                "category": "disposable_pad",
+                "cost_basis": "one_pack",
+                "budget_crc": 300,
+                **changes,
+            },
+        },
+    )
+    assert created.status_code == 201
+    return created.json()
+
+
+def contribute(api, saved, consent=True):
+    return api.post(
+        PREFIX + "/demand",
+        headers=auth(saved["token"]),
+        json={"plan_id": saved["id"], "consent": consent},
+    )
+
+
+def test_market_counts_and_filters_use_released_rows_and_supply_evidence(api):
+    operator = role(api)
+    overview = market(api, operator)
+    assert overview["metrics"]["requests"] == sum(row["requests"] for row in overview["trends"])
+    assert overview["metrics"]["requests"] == sum(row["requests"] for row in overview["geography"])
+    assert overview["opportunities"] and overview["metrics"]["listings"]
+    assert all(row["stock_units"] is None for row in overview["supply"] if row["kind"] == "retailer")
+    assert all(row["scope"] == "branch" for row in overview["supply"] if row["stock"] == "confirmed")
+    assert len({row["currency"] for row in overview["budgets"]}) == 2
+    subset = market(api, operator, region="sample-santa-cruz", category="disposable_pad")
+    assert subset["metrics"]["requests"] < overview["metrics"]["requests"]
+    match = subset["metrics"]
+    assert match["match_rate"] == round(
+        100 * match["suitable"] / (match["suitable"] + match["without_suitable"]), 1
+    )
+    assert all(row["category"] == "disposable_pad" for row in subset["prices"])
+    one_month = market(api, operator, start=subset["filters"]["end"], end=subset["filters"]["end"])
+    assert len(one_month["trends"]) == 1
+    guatemala = market(api, operator, country="GT")
+    assert guatemala["metrics"]["requests"] and guatemala["metrics"]["listings"] is None
+    assert guatemala["outcomes"] == {"limited_coverage": guatemala["metrics"]["requests"]}
+    belize = market(api, operator, country="BZ")
+    assert belize["metrics"]["requests"] is None
+    live = market(api, operator, mode="live")
+    assert live["metrics"]["requests"] is None and not live["supply"] and live["supply_limited"]
+    assert api.get(PREFIX + "/analytics/overview", headers=role(api, "consumer")).status_code == 403
+
+
+def test_live_read_uses_only_approved_snapshot_and_masks_stale_stock(settings, engine, tmp_path):
+    filename = tmp_path / "market.json"
+    today = utcnow().date().isoformat()
+    stock_date = (utcnow().date() - timedelta(days=60)).isoformat()
+    common = {
+        "country": "CR",
+        "is_sample": False,
+        "source": "Controlled test source",
+        "source_url": "https://example.org/observation",
+        "observed_at": today,
+        "name": {"en": "Controlled test outlet", "es": "Comercio de prueba"},
+    }
+    content = {
+        "publication_approved": True,
+        "reviewed_on": today,
+        "cohorts": [
+            {
+                "country": "CR",
+                "region": {"id": "cr-test", "name": "Test area"},
+                "category": "tampon",
+                "period": CLOSED,
+                "requests": 10,
+                "outcomes": {"limited_coverage": 10},
+                "basis": "sealed_live",
+            }
+        ],
+        "supply": [
+            {**common, "id": "test-live-location", "kind": "retailer", "scope": "branch"},
+            {
+                **common,
+                "id": "test-live-stock",
+                "kind": "listing",
+                "category": "tampon",
+                "scope": "branch",
+                "stock": "confirmed",
+                "stock_observed_at": stock_date,
+                "stock_units": 18,
+                "availability": "in_stock",
+                "price": "2000",
+                "currency": "CRC",
+                "unit": "pack",
+                "pack_quantity": 12,
+                "unit_kind": "tampon",
+            },
+        ],
+    }
+    filename.write_text(json.dumps(content), encoding="utf-8")
+    with TestClient(create_app(settings.model_copy(update={"market_live_snapshot": filename}))) as api:
+        business = role(api)
+        live = market(api, business, mode="live")
+        assert live["metrics"]["requests"] == 10 and live["metrics"]["listings"] == 1
+        assert live["metrics"]["verified_stock_listings"] == 0
+        assert live["supply"][1]["stock"] == "outdated" and live["supply"][1]["stock_units"] is None
+        assert all(not row["is_sample"] for row in live["supply"])
+        assert all(row["is_sample"] for row in market(api, business)["supply"])
+        content["supply"][0]["is_sample"] = True
+        filename.write_text(json.dumps(content), encoding="utf-8")
+        result = api.get(PREFIX + "/analytics/overview", headers=business, params={"mode": "live"})
+        assert result.status_code == 503
+
+
+def test_one_discovery_event_for_retries_across_manual_and_guide_plans(api, engine):
+    session = role(api, "consumer")
+    first = plan(api, session)
+    assert first["result"]["discovery_outcome"] == "outside_budget"
+    assert contribute(api, first, False).status_code == 422
+    guide = api.post(PREFIX + "/guide", json={"message": "How do I use a pad?"})
+    assert guide.status_code == 200
+    with Session(engine) as db:
+        assert db.scalar(select(func.count()).select_from(DemandSignal)) == 0
+    a = contribute(api, first).json()
+    second = plan(api, session, discovery_channel="assistant")
+    b = contribute(api, second).json()
+    assert a == b
+    with Session(engine) as db:
+        event = db.get(DemandSignal, a["id"])
+        assert event.market["budget_band"] == "low" and "budget_crc" not in event.market
+        assert event.market["channel"] == "manual"
+        assert db.scalar(select(func.count()).select_from(DemandSignal)) == 1
+    foreign = plan(api, role(api, "consumer"))
+    assert api.delete(PREFIX + "/demand/" + a["id"], headers=auth(foreign["token"])).status_code == 404
+    assert api.delete(PREFIX + "/demand/" + a["id"], headers=auth(second["token"])).status_code == 204
+
+
+def test_sealing_hides_small_cells_and_incomplete_partitions(api, engine):
+    business = role(api)
+    receipts = [
+        contribute(api, plan(api, role(api, "consumer"), discovery_channel="assistant")).json()["id"]
+        for _ in range(10)
+    ]
+    other = contribute(api, plan(api, role(api, "consumer"), region_id="sample-liberia")).json()["id"]
+    with Session(engine) as db:
+        for id_ in [*receipts, other]:
+            event = db.get(DemandSignal, id_)
+            event.period = CLOSED
+            event.consent_at = datetime(2025, 8, 12, tzinfo=UTC)
+            if id_ == receipts[-1]:
+                event.market = {**event.market, "outcome": "availability_unknown"}
+        db.commit()
+        assert market(api, business, start=CLOSED, end=CLOSED)["metrics"]["requests"] is None
+        assert publish(db, CLOSED, AFTER_CLOSE)
+        assert not publish(db, CLOSED, AFTER_CLOSE)
+    result = market(api, business, start=CLOSED, end=CLOSED)
+    assert result["release_bases"] == ["sealed_demo"]
+    assert result["metrics"]["requests"] == 10 and result["outcomes"] is None
+    assert result["metrics"]["without_suitable"] is None and len(result["geography"]) == 1
+    assert result["budgets"][0]["requests"] == 10
+    with Session(engine) as db:
+        assert prune(db, AFTER_CLOSE + timedelta(days=181)) == 11
+    assert market(api, business, start=CLOSED, end=CLOSED) == result
+
+
+def test_report_persistence_ownership_and_assistant_bounds(settings, engine):
+    mock = MockProvider('{"id":"supply"}', '{"id":"invented"}')
+    with TestClient(create_app(settings, mock)) as api:
+        owner, other = role(api), role(api)
+        evidence = market(api, owner)
+        opportunity = evidence["opportunities"][0]
+        request = {
+            "filters": evidence["filters"],
+            "client_request_id": str(uuid4()),
+            "purpose": "opportunity",
+            "opportunity_id": opportunity["id"],
+        }
+        response = api.post(PREFIX + "/reports", json=request, headers=owner)
+        assert response.status_code == 201
+        saved = response.json()
+        assert api.post(PREFIX + "/reports", json=request, headers=owner).json() == saved
+        assert api.get(PREFIX + "/reports", headers=other).json() == []
+        assert api.get(PREFIX + "/reports", headers=owner).json()[0]["id"] == saved["id"]
+        route = PREFIX + "/reports/" + saved["id"]
+        assert api.get(route, headers=other).status_code == 404
+        assert api.get(route, headers=auth(saved["token"])).json()["snapshot"] == saved["snapshot"]
+        question = {
+            "filters": {"mode": "demo"},
+            "question": "Which areas have unmet requests? Private marker F1D2.",
+        }
+        answer = api.post(PREFIX + "/analytics/assistant", json=question, headers=owner).json()
+        assert answer["mode"] == "assisted" and "observed barrier" in answer["text"]
+        assert "F1D2" not in json.dumps(mock.calls)
+        answer = api.post(PREFIX + "/analytics/assistant", json=question, headers=owner).json()
+        assert answer["mode"] == "reviewed"

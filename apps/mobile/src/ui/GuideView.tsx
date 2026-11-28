@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import type { Language } from "@ciclolocal/api-client";
+import type { API, Language } from "@ciclolocal/api-client";
 import type { GuideModel } from "../features/useGuide";
 import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
 import { Body, Button, Card, Heading, Input, Status, styles as common } from "./primitives";
 
-export function GuideView({ language, model }: { language: Language; model: GuideModel }) {
+export function GuideView({ language, model, onDiscover }: {
+  language: Language; model: GuideModel; onDiscover: (category?: API["Listing"]["category"] | null) => void;
+}) {
   const { turns, send, busy, clear } = model;
   const [question, setQuestion] = useState("");
   const text = discoveryCopy(language);
@@ -31,6 +33,11 @@ export function GuideView({ language, model }: { language: Language; model: Guid
             <Button secondary onPress={() => void Linking.openURL(card.source.url)}>{text.source + " · " + card.source.title}</Button>
           </View>
         </View>)}
+        {turn.answer.product_context && <View style={common.row}>
+          <Button secondary onPress={() => onDiscover(turn.answer?.product_context)}>{
+            language === "es" ? "Buscar este tipo de producto" : "Find this type of product"
+          }</Button>
+        </View>}
       </Card>}
       {turn.error && <>
         <Status kind="error">{turn.error}</Status>

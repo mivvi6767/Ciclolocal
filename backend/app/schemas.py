@@ -6,6 +6,16 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Language = Literal["es", "en"]
+DiscoveryOutcome = Literal[
+    "suitable",
+    "no_suitable_option",
+    "outside_budget",
+    "availability_unknown",
+    "limited_coverage",
+    "location_unresolved",
+    "provider_unavailable",
+    "unknown",
+]
 Role = Literal["consumer", "business"]
 RegionID = Literal["sample-santa-cruz", "sample-nicoya", "sample-liberia", "sample-tamarindo"]
 Category = Literal[
@@ -79,6 +89,7 @@ class Listing(Sample):
     source: str
     variant_id: str | None = None
     retailer_name: str | None = None
+    store_reference: str | None = None
     brand: str | None = None
     variant_label: str | None = None
     reusable: bool | None = None
@@ -182,6 +193,7 @@ class Preferences(Contract):
     access_area: AccessArea | None = None
     budget_input: BudgetInput | None = None
     cost_basis: Literal["one_pack"] | None = None
+    discovery_channel: Literal["assistant"] | None = None
 
     @model_validator(mode="after")
     def validate_input(self):
@@ -216,6 +228,7 @@ class Recommendations(Sample):
     community: list[ProductOption]
     alternatives: list[Category]
     outcome: Literal["matched", "unmatched", "uncertain"]
+    discovery_outcome: DiscoveryOutcome | None = None
     coverage: SearchCoverage | None = None
     budget_estimate: BudgetEstimate | None = None
     budget_conversion_unavailable: bool = False

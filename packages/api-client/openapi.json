@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal Demo API",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "paths": {
     "/health": {
@@ -1164,6 +1164,309 @@
           }
         }
       }
+    },
+    "/api/v1/analytics/overview": {
+      "get": {
+        "summary": "Overview",
+        "operationId": "overview_api_v1_analytics_overview_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "demo",
+                "live"
+              ],
+              "type": "string",
+              "default": "demo",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "BZ",
+                "GT",
+                "HN",
+                "SV",
+                "NI",
+                "CR",
+                "PA"
+              ],
+              "type": "string",
+              "default": "CR",
+              "title": "Country"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "disposable_pad",
+                    "reusable_pad",
+                    "tampon",
+                    "menstrual_cup",
+                    "menstrual_disc",
+                    "period_underwear",
+                    "pantyliner",
+                    "other",
+                    "either",
+                    "unsure"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/assistant": {
+      "post": {
+        "summary": "Ask",
+        "operationId": "ask_api_v1_analytics_assistant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports": {
+      "get": {
+        "summary": "Reports",
+        "operationId": "reports_api_v1_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MarketReportSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Reports Api V1 Reports Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Save Report",
+        "operationId": "save_report_api_v1_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketReportCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/{report_id}": {
+      "get": {
+        "summary": "Reopen Report",
+        "operationId": "reopen_report_api_v1_reports__report_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketSavedReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1227,6 +1530,71 @@
           "country"
         ],
         "title": "AccessArea"
+      },
+      "BudgetCount": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "free",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Band"
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 10.0,
+            "title": "Requests"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum_exclusive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum Exclusive"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "currency",
+          "band",
+          "requests"
+        ],
+        "title": "BudgetCount"
       },
       "BudgetEstimate": {
         "properties": {
@@ -2369,6 +2737,17 @@
             ],
             "title": "Retailer Name"
           },
+          "store_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Reference"
+          },
           "brand": {
             "anyOf": [
               {
@@ -2762,6 +3141,807 @@
         ],
         "title": "LocalitySearch"
       },
+      "MarketAnswer": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          },
+          "next_action": {
+            "type": "string",
+            "title": "Next Action"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyEvidence"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "assisted"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "basis",
+          "next_action",
+          "source_ids",
+          "sources",
+          "mode"
+        ],
+        "title": "MarketAnswer"
+      },
+      "MarketFilter": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode",
+            "default": "demo"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country",
+            "default": "CR"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable_pad",
+                  "reusable_pad",
+                  "tampon",
+                  "menstrual_cup",
+                  "menstrual_disc",
+                  "period_underwear",
+                  "pantyliner",
+                  "other",
+                  "either",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MarketFilter"
+      },
+      "MarketMetrics": {
+        "properties": {
+          "requests": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requests"
+          },
+          "suitable": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suitable"
+          },
+          "without_suitable": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Without Suitable"
+          },
+          "match_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Rate"
+          },
+          "listings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listings"
+          },
+          "retailer_locations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retailer Locations"
+          },
+          "verified_stock_listings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Stock Listings"
+          },
+          "participating_localities": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participating Localities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requests",
+          "suitable",
+          "without_suitable",
+          "match_rate",
+          "listings",
+          "retailer_locations",
+          "verified_stock_listings",
+          "participating_localities"
+        ],
+        "title": "MarketMetrics"
+      },
+      "MarketOpportunity": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "region": {
+            "$ref": "#/components/schemas/MarketRegion"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "menstrual_disc",
+              "period_underwear",
+              "pantyliner",
+              "other",
+              "either",
+              "unsure"
+            ],
+            "title": "Category"
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "title": "End"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "without_suitable": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Without Suitable"
+          },
+          "outside_budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outside Budget"
+          },
+          "observed_listings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Listings"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "recorded_gap",
+              "coverage_review"
+            ],
+            "title": "Basis"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyEvidence"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "region",
+          "country",
+          "category",
+          "start",
+          "end",
+          "requests",
+          "without_suitable",
+          "outside_budget",
+          "observed_listings",
+          "basis",
+          "sources"
+        ],
+        "title": "MarketOpportunity"
+      },
+      "MarketOverview": {
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/MarketFilter"
+          },
+          "minimum_cohort": {
+            "type": "integer",
+            "title": "Minimum Cohort"
+          },
+          "reporting_months": {
+            "items": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+            },
+            "type": "array",
+            "title": "Reporting Months"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/MarketRegion"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "release_bases": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "fictional_baseline",
+                "sealed_demo",
+                "sealed_live"
+              ]
+            },
+            "type": "array",
+            "title": "Release Bases"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/MarketMetrics"
+          },
+          "outcomes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "suitable",
+                    "no_suitable_option",
+                    "outside_budget",
+                    "availability_unknown",
+                    "limited_coverage",
+                    "location_unresolved",
+                    "provider_unavailable",
+                    "unknown"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcomes"
+          },
+          "trends": {
+            "items": {
+              "$ref": "#/components/schemas/MetricGroup"
+            },
+            "type": "array",
+            "title": "Trends"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/MetricGroup"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "geography": {
+            "items": {
+              "$ref": "#/components/schemas/MetricGroup"
+            },
+            "type": "array",
+            "title": "Geography"
+          },
+          "budgets": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetCount"
+            },
+            "type": "array",
+            "title": "Budgets"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/MarketPriceRange"
+            },
+            "type": "array",
+            "title": "Prices"
+          },
+          "supply": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyEvidence"
+            },
+            "type": "array",
+            "title": "Supply"
+          },
+          "supply_limited": {
+            "type": "boolean",
+            "title": "Supply Limited"
+          },
+          "opportunities": {
+            "items": {
+              "$ref": "#/components/schemas/MarketOpportunity"
+            },
+            "type": "array",
+            "title": "Opportunities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filters",
+          "minimum_cohort",
+          "reporting_months",
+          "regions",
+          "release_bases",
+          "metrics",
+          "outcomes",
+          "trends",
+          "categories",
+          "geography",
+          "budgets",
+          "prices",
+          "supply",
+          "supply_limited",
+          "opportunities"
+        ],
+        "title": "MarketOverview"
+      },
+      "MarketPriceRange": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "menstrual_disc",
+              "period_underwear",
+              "pantyliner",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "pack_quantity": {
+            "type": "integer",
+            "title": "Pack Quantity"
+          },
+          "unit_kind": {
+            "type": "string",
+            "title": "Unit Kind"
+          },
+          "minimum": {
+            "type": "string",
+            "title": "Minimum"
+          },
+          "maximum": {
+            "type": "string",
+            "title": "Maximum"
+          },
+          "observations": {
+            "type": "integer",
+            "title": "Observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "currency",
+          "pack_quantity",
+          "unit_kind",
+          "minimum",
+          "maximum",
+          "observations"
+        ],
+        "title": "MarketPriceRange"
+      },
+      "MarketQuestion": {
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/MarketFilter"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filters",
+          "question"
+        ],
+        "title": "MarketQuestion"
+      },
+      "MarketRegion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "MarketRegion"
+      },
+      "MarketReportCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "opportunity",
+              "distribution",
+              "overview"
+            ],
+            "title": "Purpose"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/MarketFilter"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/MarketOverview"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "purpose",
+          "filters",
+          "snapshot",
+          "token"
+        ],
+        "title": "MarketReportCreated"
+      },
+      "MarketReportRequest": {
+        "properties": {
+          "client_request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Request Id"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/MarketFilter"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "opportunity",
+              "distribution",
+              "overview"
+            ],
+            "title": "Purpose",
+            "default": "overview"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client_request_id",
+          "filters"
+        ],
+        "title": "MarketReportRequest"
+      },
+      "MarketReportSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "opportunity",
+              "distribution",
+              "overview"
+            ],
+            "title": "Purpose"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/MarketFilter"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "purpose",
+          "filters"
+        ],
+        "title": "MarketReportSummary"
+      },
+      "MarketSavedReport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "opportunity",
+              "distribution",
+              "overview"
+            ],
+            "title": "Purpose"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/MarketFilter"
+          },
+          "opportunity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opportunity Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/MarketOverview"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "purpose",
+          "filters",
+          "snapshot"
+        ],
+        "title": "MarketSavedReport"
+      },
       "Material": {
         "properties": {
           "is_sample": {
@@ -3054,6 +4234,52 @@
         ],
         "title": "MaterialOption"
       },
+      "MetricGroup": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "suitable": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suitable"
+          },
+          "without_suitable": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Without Suitable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "requests"
+        ],
+        "title": "MetricGroup"
+      },
       "Opportunity": {
         "properties": {
           "region_id": {
@@ -3337,6 +4563,18 @@
               }
             ],
             "title": "Cost Basis"
+          },
+          "discovery_channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "assistant"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discovery Channel"
           }
         },
         "additionalProperties": false,
@@ -3578,6 +4816,18 @@
               }
             ],
             "title": "Cost Basis"
+          },
+          "discovery_channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "assistant"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discovery Channel"
           }
         },
         "additionalProperties": false,
@@ -3957,6 +5207,27 @@
               "uncertain"
             ],
             "title": "Outcome"
+          },
+          "discovery_outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "suitable",
+                  "no_suitable_option",
+                  "outside_budget",
+                  "availability_unknown",
+                  "limited_coverage",
+                  "location_unresolved",
+                  "provider_unavailable",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discovery Outcome"
           },
           "coverage": {
             "anyOf": [
@@ -4391,6 +5662,301 @@
           "source"
         ],
         "title": "Supplier"
+      },
+      "SupplyEvidence": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketRegion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable_pad",
+                  "reusable_pad",
+                  "tampon",
+                  "menstrual_cup",
+                  "menstrual_disc",
+                  "period_underwear",
+                  "pantyliner",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "retailer",
+              "listing",
+              "community"
+            ],
+            "title": "Kind"
+          },
+          "retailer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retailer"
+          },
+          "site_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Reference"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "branch",
+              "chain",
+              "area",
+              "unknown"
+            ],
+            "title": "Scope",
+            "default": "unknown"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BZD",
+                  "GTQ",
+                  "HNL",
+                  "USD",
+                  "NIO",
+                  "CRC",
+                  "PAB",
+                  "MXN",
+                  "CAD",
+                  "EUR"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "pack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "pack_quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Quantity"
+          },
+          "unit_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Kind"
+          },
+          "price_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "stale",
+                  "unverified",
+                  "unknown",
+                  "conditional",
+                  "expired"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Status"
+          },
+          "stock": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "outdated",
+              "unknown"
+            ],
+            "title": "Stock",
+            "default": "unknown"
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "in_stock",
+                  "out_of_stock"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "stock_units": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Units"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "retail",
+                  "donated",
+                  "subsidized"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "stock_observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Observed At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "country",
+          "kind",
+          "source",
+          "is_sample"
+        ],
+        "title": "SupplyEvidence"
       },
       "ValidationError": {
         "properties": {

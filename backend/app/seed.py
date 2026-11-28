@@ -8,12 +8,15 @@ from app.catalogue.ingest import import_bytes
 from app.catalogue.legacy import SAMPLE_SOURCE, seed_listing, seed_source
 from app.config import Settings
 from app.database import make_engine
+from app.market.contracts import PublicCohort
+from app.market.service import budget_count
 from app.models import CatalogRecord, utcnow
 from app.schemas import DemandBucket, Material, Region, Supplier
 from app.services.plans import insert_once, local_month
 
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "data" / "seed" / "demo.json"
 CATALOGUE_PATH = FIXTURE_PATH.with_name("catalogue-demo.csv")
+MARKET_PATH = FIXTURE_PATH.with_name("market-demo.json")
 CATALOGUE_REFERENCE = datetime(2026, 11, 27, 18, tzinfo=UTC)
 
 
@@ -69,6 +72,23 @@ def seed(db: Session, now: datetime) -> None:
             for row in baseline["groups"]
         ]
         put("demand_baseline", period, {"groups": groups, "is_sample": True})
+    for row in json.loads(MARKET_PATH.read_text(encoding="utf-8")):
+        period_number = year * 12 + month - 1 - row.pop("months_ago")
+        period_year, period_month = divmod(period_number, 12)
+        period = f"{period_year:04d}-{period_month + 1:02d}"
+        budgets = [budget_count(**item) for item in row.pop("budgets")]
+        cell = PublicCohort(
+            **row,
+            period=period,
+            requests=sum(row["outcomes"].values()),
+            budgets=budgets,
+            basis="fictional_baseline",
+        )
+        put(
+            "market_baseline",
+            f"{period}:{cell.country}:{cell.region.id}:{cell.category}",
+            cell.model_dump(mode="json"),
+        )
     db.commit()
 
 

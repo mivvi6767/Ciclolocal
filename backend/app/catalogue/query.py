@@ -154,6 +154,7 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
         location=listing.location,
         access_type=listing.access_type,
         retailer_name=store.display_name,
+        store_reference=listing.store_reference,
         reusable=product.reusable,
         brand=product.brand,
         variant_label=variant.label,

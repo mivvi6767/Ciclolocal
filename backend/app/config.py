@@ -1,7 +1,8 @@
+from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -15,6 +16,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
     stale_days: int = Field(30, ge=1, le=180)
     location_provider: Literal["local"] = "local"
+    market_live_snapshot: Path | None = None
 
     ai_enabled: bool = False
     ai_base_url: str = ""
@@ -25,6 +27,11 @@ class Settings(BaseSettings):
     ai_max_output_tokens: int = Field(800, ge=100, le=2000)
     ai_structured_output: Literal["prompt_json", "json_object", "json_schema"] = "prompt_json"
     ai_enable_tool_calls: bool = False
+
+    @field_validator("market_live_snapshot", mode="before")
+    @classmethod
+    def empty_market_snapshot(cls, value):
+        return value or None
 
     @property
     def origins(self) -> list[str]:

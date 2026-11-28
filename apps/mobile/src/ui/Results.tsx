@@ -52,6 +52,7 @@ export function ListingCard({ item, option, onePack, display, language, children
   return <Card>
     <Heading level={option ? 4 : 3}>{item.name[language]}</Heading>
     <Body muted>{item.location[language]}</Body>
+    {item.retailer_name && <Body muted>{item.retailer_name}</Body>}
     {!item.region_id && <Body muted>{catalogue.locationUnknown}</Body>}
     <View style={styles.badges}><Badge>{catalogue.sample}</Badge><Badge>{stock}</Badge></View>
     <View style={styles.facts}>

@@ -69,6 +69,7 @@ def save_plan(
             "reusability",
             "free_only",
             "display_currency",
+            "discovery_channel",
         ):
             if request_data["preferences"].get(field) is None:
                 request_data["preferences"].pop(field, None)

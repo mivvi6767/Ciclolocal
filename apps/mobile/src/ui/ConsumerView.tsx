@@ -46,7 +46,8 @@ export function ConsumerView({ model }: { model: Consumer }) {
       {view === "search" && <Search model={model} />}
       {view === "catalogue" && <CatalogueFeature language={language} onPlan={model.planForListing}
         onGuide={() => model.changeView("guide")} />}
-      {view === "guide" && <GuideView key={language} language={language} model={model.guide} />}
+      {view === "guide" && <GuideView key={language} language={language} model={model.guide}
+        onDiscover={model.discoverFromGuide} />}
       {view === "plan" && <Saved model={model} />}
       <View style={styles.footer}>
         <Button secondary onPress={() => void Linking.openURL("https://sdgs.un.org/goals/goal6")}>{text.impact}</Button>
@@ -124,7 +125,7 @@ function Search({ model }: { model: Consumer }) {
     <Button disabled={!!busy} onPress={model.match}>{busy === "match" ? text.matching : text.submit}</Button>
     {matches && <>
       <Results result={matches} language={language} />
-      {matches.outcome !== "matched" && matches.coverage?.anchor_region && <Body muted>{text.optionalGap}</Body>}
+      {matches.outcome !== "matched" && matches.coverage?.locality && <Body muted>{text.optionalGap}</Body>}
       {model.error && <Status kind="error">{model.error}</Status>}
       {matches.coverage?.status !== "ambiguous" && matches.coverage?.status !== "unverified" &&
         <Button disabled={!!busy} onPress={model.save}>{busy === "save" ? text.saving : text.save}</Button>}
@@ -156,7 +157,7 @@ function Saved({ model }: { model: Consumer }) {
         {plan.preferences.budget_crc != null && <Body>{text.budget} · {currency(plan.preferences.budget_crc, language, text.unknown)}</Body>}
         {plan.preferences.quantity != null && <Body>{text.quantity} · {plan.preferences.quantity}</Body>}
       </Card>
-      {(!coverage || coverage.anchor_region || plan.demand_id) && <Card>
+      {(!coverage || coverage.anchor_region || coverage.locality?.division || plan.demand_id) && <Card>
         <Heading>{text.consent}</Heading>
         <Body>{plan.demand_id ? text.consentSaved : text.consentInfo}</Body>
         <View style={common.row}>

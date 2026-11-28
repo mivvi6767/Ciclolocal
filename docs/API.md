@@ -1,4 +1,4 @@
-# Demo API v1 · contract 1.3.0
+# Demo API v1 · contract 1.4.0
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. Marketplace writes and real accounts are outside this demo.
 
@@ -20,6 +20,11 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 | POST /api/v1/demand | plan_id, consent=true | consumer plan key | Idempotent contribution receipt |
 | DELETE /api/v1/demand/{signal_id} | — | associated consumer plan key | 204 |
 | GET /api/v1/analytics/demand | period in YYYY-MM | business session | Region/category groups for one fixed month |
+| GET /api/v1/analytics/overview | mode, country, region, category, start and end month | business session | Released market metrics, source evidence and opportunities |
+| POST /api/v1/analytics/assistant | filters and question | business session | Reviewed evidence answer and next step |
+| POST /api/v1/reports | client_request_id, filters, purpose and optional opportunity_id | business session | Server-computed report and scoped recovery key |
+| GET /api/v1/reports | — | authoring business session | Recent report summaries |
+| GET /api/v1/reports/{report_id} | — | authoring business session or report key | Saved snapshot |
 | GET /api/v1/materials | optional material role | business session | Dated fictional lot records |
 | GET /api/v1/suppliers | optional region_id | business session | Fictional suppliers |
 | POST /api/v1/sourcing | opportunity, material_role, quantity, unit, budget_crc | business session | Eligible, verify-first and excluded lots |
@@ -70,3 +75,13 @@ Demand periods use Costa Rica calendar months. The API returns exact disjoint re
 - Recommendations and plan creation accept `categories`, an optional list of up to eight category codes, or the legacy `category`. Catalogue accepts `categories` as repeated query parameters. Results match any selected category. Preferences can also supply `reusability` for a reusable-only or disposable-only filter independent of category. Snapshot and retry canonicalization preserve existing clients. Consented multi-category plans contribute once to the broad `either` category.
 - `free_only` limits results to offers with a known applicable total of zero, including conditional offers clearly marked for verification. It accepts a zero or missing budget only. A blank or omitted budget leaves prices visible without an affordability decision. Catalogue budget ceilings otherwise continue to apply to current pack prices. Recommendations apply the budget to the payable total.
 - `display_currency` is separate from the budget. Responses with it include `display_price` giving the selected currency, decimal rate from CRC, reference date and source where available. Listings retain `currency: "CRC"` and their original amounts. A missing display conversion returns `rate_from_crc: null`. A missing budget conversion returns `budget_conversion_unavailable: true` and leaves original offers visible without applying the unavailable comparison. A free-only search can still use zero without an exchange rate.
+
+## Market intelligence in 1.4.0
+
+Recommendations add `discovery_outcome` alongside the legacy outcome. Consumer preferences may use `discovery_channel: "assistant"` for the guide-to-search path. The existing demand POST alone confirms consent and handles equivalent retries. Both paths write through the same service. See [consent and reporting rules](MARKET_INTELLIGENCE.md).
+
+`GET /analytics/overview` returns the applied filters and scope, disjoint released counts, outcome and budget partitions, supply observations and ranked opportunities. Month bounds are inclusive `YYYY-MM` values. Totals describe released records. Unsupported or withheld metrics are null. The mode parameter selects one data source. A missing live feed remains empty.
+
+The assistant classifies a question up to 500 characters and returns reviewed text, basis, suggested action and sources. A configured provider can choose from allowed summaries. Provider failure keeps the reviewed answer. The route has a per-process request allowance and may return 429. Private demand signals and consumer text are unavailable to the assistant.
+
+Report creation is idempotent under the existing session and client request ID rules. Report snapshots include the server-applied filters and computed evidence. Other sessions cannot list or read a report through its ID alone. The separate production-plan endpoints preserve existing sourcing keys.

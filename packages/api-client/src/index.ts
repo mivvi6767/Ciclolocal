@@ -70,6 +70,19 @@ export function client(origin: string, language: Language) {
     demand: (token: string, month?: string) => get<API["DemandReport"]>(
       "/analytics/demand" + (month ? "?period=" + encodeURIComponent(month) : ""), token,
     ),
+    market: (token: string, filters: API["MarketFilter"]) => {
+      const query = new URLSearchParams();
+      for (const [name, value] of Object.entries(filters)) {
+        if (value != null && value !== "") query.set(name, String(value));
+      }
+      return get<API["MarketOverview"]>("/analytics/overview?" + query, token);
+    },
+    marketAsk: (token: string, input: API["MarketQuestion"]) =>
+      post<API["MarketAnswer"]>("/analytics/assistant", input, token),
+    marketReports: (token: string) => get<API["MarketReportSummary"][]>("/reports", token),
+    saveMarketReport: (token: string, input: API["MarketReportRequest"]) =>
+      post<API["MarketReportCreated"]>("/reports", input, token),
+    marketReport: (key: AccessKey) => get<API["MarketSavedReport"]>("/reports" + byId(key.id), key.token.trim()),
     materials: (token: string) => get<API["Material"][]>("/materials", token),
     suppliers: (token: string) => get<API["Supplier"][]>("/suppliers", token),
     source: (input: API["SourcingRequest"], token: string) => post<API["SourcingResult"]>("/sourcing", input, token),

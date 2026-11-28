@@ -119,6 +119,10 @@ export function useConsumer() {
       setError("");
     },
     updateDraft,
+    discoverFromGuide(category?: API["Listing"]["category"] | null) {
+      updateDraft({ ...draft, categories: category ? [category] : [], discovery_channel: "assistant" });
+      setView("search");
+    },
     planForListing(item: API["Listing"]) {
       const region = catalog?.regions.find((entry) => entry.id === item.region_id);
       updateDraft({
@@ -127,6 +131,7 @@ export function useConsumer() {
         budget: region && draft.area.country !== "CR" ? defaultBudget("CR") : draft.budget,
         display_currency: region && draft.area.country !== "CR" ? countryCurrency("CR") : draft.display_currency,
         categories: [item.category],
+        discovery_channel: null,
         product_preference: "either",
         absorbency: null,
         size: null,

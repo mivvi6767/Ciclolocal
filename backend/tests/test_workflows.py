@@ -151,6 +151,7 @@ def test_consent_retry_withdraw_and_monthly_privacy(api, engine):
     month = "2025-08"
     ids = []
     for _ in range(10):
+        consumer = role(api, "consumer")
         plan = saved_consumer(api, consumer, prefs={**CONSUMER, "budget_crc": 300})
         body = {"plan_id": plan["id"], "consent": True}
         headers = auth(plan["token"])

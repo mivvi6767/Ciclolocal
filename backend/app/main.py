@@ -16,7 +16,7 @@ from app.database import make_engine, session_factory
 from app.dependencies import DB, demo_only
 from app.errors import ApiError, language, response
 from app.models import CatalogRecord, SavedPlan
-from app.routers import business, consumer
+from app.routers import business, consumer, market
 from app.services.discovery import location_provider
 
 
@@ -85,10 +85,11 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal Demo API", version="1.3.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal Demo API", version="1.4.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = location_provider(settings.location_provider)
     application.state.ai_limit = RateLimit()
+    application.state.market_question_limit = RateLimit(120)
     application.add_middleware(RequestLimits)
     application.add_middleware(
         CORSMiddleware,
@@ -123,7 +124,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             raise ApiError("unavailable", 503)
         return {"status": "ready"}
 
-    for router in (consumer.router, business.router):
+    for router in (consumer.router, business.router, market.router):
         application.include_router(router, prefix="/api/v1", dependencies=[Depends(demo_only)])
     return application
 
