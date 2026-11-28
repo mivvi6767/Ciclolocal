@@ -1,0 +1,12 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@theme",
+      "description": "Declares Tailwind CSS theme variables that define utility classes. The inline modifier lets utilities reference the assigned value directly.",
+      "references": [
+        { "name": "Tailwind CSS theme variables", "url": "https://tailwindcss.com/docs/theme" }
+      ]
+    }
+  ]
+}

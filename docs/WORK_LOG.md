@@ -167,3 +167,16 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - HOW: 43 backend tests, 12 Chromium tests, both web builds, Expo Android bundle export, Ruff, TypeScript, Alembic consistency and axe at 390 and 1440 CSS pixels. Manually reviewed the discovery flow and ran Impeccable. See [TEST_RESULTS.md](TEST_RESULTS.md).
 - WHY: The checks cover normal search, geography and price uncertainty, keyboard and screen-reader states, and recovery of existing plans through production entry points.
 - Handoff: Refresh http://localhost:8081/ for the three-question flow and http://localhost:3000/ for the updated website. Rebuild Expo web after changing the optional default distance setting. Deploy the API and clients together for contract 1.3.0 and enable HTTPS for browser device location. Native permission behavior on a physical device and authorized public hosting remain under DEV-001.
+
+### 2026-11-28T03:18:05-05:00 — Codex — Tailwind theme editor diagnostic
+
+- Status: IN PROGRESS. Started from main at b55559f with a separate uncommitted `.gitignore` edit.
+- WHAT: Check the diagnostic at `@theme inline` and resolve it in the workspace.
+- HOW: Verify the Tailwind build and teach the CSS language service the directive if the compiler accepts it.
+- WHY: Preserve theme tokens and continue reporting unknown CSS rules elsewhere. Planned verification includes the web build and targeted CSS validation. Deviations: None.
+
+#### Verification and handoff — 2026-11-28T03:19:36-05:00
+
+- Status: DONE. The web build accepts `@theme inline`. The default CSS language service reproduced the unknown at-rule warning.
+- WHAT and HOW: Registered just `@theme` in `.vscode/tailwind-css-data.json` through the workspace's `css.customData` setting. `npm run build -w @ciclolocal/web` passed. A direct run of the CSS language service confirmed that the real stylesheet's `@theme` warning disappears and an injected unknown directive still produces a warning.
+- WHY: This keeps Tailwind theme processing and regular CSS diagnostics active. The VS Code workspace setting is applied when the repository root is open. Deviations: None.
