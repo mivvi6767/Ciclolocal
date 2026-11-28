@@ -269,3 +269,13 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - HOW: Ran Alembic current, upgrade, repeat upgrade and check. The comparison now recognizes the PostGIS extension-owned spatial reference table. Verified index query planning, actual hosted distance in kilometres, and read-only routes. Ran Ruff, 65 backend tests, TypeScript checks, both frontend exports and 17 Playwright cases on separate local schemas. Updated the baseline, data dictionary, API, operations and handoff. See [test evidence](TEST_RESULTS.md).
 - WHY: Preserve existing coverage while letting verified locations drive distance and branch-specific availability. Roll up only released demand and clearly differentiate physical retailer observations, online offers and missing evidence.
 - Handoff: Start with [the geography contracts](GEOGRAPHY.md) and [migration evidence](DATABASE_SCHEMA.md). Register only approved branch and public distribution evidence. The local preview fixture is fictional. Real provider calls and public frontend deployment were not performed.
+
+### 2026-11-28T16:16:20-05:00 — Codex — Local app access on port 8081
+
+- Status: IN PROGRESS. Started from main at f5f327f with unrelated Git ignore and editor edits.
+- WHAT: Restore the browser app on port 8081, whose current bundle calls the isolated API on port 8201.
+- HOW: Add the exact browser origin to the preview API's launch configuration, restart that preview, and verify the real recommendation request from 8081. Use the existing isolated local fixture schema.
+- WHY: The browser's preflight received HTTP 400 because 8081 was missing from that preview's allowlist. No spec deviation.
+
+- Status: DONE. Added the exact port 8081 origin to the isolated port 8201 API and restarted it. Used Playwright to submit recommendations from ports 8081 and 8282. Both returned HTTP 200 and displayed results. The test used the existing local geo_live schema. No application code or database migration was needed.
+- Reproduce: Preserve the existing origins and include http://localhost:8081 in ALLOWED_ORIGINS for the API named by the app build's EXPO_PUBLIC_API_URL. Restart that API process and reload the app. See [the handoff](HANDOFF.md).

@@ -15,6 +15,10 @@ Revision 0005 and API contract 1.6 add verified branch and distribution geograph
 
 These are local processes backed by isolated test schemas. Use fictional form inputs in these previews. The isolated live-mode preview includes a fictional branch and offer for the geography test. The configured hosted database contains zero published listings and programs. The demo contains 40 fictional listings. For a fresh local checkout, see [README](../README.md) and the configured scopes in [operations](LIVE_OPERATIONS.md).
 
+### Fix a local browser connection error
+
+Check the API URL used by the Expo build. The live-mode preview points to port 8201. When the same build is served on port 8081, include `http://localhost:8081` alongside the other origins in `ALLOWED_ORIGINS` for the API on port 8201. Restart the API and refresh the web app. The origin includes the scheme, hostname and port.
+
 ## Hosted work in order
 
 1. The configured Supabase database is at revision 0005 with PostGIS. Use the project DSN from ignored environment or hosting secrets and verify it with the PowerShell command in the [database runbook](DATABASE_SCHEMA.md). That runbook also covers a first upgrade of a separately authorized target.
