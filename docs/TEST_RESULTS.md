@@ -33,3 +33,9 @@ The checks used independent loopback URLs for the website, consumer app and API.
 
 - On 2026-11-27, reran `npm run test:e2e` against the live local PostgreSQL API and both production exports. All 5 tests passed again, including the ₡300 no-match flow, sourcing comparison and saved-plan recovery.
 - A FastAPI TestClient run used `Settings(app_env="production", allowed_origins="https://mobile.ciclolocal.test,https://web.ciclolocal.test", ai_enabled=False)` against local PostgreSQL. Liveness and readiness passed, both HTTPS origins passed POST preflights, a loopback HTTP origin was rejected and the API returned `Cache-Control: no-store`. The `.test` names were test inputs to the origin allowlist.
+
+## Homepage language switch
+
+- `npm run build` and `npm run typecheck` passed for both frontends. The Next.js export includes `/`, `/en/` and `/negocios/`.
+- `npm run test:e2e` passed all 6 tests. The new case covers both homepage languages, document language, app launch, and language retention after refresh. Both homepage languages passed Chromium keyboard, overflow, and axe checks at 390 and 1440 CSS pixels.
+- A separate Chromium check confirmed that the English consumer app links back to the English homepage. Impeccable reported zero findings on changed UI files.

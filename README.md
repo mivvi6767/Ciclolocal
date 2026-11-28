@@ -1,6 +1,6 @@
 # CicloLocal
 
-CicloLocal is a fictional demonstration of menstrual product access and circular material sourcing. The independently served Expo phone app supports Spanish and English. The Next.js website explains the project and hosts a business demo. Both use a versioned FastAPI API and PostgreSQL.
+CicloLocal is a fictional demonstration of menstrual product access and circular material sourcing. The Next.js homepage and the independently served Expo phone app support Spanish and English. The homepage carries its language into the app when you open it. The website also hosts the Spanish business dashboard. Both apps use a versioned FastAPI API and PostgreSQL.
 
 [Product specification](spec.md) · [Product context](PRODUCT.md) · [API](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [UI guide](docs/UI_GUIDE.md) · [Evidence](docs/EVIDENCE.md) · [Test results](docs/TEST_RESULTS.md)
 
@@ -40,6 +40,7 @@ npm run dev:mobile
 | Surface | Local URL |
 | --- | --- |
 | Public website | [http://localhost:3000/](http://localhost:3000/) |
+| English homepage | [http://localhost:3000/en/](http://localhost:3000/en/) |
 | Business demo | [http://localhost:3000/negocios/](http://localhost:3000/negocios/) |
 | Consumer app | [http://localhost:8081/](http://localhost:8081/) |
 | API readiness | [http://localhost:8000/ready](http://localhost:8000/ready) |

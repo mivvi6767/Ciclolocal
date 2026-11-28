@@ -1,5 +1,19 @@
+import type { Language } from "@ciclolocal/api-client";
+
 export const siteCopy = {
+  title: "CicloLocal · Acceso menstrual",
+  description: "Demostración de acceso menstrual y abastecimiento circular con datos ficticios.",
+  skip: "Ir al contenido",
+  navigation: "Principal",
+  heroTitle: "Acceso menstrual,",
+  heroEmphasis: "desde lo local.",
   intro: "CicloLocal explora cómo mejorar el acceso a productos menstruales y orientar el abastecimiento con datos agregados.",
+  demoContext: "Contexto de la demostración",
+  demoHeading: "Una búsqueda.",
+  demoEmphasis: "Dos perspectivas.",
+  people: "Personas",
+  businesses: "Negocios",
+  pilot: "Contexto propuesto",
   sample: "Demostración con datos ficticios",
   how: "Cómo funciona",
   education: "Fuentes y límites",
@@ -17,7 +31,45 @@ export const siteCopy = {
   limits: "Los precios, las solicitudes, el inventario y los proveedores son ficticios. La demo sirve para evaluar el flujo de trabajo. No realiza pedidos ni certifica materiales.",
   educationLink: "Productos de higiene menstrual · UNICEF",
   goalLink: "Meta 12.5 · Naciones Unidas",
+  footer: "Demostración · ODS 12, meta 12.5",
 };
+
+const englishSiteCopy: typeof siteCopy = {
+  title: "CicloLocal · Menstrual product access",
+  description: "A demo of menstrual product access and circular sourcing with fictional data.",
+  skip: "Skip to content",
+  navigation: "Main navigation",
+  heroTitle: "Menstrual product access,",
+  heroEmphasis: "close to home.",
+  intro: "CicloLocal explores how to improve access to menstrual products and use grouped requests to guide supply.",
+  demoContext: "About the demo",
+  demoHeading: "One search.",
+  demoEmphasis: "Two perspectives.",
+  people: "Individuals",
+  businesses: "Businesses",
+  pilot: "Proposed pilot area",
+  sample: "Demo with fictional data",
+  how: "How it works",
+  education: "Sources and limitations",
+  dashboard: "Business dashboard (Spanish)",
+  open: "Open the app",
+  consumer: "Find options that fit your needs",
+  business: "Explore sourcing opportunities",
+  steps: [
+    ["Search by location and budget", "Browse disposable and reusable options with sample prices, availability, and dates."],
+    ["Save an access plan", "Reopen your options with a plan ID and access key. Sharing a sample request is optional."],
+    ["Compare documented materials", "The dashboard shows grouped requests and sample material lots with prices, missing costs, and review status."],
+  ],
+  evidence: "SDG 12, Target 12.5 promotes waste prevention, reduction, recycling, and reuse.",
+  hypothesis: "Guanacaste is the proposed pilot area. The pilot approach, local access needs, and environmental benefits still need to be verified.",
+  limits: "Prices, requests, stock, and suppliers are fictional. The demo illustrates how the service works. It places no orders and certifies no materials.",
+  educationLink: "Menstrual hygiene products · UNICEF",
+  goalLink: "Target 12.5 · United Nations",
+  footer: "Demo · SDG 12, Target 12.5",
+};
+
+export const siteCopyFor = (language: Language) => language === "en" ? englishSiteCopy : siteCopy;
+export const homePath = (language: Language) => language === "en" ? "/en/" : "/";
 
 export const dashboardCopy = {
   title: "Demanda y abastecimiento",

@@ -1,12 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { client, type AccessKey, type Language } from "@ciclolocal/api-client";
+import { Platform } from "react-native";
 
 const prefix = "ciclolocal:consumer:";
 const keys = { session: prefix + "session", plan: prefix + "plan", language: prefix + "language" };
 const origin = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export const apiFor = (language: Language) => client(origin, language);
-export const site = process.env.EXPO_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const site = process.env.EXPO_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export function siteLink(language: Language) {
+  return site.replace(/\/$/, "") + (language === "en" ? "/en/" : "/");
+}
 
 export async function read<T>(key: keyof typeof keys): Promise<T | null> {
   try {
@@ -24,6 +29,21 @@ export async function store(key: keyof typeof keys, value: unknown) {
   } catch {
     return false;
   }
+}
+
+export async function initialLanguage(): Promise<Language> {
+  if (Platform.OS === "web") {
+    const url = new URL(window.location.href);
+    const requested = url.searchParams.get("lang");
+    if (requested === "es" || requested === "en") {
+      if (await store("language", requested)) {
+        url.searchParams.delete("lang");
+        window.history.replaceState(window.history.state, "", url);
+      }
+      return requested;
+    }
+  }
+  return await read<Language>("language") ?? "es";
 }
 
 export async function forgetDemo() {

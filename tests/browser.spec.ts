@@ -4,6 +4,7 @@ import { devices, expect, test, type Page } from "@playwright/test";
 const mobile = process.env.PLAYWRIGHT_MOBILE_URL ?? "http://localhost:8081/";
 const web = process.env.PLAYWRIGHT_WEB_URL ?? "http://localhost:3000/";
 const dashboard = new URL("negocios/", web).href;
+const englishHome = new URL("en/", web).href;
 
 async function findDisposable(page: Page, budget: string) {
   await page.getByRole("button", { name: "Desechable", exact: true }).click();
@@ -69,7 +70,9 @@ test("no match, failed save retains draft, and no-key assistant falls back", asy
 test("business report, eligible sourcing and plan recovery after reload", async ({ page, browser }) => {
   await page.goto(web);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Acceso menstrual/);
-  await expect(page.getByRole("link", { name: "Abrir la app" }).first()).toHaveAttribute("href", mobile.replace(/\/$/, ""));
+  const spanishLaunch = new URL(mobile);
+  spanishLaunch.searchParams.set("lang", "es");
+  await expect(page.getByRole("link", { name: "Abrir la app" }).first()).toHaveAttribute("href", spanishLaunch.href);
   await page.goto(dashboard);
   await expect(page.getByText("Grupo reservado").first()).toBeVisible();
   await page.getByLabel("Localidad", { exact: true }).selectOption("sample-santa-cruz");
@@ -97,11 +100,37 @@ test("business report, eligible sourcing and plan recovery after reload", async 
   await fresh.close();
 });
 
+test("homepage switches languages and opens the consumer app in the chosen language", async ({ page }) => {
+  await page.goto(web);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.getByRole("link", { name: "English", exact: true }).click();
+  await expect(page).toHaveURL(englishHome);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Menstrual product access/);
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+  await page.getByRole("link", { name: "Español", exact: true }).click();
+  await expect(page).toHaveURL(web);
+
+  await page.getByRole("link", { name: "English", exact: true }).click();
+  await page.getByRole("link", { name: "Open the app", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page).toHaveURL(mobile);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
+
+  await page.goto(web);
+  await page.getByRole("link", { name: "Abrir la app", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Encuentra productos menstruales", exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+});
+
 for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
   test("keyboard, contrast, labels and layout at " + size.width + "px", async ({ page }, info) => {
     await page.setViewportSize(size);
     for (const [name, url, heading] of [
       ["site", web, "Acceso menstrual"],
+      ["site-english", englishHome, "Menstrual product access"],
       ["business", dashboard, "Demanda y abastecimiento"],
       ["consumer", mobile, "Encuentra productos menstruales"],
     ]) {

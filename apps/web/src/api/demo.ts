@@ -1,7 +1,12 @@
-import { client, type AccessKey } from "@ciclolocal/api-client";
+import { client, type AccessKey, type Language } from "@ciclolocal/api-client";
 
 export const websiteApi = client(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", "es");
-export const mobileUrl = process.env.NEXT_PUBLIC_MOBILE_URL ?? "http://localhost:8081";
+const mobileUrl = process.env.NEXT_PUBLIC_MOBILE_URL ?? "http://localhost:8081";
+export function mobileLink(language: Language) {
+  const url = new URL(mobileUrl);
+  url.searchParams.set("lang", language);
+  return url.href;
+}
 const storage = { session: "ciclolocal:business:session", plan: "ciclolocal:business:plan" };
 
 export function load(key: keyof typeof storage): string | null {

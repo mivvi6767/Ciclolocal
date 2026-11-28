@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 import { type AccessKey, type API, type Language } from "@ciclolocal/api-client";
-import { apiFor, consumerSession, forgetDemo, pinPlan, read, store } from "../api/demo";
+import { apiFor, consumerSession, forgetDemo, initialLanguage, pinPlan, read, store } from "../api/demo";
 import { fillDraft, initialDraft, preferences, type Draft, type View } from "../domain/form";
 import { copy } from "../i18n/copy";
 
@@ -53,7 +53,7 @@ export function useConsumer() {
   useEffect(() => {
     let mounted = true;
     async function initialize() {
-      const locale = await read<Language>("language") ?? "es";
+      const locale = await initialLanguage();
       if (!mounted) return;
       setLanguage(locale);
       void fetchCatalog(locale);

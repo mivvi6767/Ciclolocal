@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { currency } from "@ciclolocal/api-client";
-import { site } from "../api/demo";
+import { siteLink } from "../api/demo";
 import type { Consumer } from "../features/useConsumer";
 import { copy, label } from "../i18n/copy";
 import { tokens as t } from "../theme/tokens";
@@ -37,7 +37,7 @@ export function ConsumerView({ model }: { model: Consumer }) {
       {view === "search" ? <Search model={model} /> : <Saved model={model} />}
       <View style={styles.footer}>
         <Button secondary onPress={() => void Linking.openURL("https://www.unicef.org/supply/menstrual-hygiene-products")}>{text.education}</Button>
-        <Button secondary onPress={() => void Linking.openURL(site)}>{text.site}</Button>
+        <Button secondary onPress={() => void Linking.openURL(siteLink(language))}>{text.site}</Button>
         <Button secondary disabled={!!busy} onPress={() => model.setResetting(!model.resetting)}>{text.reset}</Button>
         {model.resetting && <Card>
           <Body>{text.resetHint}</Body>

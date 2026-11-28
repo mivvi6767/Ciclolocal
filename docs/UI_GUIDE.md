@@ -2,6 +2,8 @@
 
 The Expo and Next.js apps are independent, replaceable presentation layers. Route or entry files mount feature controllers, which hand typed values and callbacks to presentation. Server schemas, deterministic services and authorization live in `backend/app`.
 
+The homepages at `/` and `/en/` share the same landing view and render the corresponding document language. App launch links pass `lang=es` or `lang=en`. The consumer web app stores the chosen language locally and removes the parameter after saving it so the in-app language switch works across refreshes.
+
 | Concern | Mobile | Web |
 | --- | --- | --- |
 | Thin entry | apps/mobile/index.ts and app/App.tsx | apps/web/app |

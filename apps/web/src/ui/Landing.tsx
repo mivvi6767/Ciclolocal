@@ -1,25 +1,28 @@
-import { mobileUrl } from "../api/demo";
-import { siteCopy as text } from "../i18n/copy";
+import type { Language } from "@ciclolocal/api-client";
+import { mobileLink } from "../api/demo";
+import { siteCopyFor } from "../i18n/copy";
+import { SiteFrame } from "./SiteFrame";
 import { Badge, LinkButton } from "./primitives";
 
-export function Landing() {
-  return <main id="contenido">
+export function Landing({ language }: { language: Language }) {
+  const text = siteCopyFor(language);
+  return <SiteFrame language={language} showLanguageSwitch><main id="contenido">
     <section className="hero shell">
       <div className="hero-main">
-        <h1>Acceso menstrual, <em>desde lo local.</em></h1>
+        <h1>{text.heroTitle} <em>{text.heroEmphasis}</em></h1>
         <p>{text.intro}</p>
         <div className="actions">
-          <LinkButton href={mobileUrl}>{text.open}</LinkButton>
+          <LinkButton href={mobileLink(language)}>{text.open}</LinkButton>
           <LinkButton href="/negocios/" secondary>{text.dashboard}</LinkButton>
         </div>
       </div>
-      <aside className="hero-aside" aria-label="Contexto de la demostración">
+      <aside className="hero-aside" aria-label={text.demoContext}>
         <Badge>{text.sample}</Badge>
-        <h2>Una búsqueda. <br />Dos perspectivas.</h2>
+        <h2>{text.demoHeading} <br />{text.demoEmphasis}</h2>
         <dl>
-          <div><dt>Personas</dt><dd>{text.consumer}</dd></div>
-          <div><dt>Negocios</dt><dd>{text.business}</dd></div>
-          <div><dt>Contexto propuesto</dt><dd>Guanacaste, Costa Rica</dd></div>
+          <div><dt>{text.people}</dt><dd>{text.consumer}</dd></div>
+          <div><dt>{text.businesses}</dt><dd>{text.business}</dd></div>
+          <div><dt>{text.pilot}</dt><dd>Guanacaste, Costa Rica</dd></div>
         </dl>
       </aside>
     </section>
@@ -44,5 +47,5 @@ export function Landing() {
         </ul>
       </div>
     </section>
-  </main>;
+  </main></SiteFrame>;
 }

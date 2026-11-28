@@ -67,3 +67,16 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - Organizer's public rules and current schedule give Sunday, November 29 at 3:00 PM ET as the submission deadline. The public pages did not confirm Expo web acceptance for Track 1. Verify this with the participant portal or organizers. [Rules](https://kdubhacks.com/rules) and [current schedule](https://kdubhacks.com/schedule).
 - Spec deviations: DEV-001 is still active. No public deployment was attempted. No hosting provider selection or phone acceptance claim changed.
 - Resume: use authorized account access to provision PostgreSQL, reserve the frontend origins, deploy the Railway API with migrations and seed, build and publish the two clients, and verify public HTTPS and fresh physical-phone persistence. The local previews remain available.
+
+### 2026-11-27T23:36:41-05:00 — Codex — Homepage language switch
+
+- Status: IN PROGRESS. Starting branch main at 651e171 with a clean worktree.
+- Objective: Put an English option on the public homepage in the screenshot and pass the chosen language into the local consumer app.
+- Plan: Use static Spanish and English homepage URLs with correct document language. Reuse website chrome and copy module, and use the consumer app’s stored language preference alongside a link parameter. Expected files are the website routes, shared UI and copy, consumer initialization and the browser suite.
+- Validation: Typecheck, rebuild the two exports, test both language directions and app launch, and rerun the browser workflow and accessibility suite. Spec deviations: None.
+
+### 2026-11-27T23:39:56-05:00 — Codex — Homepage language switch verification
+
+- Status: DONE. Added the English homepage at `/en/`, with a visible language switch in both homepage headers. Static locale-specific layouts set the document language. The homepage passes the selected language into the Expo app and the app saves it locally. The business dashboard link from the English homepage identifies its Spanish language.
+- `npm run build`, `npm run typecheck` and `npm run test:e2e` passed against the local previews. All 6 browser tests passed, including accessibility scans at 390px and 1440px. Additional Chromium verification covered opening the English homepage from the consumer app. Impeccable detect returned no findings. See TEST_RESULTS.md.
+- Handoff: Refresh http://localhost:3000/ and choose English, or open http://localhost:3000/en/ directly. The local preview serves the new builds. Spec deviations: None. Public hosting remains tracked under DEV-001.
