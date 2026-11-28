@@ -1,0 +1,38 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+The phone-delivered demo uses Expo and React Native for web, with an Android build as an optional deliverable. The public website and business dashboard use Next.js. FastAPI owns validation and decisions. PostgreSQL stores sample records and plans.
+
+## Users
+
+People looking for menstrual products need options that fit their budget, preferences and ability to pick them up or care for them. Community organizations may use aggregate evidence to plan access. Small manufacturers use demand summaries and compare documented material lots. Suppliers and institutional buyers are prospective participants.
+
+## Product Purpose
+
+Help people find or record a sample access plan and help businesses explore sample production opportunities. The demonstration succeeds when both workflows can be completed and reopened on a phone, including when verified options are missing.
+
+## Capabilities and Constraints
+
+The demo is Spanish-first with an English option and uses fictional inventory, requests and lots. People can choose disposable or reusable products without pressure. Demand contribution is optional and revocable independently of the access plan. Businesses see suppressed aggregate requests and sample sourcing records only. No orders, diagnoses or real production approval are part of the demo. Guanacaste and the name CicloLocal are provisional.
+
+## Evidence on Hand
+
+The supplied [implementation specification](spec.md) describes the proposed pilot and untested product hypotheses. Fictional data illustrates workflows. The United Nations Target 12.5 provides the waste-reduction context.
+
+## Product Principles
+
+- Respect product preference and affordability before considering environmental benefits.
+- Preserve unknown information and explain gaps in access or evidence.
+- Use separate, optional consent and show only privacy-filtered summaries.
+- Require documentation and review for material comparisons and keep human qualification separate.
+
+## Accessibility & Inclusion
+
+Support phone-sized screens, keyboard navigation, screen reader labels, readable contrast and low-bandwidth access. Avoid shaming language and preserve the manual workflow when optional AI is unavailable.

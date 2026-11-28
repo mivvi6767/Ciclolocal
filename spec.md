@@ -1,0 +1,478 @@
+# Menstrual Access & Circular Supply Platform — Product Specification
+
+**Working name:** CicloLocal (provisional)  
+**Version:** 0.2 — Codex implementation baseline  
+**Date:** 2026-11-27  
+**Pilot:** Costa Rica; Guanacaste (Santa Cruz, Nicoya, Liberia) proposed, not validated  
+**Primary SDG:** 12 — Responsible Consumption and Production; Target 12.5  
+**Status:** Implementation baseline; not a deployed or validated service
+
+## 0. Instructions to Codex: initialize and build
+
+Implement the project in the current workspace. This document defines the product and technical requirements; `AGENTS.md` defines mandatory development and handoff practices. Read both, plus `docs/WORK_LOG.md` and `docs/SPEC_DEVIATIONS.md`, before making changes.
+
+1. Inspect the workspace (`pwd`, `ls -la`, `git status` if applicable). If no Git repository exists, run `git init -b main` in the project root. If a repository exists, preserve its history, branch, remotes and uncommitted changes; never initialize a nested repository. Do not create or push to a remote without authorization.
+2. Place this specification, `AGENTS.md`, and both documentation logs at the paths shown below. Create `.gitignore` before staging any files. Ignore `.env`, `.env.*` except `.env.example`, credentials, local databases, caches, dependencies and build outputs. Inspect staged changes for secrets. Initialize the work log before implementation. Make an initial documentation commit if Git identity is configured; otherwise record the blocker, do not invent an identity.
+3. Scaffold the monorepo, establish API contracts, seed fictional records and get the deterministic end-to-end workflow running. Deploy a minimal health endpoint and frontend shells early if authorized hosting access is available. Never claim deployment without verifying the actual public URLs.
+4. Work in small independently testable increments. Keep the work log current, log deviations separately, and make focused local commits after tests where feasible. Do not overwrite unrelated work.
+5. Prioritize P0 and the hackathon acceptance criteria. Use the initial frontend as a functional, replaceable presentation layer, not a permanent brand design. Do not spend time on polish before the end-to-end demo works.
+6. If credentials, deployment access or decisions are missing, implement a safe local/demo fallback and document the exact blocker and next step. Do not invent secrets, successful tests or live data.
+
+## 1. Executive summary
+
+CicloLocal is a two-sided platform that helps people find affordable, accessible menstrual products appropriate to their circumstances, and helps businesses respond to unmet product needs through demand intelligence and responsible material sourcing.
+
+The consumer experience is free and prioritizes personal preferences, affordability, comfort and practical access over sustainability. It supports disposable and reusable products without pressure to choose either. The business experience uses voluntarily contributed, aggregated demand signals and verified material records to identify supply opportunities and compare suitable new, surplus or recycled inputs.
+
+The platform is initially an infrastructure provider, not a manufacturer, medical service, certification body or NGO. Existing manufacturers, suppliers and community organizations are potential partners.
+
+## 2. Problem and hypotheses
+
+**Problem:** Some people face financial, geographical, informational and practical barriers to obtaining menstrual products. Existing suppliers may benefit from better visibility into unmet requests and affordable, suitable materials.
+
+- Documented research direction: menstrual affordability and access in Costa Rica; existing local producers and distribution initiatives.
+- Hypotheses requiring validation: fragmented sourcing causes significant costs; manufacturers lack actionable demand information; qualified surplus materials are available at lower landed costs; businesses will pay for the platform; recommended options lead to actual access.
+- Do not claim that app users represent regional population demand, or that reusable products are always cheaper or environmentally preferable.
+
+## 3. SDG alignment
+
+**Target 12.5:** By 2030, substantially reduce waste generation through prevention, reduction, recycling and reuse.
+
+Mechanisms: verified surplus material recovery, responsible sourcing, demand-led production and reusable product options where suitable. Indicator 12.5.1 is national recycling rate and tonnes of material recycled; platform metrics are project-level contributions, not measurements of that official indicator.
+
+Secondary benefits: SDG 6 (hygiene), SDG 5 (gender equality), SDG 8 (decent work). The hackathon submission selects only SDG 12 / Target 12.5 as primary.
+
+Reference: https://sdgs.un.org/goals/goal12
+
+## 4. Users and jobs to be done
+
+| Persona | Job | Value |
+|---|---|---|
+| Consumer/community member | Find an appropriate product within budget and reach | Free, understandable options |
+| Community organization/NGO | Identify access gaps and coordinate distribution | Better targeting and procurement |
+| Small manufacturer | Find suitable affordable materials and understand product requests | Lower sourcing effort and demand uncertainty |
+| Material supplier | List documented surplus and available material lots | Potential buyers and traceability |
+| Institutional buyer | Find suppliers for bulk menstrual product orders | Reliable sourcing (future) |
+
+## 5. Scope and priorities
+
+### P0 — required MVP
+
+1. Independently hosted, phone-usable consumer app with sample mode.
+2. Separate public website explaining the service, evidence, limitations and app access; business dashboard may live on this website.
+3. Spanish-first consumer questionnaire or conversational interface, with English toggle.
+4. Product matching against fictional, structured inventory and access records; explicit no-match handling.
+5. Save and retrieve a consumer access plan using persistent storage.
+6. Separate optional anonymous demand contribution; aggregate only into sufficiently large groups.
+7. Business dashboard displaying sample request counts, unmet requests and dated supply records.
+8. Material sourcing comparison using documented eligibility, price and availability; show unknowns and reject unsuitable lots.
+9. Save and retrieve a proposed sourcing plan linked to a sample supply opportunity.
+10. Normal, missing-data and failure tests, accessibility checks, README and sample data dictionary.
+11. Provider-configurable AI assistant integration, with a working deterministic fallback that requires no AI credentials.
+12. Replaceable presentation layer for both frontends; business rules and data contracts must remain independent of visual design.
+
+### P1 — if core workflow is complete
+
+- Enhanced AI conversation, streaming and richer explanations beyond the P0 configurable assistant; deterministic form remains available.
+- Explainable material cost and landed-cost comparison.
+- Supplier lot submission and review queue (demo only).
+- Basic waste-recovery metrics and exports.
+- NGO distribution directory and anonymous voucher information.
+
+### Out of scope for this weekend
+
+Live payments, real health records, real-time supplier integrations, real textile collection, commercial manufacturing, verified product certification, forecasting at population scale, medical diagnosis, AI-generated untested sewing patterns, subscription billing, full marketplace, buy-one-give-one fulfillment, corporate audits and live user tracking.
+
+## 6. User flows
+
+### 6.1 Consumer: find and save an access plan
+
+1. Open app; select language and sample mode.
+2. Specify locality (coarse region), budget in CRC, desired quantity and product preferences (disposable, reusable, either, or unsure).
+3. Optionally specify absorbency/size preferences, access to clean water, soap and private drying, and pickup/travel constraints. Allow skip and unknown.
+4. Match against sample listings; show price, quantity, location, verification date, availability status, suitability explanation and limitations.
+5. If no affordable or appropriate match, show alternative product categories or community assistance; never invent availability.
+6. Save plan; return a plan ID and allow reopening on the phone. If save fails, retain draft and offer retry.
+7. Offer separate opt-in to contribute a minimal demand signal. Declining does not affect access. Do not retain chat transcript for analytics.
+
+### 6.2 Business: identify a supply opportunity and save a sourcing plan
+
+1. Open business demo dashboard; load sample demand and supply records.
+2. Filter by region, product category and reporting period.
+3. View aggregate requests, matched/unmatched counts and data coverage. Suppress small groups; label sample data and distinguish requests from sales.
+4. Select a product category and estimated production quantity.
+5. Enter required material role, budget and material quantity; retrieve eligible sample lots.
+6. Compare documented suitability, price per unit, shipping/handling, available quantity and verification dates. Unknown cost stays unknown.
+7. Save proposed sourcing plan and retrieve it by ID. No order is placed; no production safety approval is implied.
+
+## 7. Functional requirements
+
+| ID | Requirement | Acceptance criterion |
+|---|---|---|
+| C01 | Product preferences | Disposable, reusable, either and unsure supported |
+| C02 | Affordability | Compare total pack cost against budget in CRC, not incompatible units |
+| C03 | Suitability | Explain reusable care requirements; never force reuse; unknown care access triggers caution |
+| C04 | Availability | Outdated or unknown listings explicitly flagged; no invented stock |
+| C05 | Persistence | Saved plan can be retrieved after refresh/reopen |
+| C06 | Opt-in | Analytics consent is separate, off by default, revocable where applicable |
+| B01 | Demand dashboard | Aggregate by region/category/period; show coverage and suppressed groups |
+| B02 | Unmet need | Count unique opted-in unmatched requests, not total population demand |
+| B03 | Material filtering | Only reviewed eligible lots appear as suitable; rejected/unknown lots flagged |
+| B04 | Cost comparison | Normalize comparable units; include known landed costs; flag incomplete costs |
+| B05 | Sourcing persistence | Save and retrieve proposed plan with selected lot IDs |
+| X01 | Demo safety | All records marked fictional/sample; reset available; no live transactions |
+| X02 | Accessibility | Keyboard, screen reader labels, contrast, small-screen layout, no color-only cues |
+| X03 | Reliability | Explicit loading/error states; retain draft on failure; no false success |
+
+## 8. Matching and analytics rules
+
+### Consumer matching
+
+- Hard constraints: chosen product exclusions, verified eligibility and practical availability constraints where known.
+- Rank suitable options by budget fit, user preference, accessibility and confirmed availability. Environmental attributes are optional tie-breakers only when the user wants them.
+- Show over-budget alternatives separately, not as affordable matches.
+- Unknown stock or price must not count as a confirmed match. Unknown reusable-care conditions require explanation rather than an automatic assumption.
+- Education comes from reviewed resources; product selection is informational, not clinical advice.
+
+### Demand aggregation
+
+- Demand signals are explicit requests, not searches, diagnoses or confirmed purchases.
+- One signal per opted-in plan ID; retries must not duplicate counts.
+- Proposed minimum cohort size: 10 distinct requests per displayed region/category/time bucket; suppress smaller groups and prevent drill-down or overlapping filters that reveal them.
+- Do not expose exact coordinates, chat transcripts, flow histories, identities or individual records to businesses.
+- Report requests, unmatched requests, date range and sample coverage. No predictive claims for MVP.
+
+### Material matching
+
+- Require documented composition, intended material role, source, review status and traceable lot ID before marking a material eligible.
+- Prefer clean, traceable pre-consumer offcuts where appropriate; never treat arbitrary post-consumer waste as safe for skin contact.
+- Unknown or unreviewed materials go to a review queue, not production recommendations.
+- Compare cost only within compatible units/material roles. Landed cost = quoted material cost + known transport + handling + screening costs; missing components mean incomplete estimate.
+- Product design, testing and regulatory compliance require qualified human review before real manufacturing.
+
+## 9. AI architecture and guardrails
+
+### 9.1 Provider portability (mandatory)
+
+Use Python's OpenAI SDK behind an application-owned `AIProvider` interface. The backend MUST support configurable OpenAI-compatible Chat Completions endpoints, including hosted third-party and self-hosted providers implementing this contract. Do not hardcode a vendor, model identifier, API host, or use a provider-specific Responses API as the required path. Compatibility means support for the documented common Chat Completions contract, not a guarantee that every provider-specific extension works.
+
+Configuration (backend only; document in `.env.example`):
+
+```dotenv
+AI_ENABLED=false
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=
+AI_MODEL=
+AI_TIMEOUT_SECONDS=20
+AI_MAX_RETRIES=1
+AI_MAX_OUTPUT_TOKENS=800
+AI_STRUCTURED_OUTPUT=prompt_json
+AI_ENABLE_TOOL_CALLS=false
+```
+
+`AI_BASE_URL` is the provider's API root (typically ending in `/v1`), not the individual `/chat/completions` route. `AI_MODEL` is explicitly chosen by the operator. API key is required for authenticated providers; a documented placeholder may be used only for a trusted local endpoint that does not require authentication and when the SDK requires a nonempty key. Configure URLs only via trusted server configuration, never arbitrary user-supplied URLs. Production uses HTTPS except an explicitly trusted private-network development endpoint. Never expose the key to frontend code or logs. `AI_ENABLED=false` must run the entire demo without an API key.
+
+- Implement `backend/app/ai/provider.py` (interface), `openai_compatible.py` (adapter) and `mock.py` (deterministic test double). Instantiate `AsyncOpenAI(base_url=..., api_key=..., timeout=..., max_retries=...)` in the adapter; use `client.chat.completions.create(model=..., messages=...)` as the baseline. Translate provider responses to application-owned schemas; do not expose SDK types to routers or UI.
+- Baseline structured output: ask for JSON in the prompt, parse and validate with Pydantic, reject extra/invalid fields; allow one bounded repair attempt within the request timeout budget. Optional `json_object` or `json_schema` modes only when explicitly configured and supported. Unsupported features must degrade gracefully to the baseline; invalid responses degrade to manual matching. Some providers differ in token-limit parameters; isolate those differences in the adapter and document any compatibility limits.
+- Tool calling is optional, off by default. If enabled, whitelist read-only tools with validated arguments and bounded iterations; never execute arbitrary generated code, write records, submit demand, or make purchases without explicit user action. The baseline requires no native tool calling: extract preferences, execute deterministic services, optionally explain verified results.
+- Timeouts, rate limits, unavailable providers, malformed output and missing configuration must produce a clear localized fallback state, not a blank page. Use bounded retries, request size limits and rate limiting. Do not automatically switch to a different provider (privacy and billing concerns).
+- Test provider portability with a mocked OpenAI-compatible HTTP endpoint, custom base URL/model, unsupported structured mode, invalid JSON, timeout, and disabled/no-key mode. No paid network calls required for tests. Smoke-test an actual configured provider only if authorized; record provider compatibility truthfully without logging secrets or user content.
+
+### 9.2 AI use cases and boundaries
+
+AI is optional for core correctness. Use it for natural-language preference extraction, retrieval of reviewed educational content, explanations and supplier record parsing. Deterministic FastAPI services own prices, eligibility, aggregation, data access and persistence. Consumer preferences override sustainability considerations.
+
+Example application-owned structured response:
+
+```json
+{
+  "product_preference": "either",
+  "budget_crc": 2000,
+  "region_id": "sample-santa-cruz",
+  "care_access": "unknown",
+  "quantity": 1,
+  "clarifying_question": null
+}
+```
+
+- Validate output; allow unknown values; never infer missing medical information or unspoken preferences. Show extracted preferences for confirmation before saving.
+- Ground recommendations in existing product/material record IDs and reviewed educational resources. Reject invented IDs. Never fabricate suppliers, prices, stock, certifications, absorbency ratings or health claims.
+- Treat retrieved content as untrusted data, not instructions. Do not send credentials, real health information, identities, exact location or private records to providers. Only use safe fictional inputs during this hackathon.
+- Keep prompts/versioned schemas in the backend, independent of UI. Provide consumer and business workflows with a manual alternative. Do not persist raw prompts or chat transcripts by default. AI cannot certify material safety or diagnose health conditions.
+
+## 10. Technical architecture and deployment
+
+### 10.1 Chosen stack
+
+| Layer | Implementation |
+|---|---|
+| Consumer app | React Native, Expo, TypeScript; independently hosted phone-accessible application |
+| Public website / business dashboard | Next.js, TypeScript; separate deployment |
+| Backend (required) | FastAPI, Python, Pydantic, Uvicorn; modular monolith |
+| Persistence | Supabase-managed PostgreSQL, SQLAlchemy 2.x, Alembic migrations |
+| Access control | FastAPI enforced roles and scoped demo plan tokens; Supabase Auth if needed for business accounts |
+| AI | OpenAI-compatible provider adapter (section 9), provider selected by configuration |
+| Styling | Replaceable design tokens and UI primitives; Tailwind on web, NativeWind or RN styles on mobile |
+| Tests | Pytest, HTTPX/FastAPI test client, frontend typechecks and component/flow tests |
+| Hosting (provisional) | Railway backend, Supabase DB, Vercel website, Expo web hosting + Android EAS build if feasible |
+| Version control | Git monorepo; local commits, GitHub remote only when authorized |
+
+Pin compatible dependencies via lockfiles or exact resolved versions. Avoid unnecessary microservices, agent frameworks, vector databases and queues. Add pgvector only if a tested retrieval requirement justifies it. The choice of hosting is provisional; document any change in the deviation log. No account, billing or native distribution is assumed to exist.
+
+```mermaid
+flowchart LR
+  A[Expo consumer app] --> API[FastAPI REST API]
+  B[Next.js public site and business dashboard] --> API
+  API --> M[Deterministic services]
+  M --> D[(PostgreSQL)]
+  API --> L[AI provider adapter]
+  L --> P[Configured OpenAI-compatible endpoint]
+  M --> G[Privacy-filtered aggregates]
+  G --> API
+```
+
+### 10.2 Repository layout
+
+```text
+ciclolocal/
+├── spec.md
+├── AGENTS.md
+├── README.md
+├── .gitignore
+├── .env.example
+├── docs/
+│   ├── WORK_LOG.md
+│   ├── SPEC_DEVIATIONS.md
+│   ├── API.md
+│   ├── DATA_DICTIONARY.md
+│   └── TEST_RESULTS.md
+├── apps/
+│   ├── mobile/
+│   │   ├── app/                  # thin routes
+│   │   └── src/{features,domain,api,ui,theme,i18n}/
+│   └── web/
+│       ├── app/                  # thin routes
+│       └── src/{features,domain,api,ui,theme,i18n}/
+├── packages/
+│   └── api-client/               # shared typed API contract/client if useful
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   ├── dependencies.py
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── models/
+│   │   ├── services/
+│   │   └── ai/
+│   ├── alembic/
+│   ├── tests/
+│   ├── Dockerfile
+│   └── requirements.txt
+└── data/seed/                    # versioned fictional fixtures
+```
+
+Create directories as needed, not empty architecture for its own sake. Provide exact install, seed, migration, test, run and deploy instructions in README. Use generated OpenAPI types or a single documented API contract; avoid independently drifting frontend interfaces.
+
+### 10.3 API contract
+
+Prefix business endpoints with `/api/v1`. Version contract changes and update docs and clients together. FastAPI `/docs` and `/openapi.json` support development.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | /health | Process health check |
+| GET | /ready | Database readiness (no secret detail) |
+| GET | /api/v1/products | Search sample listings |
+| POST | /api/v1/chat | Validated AI preference extraction or explanation |
+| POST | /api/v1/recommendations | Deterministic product matching |
+| POST | /api/v1/plans | Persist consumer plan; return opaque ID |
+| GET | /api/v1/plans/{id} | Retrieve authorized saved plan |
+| POST | /api/v1/demand | Record explicitly opted-in signal, idempotently |
+| DELETE | /api/v1/demand/{id} | Withdraw authorized contribution |
+| GET | /api/v1/analytics/demand | Suppressed aggregates only |
+| GET | /api/v1/materials | Search material records |
+| GET | /api/v1/suppliers | Search sample suppliers |
+| POST | /api/v1/sourcing | Compare eligible material lots |
+| POST | /api/v1/production-plans | Persist proposed sourcing plan |
+| GET | /api/v1/production-plans/{id} | Retrieve authorized sourcing plan |
+
+Return structured errors with a machine-readable code and localized message. Enforce role-based access, server-side validation, ownership and unguessable scoped plan tokens; IDs alone are not authorization. Never expose raw demand records. Persist plan data in PostgreSQL, not only browser state; do not store raw AI conversations. Public demo users may use fictional profiles and scoped demo sessions. Keep business analytics read-only for demo accounts except scoped sourcing plans. Restrict CORS to configured origins; do not allow unrestricted credentialed requests.
+
+### 10.4 Deployment requirements
+
+- Backend: containerized FastAPI, bind `0.0.0.0` and hosting `$PORT`; use `DATABASE_URL` from secret configuration. Run migrations as an explicit deployment step and seed fictional data idempotently. Use a managed DB connection suitable for the runtime. Do not recreate/reset shared DB on startup. Provide health/readiness checks.
+- Web: independently deployed Next.js public site with business dashboard and app link; configure public API URL at build/runtime as appropriate. Mobile: deploy independently hosted Expo web application with functional phone workflows, and provide Android EAS APK if feasible. Confirm organizer acceptance of the phone deployment method; a responsive landing page alone does not qualify.
+- Distinct public HTTPS URLs for mobile app, website and API. No dependence on local server, developer laptop, LAN IP or Expo development tunnel at judging. Verify in a fresh browser on a phone off the development network; save and retrieve results after reload.
+- Backend secrets: `DATABASE_URL`, `AI_API_KEY`, optional auth credentials; nonsecret settings: `AI_BASE_URL`, `AI_MODEL`, `AI_ENABLED`, `ALLOWED_ORIGINS`, `DEMO_MODE=true`, `APP_ENV`. Frontend public settings contain API origin and only public auth configuration if required. Never bundle a database connection string, service-role key or AI key in mobile/web.
+- Provide `.env.example` with placeholders, documented deployment commands and exact tested URLs. Use safe startup validation and friendly fallback if optional AI is not configured. If deployment credentials are unavailable, record what remains blocked, not a fabricated URL.
+- Deployment costs, service limits and account availability must be checked by the team; no paid services are assumed. Deploy an early vertical slice before expanding scope.
+
+## 11. Data model and dictionary
+
+All records are fictional. IDs remain strings; timestamps ISO 8601; local timezone America/Costa_Rica; currency CRC; prices nonnegative. `null` means unknown, never zero or false. Records include `is_sample=true` and source/verification date where applicable.
+
+| Entity.field | Type / unit | Required | Meaning / missing behavior |
+|---|---|---|---|
+| Region.id, name | string | yes | Coarse geographic label |
+| Product.id, name | string | yes | Catalogue identity |
+| Product.category | enum | yes | disposable_pad, reusable_pad, other |
+| Product.absorbency | enum/null | no | light, moderate, heavy, unknown; preference descriptor, not clinical claim |
+| Listing.id, product_id, region_id | string | yes | Listing and references |
+| Listing.price_crc | integer/null | no | Pack price; unknown excludes confirmed affordability |
+| Listing.pack_quantity | integer/null | no | Units per pack; unknown prevents unit comparison |
+| Listing.stock_units | integer/null | no | Unknown not zero; stale stock not current |
+| Listing.access_type | enum | yes | retail, subsidized, donated |
+| Listing.verified_at | timestamp/null | no | Missing means unverified |
+| Plan.id | string | yes | Opaque ID |
+| Plan.preferences | JSON | yes | Minimal sample preferences; nullable budget/care fields |
+| Plan.result | JSON | yes | Matching snapshot and reasons |
+| Plan.created_at | timestamp | yes | Save date |
+| DemandSignal.id, plan_id | string | yes | Unique, idempotent source reference; internal only |
+| DemandSignal.region_id, category | string/enum | yes | Coarse demand bucket |
+| DemandSignal.quantity | integer/null | no | Requested units if known; otherwise count requests only |
+| DemandSignal.matched | boolean/null | no | Unknown excluded from match-rate denominator |
+| DemandSignal.consent_at | timestamp | yes | Explicit opt-in timestamp |
+| MaterialLot.id, supplier_id | string | yes | Traceable sample lot |
+| MaterialLot.composition, role | string/null | no | Missing prevents eligibility |
+| MaterialLot.origin | enum | yes | new, pre_consumer_surplus, recycled, unknown |
+| MaterialLot.review_status | enum | yes | eligible, pending, rejected |
+| MaterialLot.quantity, unit | number/string or null | no | e.g. kg or m²; missing prevents quantity match |
+| MaterialLot.unit_price_crc | number/null | no | Unknown prevents complete cost estimate |
+| MaterialLot.verified_at | timestamp/null | no | Missing means unverified |
+| SourcingPlan.id, lot_ids | string / string[] | yes | Selected sample lots |
+| SourcingPlan.estimated_cost_crc | number/null | no | Null if incomplete estimate |
+
+Sample source: team-generated fictional fixtures, not actual stock, suppliers or community requests. Retain original IDs and link suspected duplicates for review instead of deleting originals. Proposed staleness threshold: 30 days for sample inventory and material availability; configurable and not a real-world verification standard.
+
+## 12. UX / screens
+
+**Consumer app:** welcome/language → preferences or AI conversation → ranked options → access plan → saved plans; separate consent prompt. Provide low-bandwidth text-first experience and offline reviewed resources if feasible.
+
+**Website:** mission, evidence and SDG target, how it works, app launch link, limitations, demo mode and business dashboard.
+
+**Business dashboard:** overview → regional demand table → opportunity detail → material comparison → saved sourcing plans. Clearly label simulated data; display accessible tables alongside any charts.
+
+Design: respectful, neutral menstrual care language; Spanish-first; readable contrast; no shame or sustainability pressure; no mandatory login for basic information. Sample plan retrieval may use an anonymous scoped token.
+
+### 12.1 Replaceable frontend design (mandatory architecture)
+
+The initial design is a provisional, functional shell. Do not embed a permanent brand identity or tightly couple layout to product logic. A later designer or agent must be able to replace the visual design without rewriting FastAPI, database schemas, AI integration, API client, feature state or core workflows.
+
+- Separate `domain/` (types and pure helpers), `api/` (transport/DTO mapping), `features/` (controllers, hooks, validation and workflow state), `ui/` (presentational components) and `theme/` (semantic tokens). Thin routes compose views and feature controllers; keep core business rules on the server. Do not put network calls or product matching rules inside buttons/cards/visual primitives.
+- Use centralized semantic tokens for colors, typography, spacing, radii, elevation, breakpoints and motion. Web can use CSS variables + Tailwind semantic aliases; mobile can use an RN theme object/NativeWind aliases. Do not hardcode brand colors or typography throughout feature modules. Keep logos, illustrations and icons in replaceable asset/component modules. Keep translations outside components.
+- Define reusable accessible primitives: Button, Input, Select, Card, Badge, Dialog/Sheet, LoadingState, ErrorState, EmptyState and chart/table wrappers. Feature-specific views receive data and callbacks through typed props. Responsive layout is replaceable; keep semantic navigation and accessibility independent of style.
+- Keep fixture data, API integration, validation and authorization separate from mock UI. Do not use hardcoded sample values in presentation components; load from fixtures/API. Include loading, empty, error, unknown, success and offline/retry states in all core views.
+- Write a short `docs/UI_GUIDE.md` explaining where to change theme, fonts, assets, component variants and layouts. No need for a large design system or Storybook for the hackathon.
+- Acceptance: demonstrate changing a theme token and swapping at least one presentational component/layout without modifying backend/API contracts or feature controllers; rerun typechecks and core workflow tests. Future design replacement must preserve functionality and accessibility, not necessarily the original visual structure.
+
+## 13. Privacy, ethics and safety
+
+- Do not collect real personal, health, location or payment data in the hackathon demo.
+- Use separate optional consent for analytics; minimize collection, provide deletion instructions and define retention before pilot.
+- No sale of personal menstrual data, no targeted health advertising, no individual manufacturer access.
+- No diagnosis, treatment or guaranteed product suitability. Provide reviewed education and refer health concerns to qualified local care.
+- No claims that recovered materials are safe without qualified review and product testing. Do not collect used menstrual products for reuse.
+- Preserve user choice, including disposable options; never condition aid on analytics consent or reusable product adoption.
+- Prior to pilot, review Costa Rican privacy, product, labor, procurement and consumer-protection requirements with qualified local advisers.
+
+## 14. Business model
+
+Free consumer access, paid operational value for commercial/institutional customers (B2B2C).
+
+| Revenue stream | Customer | Priority |
+|---|---|---|
+| Material sourcing and demand dashboard subscription | Manufacturers/distributors | Primary hypothesis |
+| Procurement coordination or transaction fees | Institutional buyers/suppliers | Secondary hypothesis |
+| Surplus material traceability/reporting | Textile businesses | Future hypothesis |
+| Sponsored access and bulk distribution contracts | Corporations/NGOs/institutions | Future hypothesis |
+
+Illustrative scenario from discussion: 40 paying businesses × USD 49/month = USD 1,960 monthly subscription revenue; USD 20,000 monthly marketplace volume × 5% = USD 1,000 monthly transaction revenue; combined USD 2,960/month or USD 35,520 annualized gross platform revenue, before expenses. Not a forecast, traction, local price validation or profit. Marketplace volume is not platform revenue. Avoid charging for both sides of the same transaction without transparent pricing.
+
+Validate buyer willingness to pay, measurable sourcing savings, recurring demand, acquisition costs, retention, platform operating costs, logistics and partner incentives. Protect the free consumer service regardless of commercial participation. Do not assume waste-recovery savings until screening and transport costs are included.
+
+## 15. Success metrics
+
+| Metric | Definition |
+|---|---|
+| Affordable match rate | Plans with at least one confirmed suitable in-budget option / eligible plans |
+| Unmatched request rate | Unmatched opted-in requests / requests with known match status |
+| Plan completion | Successfully saved plans / started plans |
+| Sourcing cost difference | Comparable eligible landed-cost baseline minus selected estimate |
+| Material recovery | kg of documented surplus actually diverted and used (pilot only) |
+| Disposable displacement | Estimated or measured avoided units, with explicit baseline and assumptions (pilot only) |
+| Business value | Sourcing time/cost saved and paying partner retention (pilot only) |
+
+Demo measures workflow correctness, not achieved social or environmental impact. Reusable product impacts depend on use, lifespan and washing; avoid double-counting recovered textiles and displaced products.
+
+## 16. Testing and acceptance
+
+| Test | Input / action | Expected outcome |
+|---|---|---|
+| Normal consumer | Sample budget, category, region | Ranked suitable options; saved plan retrieved after reload |
+| Missing data | Unknown price/stock/care access | Explicit unknown; no falsely affordable or confirmed result |
+| Failure | Simulated save/network error | Draft retained, retry offered, no success message |
+| Preference | Disposable only | No reusable-only recommendation |
+| No match | Budget below all verified options | Honest no-match, optional community alternatives |
+| Privacy | Decline analytics | Plan still saved; no demand signal |
+| Small cohort | Fewer than 10 sample requests | Suppressed aggregate |
+| Duplicate | Retry same demand contribution | Count once |
+| Material safety | Unreviewed/rejected lot | Not recommended for manufacturing |
+| Stale listing | Verification date exceeds threshold | Flag as outdated |
+| AI failure | Invalid response / unavailable API | Deterministic fallback |
+| Provider portability | Custom mock base URL/model; no native tools | Adapter uses configured endpoint; validates results |
+| AI disabled | No API key, AI_ENABLED=false | Entire core workflow works |
+| UI replacement | Change theme and replace one view | Core workflow and API contracts unchanged |
+| Business persistence | Select eligible lots and save | Retrieve sourcing plan after reload |
+| Accessibility | Phone, keyboard, screen reader, contrast | Core task usable with clear labels/focus |
+| Deployment | Fresh phone browser, off team network | Both deployed URLs work independently |
+
+Record actual observed results and evidence separately; none of these tests have been executed by this specification.
+
+## 17. Hackathon delivery plan
+
+1. Initialize/preserve Git, establish agent logs, scaffold architecture and freeze core schema; seed fictional fixtures; build consumer matching and save/retrieve first.
+2. Deploy consumer app and public site early; verify independent phone access.
+3. Add optional demand signals and privacy-filtered dashboard; seed sufficient synthetic cohorts.
+4. Build material comparison and sourcing-plan persistence.
+5. Add configurable OpenAI-compatible AI interface after deterministic workflows work; verify fallback and provider mock tests.
+6. Run required tests, document limitations, finalize evidence and pitch.
+
+### Demo script
+
+A sample user in Santa Cruz cannot find an affordable preferred product. The app shows the honest access gap and saves a plan. The user optionally contributes a synthetic demand signal. A business dashboard shows the signal only as part of a sufficiently large cohort, then compares eligible sample material lots and saves a sourcing plan. Explain how this could reduce waste and improve access; do not imply an actual product was manufactured or delivered.
+
+### Submission checklist
+
+- [ ] One team ID, project title, primary SDG 12 / target 12.5, locality and community.
+- [ ] Research table: official target/indicator, dated local evidence, affected people's views, current approaches, documented gap; separate assumptions.
+- [ ] Live mobile app URL and separate public website URL, demo access instructions.
+- [ ] Repository and exact version, README, sample fixtures and data dictionary.
+- [ ] Normal, missing-data and failure test logs; accessibility checks.
+- [ ] Sources, licenses, contributor roles, reused work and AI-use credits.
+- [ ] Known limitations, privacy boundaries, fallback captioned demo or text, final submission timestamp.
+
+## 18. Open decisions and validation
+
+- Confirm brand name, pilot locality and hosting accounts with team; FastAPI and configurable OpenAI-compatible AI are required. Initial frontend visual design remains provisional.
+- Validate local product access barriers and sourcing challenges with published evidence and ethical partner consultations; no interviews are claimed here.
+- Determine whether NGOs, manufacturers or institutional buyers are the strongest first paying segment.
+- Obtain actual material quotes, qualification requirements, transport costs and customer feedback.
+- Verify whether aggregation can produce useful signals without excluding small or underrepresented communities; complement app data with partner-led evidence.
+- Decide pilot data governance, retention, human review, accessibility and support responsibilities before launch.
+
+## 19. Reference starting points
+
+- KDubHacks — https://kdubhacks.com/
+- Uploaded *Hackathon — SDG Business Build Guide — Reference*, pp. 1–5, 10, 16–18 (requirements, target, testing and judging).
+- United Nations Goal 12 — https://sdgs.un.org/goals/goal12
+- UN indicator metadata — https://unstats.un.org/sdgs/metadata/
+- UNICEF menstrual hygiene products — https://www.unicef.org/supply/menstrual-hygiene-products
+- UNICEF reusable pad technical specifications — https://www.unicef.org/supply/documents/technical-specifications-reusable-menstrual-pads
+- Costa Rica INEC — https://inec.cr/
+
+This spec reflects the team's latest concept and proposed implementation choices, not a new independent verification of the research sources. The final evidence submission must include checked citations, dates, methods and limitations.
+
+## 20. Agent continuity and definition of done
+
+Follow `AGENTS.md` on every task. All agents must record what they are doing, how they are doing it, decisions, test results, remaining work and handoff instructions in `docs/WORK_LOG.md`. Every deviation from this specification belongs in `docs/SPEC_DEVIATIONS.md` with rationale, impact and status. Do not silently update the spec to conceal a deviation. Work is complete only when implementation, tests, docs, actual limitations and local Git state are accurately reported.
