@@ -200,3 +200,32 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - WHAT and HOW: Applied migration 0003 and seeded the existing local PostgreSQL database. The API schema export, Alembic check, Ruff and 48 pytest tests passed. TypeScript, both web builds, all 14 browser tests and the 390/1440 px accessibility checks passed. Reviewed the desktop and phone dashboard and the saved-report workflow. Core commit `780fe0a`. See [TEST_RESULTS.md](TEST_RESULTS.md).
 - WHY: The demo demonstrates the closed-month release and investigative workflow using actual backend records while keeping real supply and unverified demand out of the demo. The workspace explains price, availability and missing evidence separately.
 - Handoff: Open http://localhost:3000/en/business/ or http://localhost:3000/negocios/ and choose Market opportunities. A hosted upgrade must apply Alembic and reseed before serving API 1.4 clients. For a live pilot, obtain approved source access, review publication permissions and consent governance, and configure a separate reviewed snapshot per [MARKET_INTELLIGENCE.md](MARKET_INTELLIGENCE.md).
+
+### 2026-11-28T13:37:00-05:00 — Codex — Reviewed live catalogue and community access
+
+- Status: IN PROGRESS. Started on main at 1405ae9. An unrelated uncommitted .gitignore edit is preserved.
+- WHAT: Review the attached v0.3 live-catalogue specification, extend the existing catalogue and public discovery, add bounded source ingestion and community access, and verify the migration path.
+- HOW: Preserve the previous baseline and the demo, use additive Alembic changes and the existing FastAPI, Expo and Next.js services, and separate reviewed live evidence from sample records at the server. Verify databases and responses with synthetic test fixtures.
+- WHY: Live discovery needs credible provenance and useful empty states before authorized observations are available. Scope separation preserves the fictional judging experience and historical records.
+- Planned checks: Forward migration and idempotent replay, approval and collector limits, normalized prices, live/demo isolation, market evidence and community privacy, API exports, frontend types and builds. See DEV-008 and DEV-009.
+- Preflight: The configured target is an HTTPS Supabase project with a Data API secret. No PostgreSQL DSN or DDL credential was available in project configuration. Data API probes returned HTTP 404 for two requested application resources. This does not establish the PostgreSQL revision.
+
+#### Schema and intake milestone
+
+- WHAT: Added revision 0004 and live-only catalogue, community and intake structures. Extended original-currency pricing and server-scoped plans while retaining the earlier import identities and CRC contract.
+- HOW: Use the existing catalogue models and a shared normalized CSV/Firecrawl write path. Require explicit review and enabled source configuration. Keep credit debits and item decisions in durable audit records. Keep hosted project matching and DDL routing in Alembic configuration.
+- WHY: A stable source and scope protect existing plans and price history. The collector cannot write fictional data to live scope or infer local stock from an online page. The next milestone wires live provenance, location fallback and public forms into the existing UI.
+
+#### Consumer, market and partnership milestone
+
+- WHAT: Added live consumer catalogue, recommendations and plans, opt-in Places lookups, optional quantity, accessible budget controls, community directory, business supply projection and bilingual partner inquiry.
+- HOW: Use scoped sessions and recovery across the existing API client and apps. Require explicit source provenance, original currency, date and geographic confidence. Community offers and partner inquiries have dedicated validation and review.
+- WHY: Support discovery even when keys or observations are unavailable. A local test can exercise the real persistence paths without treating fictional input as live evidence. See DEV-010.
+
+#### Verification and handoff
+
+- Status: PARTIAL for the full specification. Local implementation and managed migration checks are complete. Hosted migration, real collection and production scheduling are blocked under DEV-009. DEV-010 records the bounded discovery strategy, Places matching, native budget and material evidence limits.
+- WHAT: Verified revision 0004 on two disposable local PostgreSQL schemas, the SQLite and PostgreSQL legacy-upgrade cases, the API scope boundary, and both browser experiences. The fictional demo projection returned 40 listings. The isolated live projection had zero published offers. The 15 local registry entries remained pending. No live observations, real consumer demand, or real partner leads were collected.
+- HOW: Ran pytest with the isolated local PostgreSQL DSN, Ruff, Alembic current/heads/upgrade/check, offline SQL review, typed contract export, builds and Playwright. Exercise hosted setup using the corresponding commands in the database and operations runbooks. Test outcomes are in [TEST_RESULTS.md](TEST_RESULTS.md).
+- WHY: Preserve original records and honest scope/coverage while providing a complete path to approve, ingest and surface traceable evidence.
+- Next: Supply a PostgreSQL DSN for the existing Supabase project, confirm backups and runtime role, apply revision 0004, then run a capped approved retailer smoke and set the Railway schedule only after observing a successful run. See [HANDOFF.md](HANDOFF.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [LIVE_OPERATIONS.md](LIVE_OPERATIONS.md).

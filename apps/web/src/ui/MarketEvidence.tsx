@@ -10,20 +10,20 @@ export function monthLabel(month: string | null | undefined, language: Language)
 
 export function money(value: number | string, currency: string, language: Language) {
   return new Intl.NumberFormat(language, {
-    style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 2,
+    style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 4,
   }).format(Number(value));
 }
 
 export function Metrics({ data, language }: { data: API["MarketOverview"]; language: Language }) {
   const text = marketCopy(language);
-  const keys = ["requests", "suitable", "without_suitable", "match_rate", "listings", "retailer_locations",
-    "verified_stock_listings"] as const;
+  const keys = ["requests", "known_outcomes", "match_rate", "unmatched_rate", "listings", "retailer_locations",
+    "verified_stock_listings", "participating_localities"] as const;
   const format = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   return <dl className="market-kpis">
     {keys.map((key) => <div className="market-kpi" key={key}>
       <dt>{text[key]}</dt>
       <dd>{data.metrics[key] == null ? <span className="kpi-missing">{text.unknown}</span>
-        : format.format(data.metrics[key]) + (key === "match_rate" ? "%" : "")}</dd>
+        : format.format(data.metrics[key]) + (key === "match_rate" || key === "unmatched_rate" ? "%" : "")}</dd>
     </div>)}
   </dl>;
 }

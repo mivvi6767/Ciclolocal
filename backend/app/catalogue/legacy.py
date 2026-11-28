@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import MetaData, Table, select
 from sqlalchemy.orm import Session
 
 from app.catalogue.models import PackVariant, PriceObservation, Product, Retailer, RetailListing, Source
@@ -11,8 +11,8 @@ from app.services.plans import insert_once
 SAMPLE_SOURCE = "sample-seed"
 
 
-def seed_source(db: Session, now: datetime) -> None:
-    insert_once(
+def seed_source(db: Session, now: datetime, insert=insert_once) -> None:
+    insert(
         db,
         Source,
         {
@@ -32,7 +32,7 @@ def seed_source(db: Session, now: datetime) -> None:
     )
 
 
-def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetime) -> None:
+def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetime, insert=insert_once) -> None:
     reusable, kind = CATEGORY_DETAILS[row["category"]]
     listing_id = row["id"]
     product_id = product_identity(
@@ -47,7 +47,7 @@ def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetim
     retailer_id = key("retailer", SAMPLE_SOURCE, normalized(retailer_name))
     variant_id = variant_identity(product_id, None, row["pack_quantity"], kind, row["size"])
     common = {"dataset_scope": "demo"}
-    insert_once(
+    insert(
         db,
         Product,
         {
@@ -63,7 +63,7 @@ def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetim
         },
         ["dataset_scope", "id"],
     )
-    insert_once(
+    insert(
         db,
         PackVariant,
         {
@@ -77,7 +77,7 @@ def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetim
         },
         ["dataset_scope", "id"],
     )
-    insert_once(
+    insert(
         db,
         Retailer,
         {
@@ -91,7 +91,7 @@ def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetim
     )
     stock = row["stock_units"]
     availability = "unknown" if stock is None else "in_stock" if stock else "out_of_stock"
-    insert_once(
+    insert(
         db,
         RetailListing,
         {
@@ -119,7 +119,7 @@ def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetim
         ["dataset_scope", "id"],
     )
     observation_id = key("legacy-price-v1", listing_id)
-    insert_once(
+    insert(
         db,
         PriceObservation,
         {
@@ -148,7 +148,16 @@ def seed_listing(db: Session, row: dict, verified: datetime | None, now: datetim
 
 def backfill_0002(db: Session, now: datetime) -> None:
     """Translate the v0.2 JSON fixtures without updating the archived rows or plan snapshots."""
-    seed_source(db, now)
+    metadata = MetaData()
+    connection = db.connection()
+
+    def insert_revision_table(session, model, values, keys):
+        # Bind writes to columns present in revision 0002. Runtime ORM defaults
+        # can target columns that have yet to be added on a fresh upgrade.
+        table = Table(model.__tablename__, metadata, autoload_with=connection)
+        insert_once(session, table, values, keys)
+
+    seed_source(db, now, insert_revision_table)
     for row in db.scalars(select(CatalogRecord.data).where(CatalogRecord.kind == "listing")):
         date = datetime.fromisoformat(row["verified_at"]) if row["verified_at"] else None
-        seed_listing(db, row, date, now)
+        seed_listing(db, row, date, now, insert_revision_table)

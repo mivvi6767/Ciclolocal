@@ -8,6 +8,8 @@ Implement this specification inside the existing CicloLocal repository. Read the
 
 This addendum extends the existing product/listing models and `/api/v1/products` endpoint; do not build another backend or replace the root spec. Where a new field or category extends the baseline, document the versioned contract change. Follow existing repo conventions; suggested paths below are not a reason to restructure working code.
 
+> The [live catalogue revision](LIVE_CATALOGUE_SPEC.md) extends this addendum with Central American currencies, reviewed publication, bounded ingestion and community access. The historical CRC-only CSV contract remains valid for demo and research.
+
 ## 2. Goal and scope
 
 Build a source-attributed, normalized catalogue of menstrual products and price observations relevant to Costa Rica. It must support affordable, preference-led product discovery, deterministic recommendations and eventually demand/supply analysis. The consumer experience remains free and independent of AI availability. Sustainability is optional. Menstrual hygiene access under SDG 6 Target 6.2 is primary. Suitable reuse and responsible sourcing support SDG 12 Target 12.5. The catalogue provides project-level discovery and workflow data. Official sanitation and handwashing measures and actual waste reductions require separate evidence. See DEV-004 and DEV-005.

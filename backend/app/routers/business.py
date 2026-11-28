@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request
 
-from app.catalogue.query import demo_listings
+from app.catalogue.query import catalogue_listings
 from app.dependencies import DB, Token
 from app.models import utcnow
 from app.schemas import (
@@ -29,7 +29,7 @@ router = APIRouter()
 def analytics(request: Request, db: DB, token: Token, period: Period | None = None):
     plans.require_role(db, token, "business")
     now = utcnow()
-    catalogue = demo_listings(db, now, request.app.state.settings.stale_days)
+    catalogue = catalogue_listings(db, now, request.app.state.settings.stale_days)
     result = demand.report(db, period, now)
     result.catalogue_coverage = CatalogueCoverage(
         listing_count=len(catalogue),

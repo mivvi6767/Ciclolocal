@@ -1,0 +1,40 @@
+# Database schema and migration
+
+The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. Its PostgreSQL revision and existing table counts remain pending until a confirmed DSN is available.
+
+## Revision 0004
+
+The chain is `0001 → 0002 → 0003 → 0004`. The upgrade preserves the demo and research rows, product identities, earlier price observations, routes and stored recovery tokens. Legacy session and plan rows default to `demo`. The 0002 backfill binds tables from the revision it is running against, so later ORM defaults cannot alter older migrations.
+
+| Physical tables | Scope, keys and evidence |
+| --- | --- |
+| `catalogue_sources` | Composite `(dataset_scope,id)`. Adds `country_code`, `enabled`, `collector_config`, `next_due_at`, `last_success_at`. Due-source index. Existing review, acquisition, permission, attribution and terms fields govern publication. |
+| `catalogue_products`, `catalogue_variants`, `catalogue_retailers` | Same scoped keys and product, variant, GTIN and retailer relationships. Live joins use the complete composite key. |
+| `catalogue_listings` | Adds `locality_id` from the public gazetteer and `coverage_scope`. Adds public scope/country/status index and permits the seven Central American countries in live scope. Existing `region_id` remains a sample-region reference in demo. |
+| `catalogue_price_observations` | Append-only normalized rows. Adds `price_amount`, `mandatory_fee_amount` and `delivery_fee_amount` as numeric(16,4), with original currency and existing observation, ingestion and correction fields. Legacy integer CRC fields remain null when a compatible projection cannot be made. |
+| `catalogue_availability_observations` | Append-only observed stock, with scoped listing/source reference and unique listing/timestamp. The listing's stock fields are a projection of the latest known dated observation from the importer. A failed fetch or unknown observation cannot overwrite a good observation. |
+| `catalogue_import_batches`, `catalogue_duplicate_candidates` | Existing validated file audit and canonicalization review, scoped by dataset. |
+| `catalogue_ingestion_runs`, `catalogue_collector_leases` | Standalone collection run status, timestamps, approved page references, outcome counts and separate estimated/reported credits. The singleton lease coordinates collectors across manual and scheduled runs and expires after a crash. |
+| `demo_sessions`, `saved_plans` | Legacy table names. Adds server-selected scope to both. Existing token digests and idempotency identities remain. Recovery checks plan scope plus token. |
+| `community_programs` | Scoped reviewed record with a composite source FK. Country, optional public locality, costs, source/contact URLs, products, eligibility, distribution method, verification and effective dates. |
+| `partnership_inquiries` | Live operations inbox. UTC receipt date, supplied name, organization, work email, country, partner type, message, and notice version. No public list or retrieval API. |
+| `catalog_records`, `demand_signals`, `demand_releases` | Existing fictional fixtures, revocable sample events and sealed aggregates. Live market reads reviewed aggregate inputs and never consumes these synthetic request rows. |
+
+PostgreSQL enables RLS on application tables and revokes public and standard Data API role privileges. No policies grant those roles access. The existing SQL service should use a direct/session role that owns the application tables or a reviewed dedicated server role. Verify the runtime identity before upgrade. Keep operator DSNs server-side. Keep backups, monitor scoped table counts, and use a forward repair or reviewed backup restore if needed. Revision 0004 deliberately rejects a destructive downgrade.
+
+## Hosted preflight and upgrade
+
+In Supabase, verify that backups are available and that the DSN is for the configured project. Put the direct connection or session pooler (port 5432) into local ignored environment configuration or the hosting secret manager. Set `DATABASE_URL` for runtime, `MIGRATION_DATABASE_URL` only if a separate DDL-compatible connection is needed, and retain `SUPABASE_URL` for project matching. For hosted execution, never substitute a different project or blindly stamp the revision. Passwords containing special characters must be percent-encoded.
+
+```sh
+cd backend
+python -m alembic current
+python -m alembic heads
+python -m alembic history
+python -m alembic upgrade 0003:0004 --sql
+python -m alembic upgrade head
+python -m alembic current
+python -m alembic check
+```
+
+Before upgrade, record application table counts privately for any tables that already exist. After upgrade, compare counts, verify legacy scope, protected tables and price constraints, and require `/ready` to return 200. If the configured database contains tables without matching Alembic history, inspect and reconcile that schema first. Review SQL against the actual recorded revision. The specific offline range above is useful if the current revision is 0003.

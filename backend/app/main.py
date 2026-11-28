@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,14 +11,16 @@ from starlette.datastructures import Headers
 from app.ai.assistant import RateLimit
 from app.ai.openai_compatible import OpenAICompatible
 from app.ai.provider import AIProvider
+from app.catalogue.models import CommunityProgram, PartnershipInquiry, PriceObservation, Source
 from app.catalogue.query import ProductQuery, listing_rows
 from app.config import Settings
 from app.database import make_engine, session_factory
 from app.dependencies import DB, demo_only
 from app.errors import ApiError, language, response
 from app.models import CatalogRecord, SavedPlan
-from app.routers import business, consumer, market
+from app.routers import business, community, consumer, market
 from app.services.discovery import location_provider
+from app.services.google_places import GooglePlaces
 
 
 class RequestLimits:
@@ -77,19 +80,27 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         application.state.session_factory = session_factory(engine) if engine else None
         active_provider = provider or (OpenAICompatible(settings) if settings.ai_configured else None)
         application.state.provider = active_provider
+        key = settings.google_places_api_key.get_secret_value()
+        places_http = httpx.AsyncClient(timeout=5, trust_env=False) if key and settings.catalogue_scope == "live" else None
+        application.state.places = GooglePlaces(key, places_http) if places_http else None
         try:
             yield
         finally:
+            if places_http:
+                await places_http.aclose()
             if active_provider:
                 await active_provider.close()
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal Demo API", version="1.4.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal API", version="1.5.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = location_provider(settings.location_provider)
     application.state.ai_limit = RateLimit()
     application.state.market_question_limit = RateLimit(120)
+    application.state.market_query_limit = RateLimit(240)
+    application.state.partnership_limit = RateLimit(10)
+    application.state.places_limit = RateLimit(90)
     application.add_middleware(RequestLimits)
     application.add_middleware(
         CORSMiddleware,
@@ -117,15 +128,22 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
 
     @application.get("/ready")
     def ready(db: DB) -> dict[str, str]:
-        db.execute(select(SavedPlan.id).limit(1))
+        db.execute(select(SavedPlan.dataset_scope).limit(1))
+        if settings.catalogue_scope == "live":
+            db.execute(select(Source.enabled).limit(1))
+            db.execute(select(PriceObservation.price_amount).limit(1))
+            db.execute(select(CommunityProgram.id).limit(1))
+            db.execute(select(PartnershipInquiry.id).limit(1))
+            return {"status": "ready"}
         if not db.scalar(select(CatalogRecord.id).where(CatalogRecord.kind == "region").limit(1)):
             raise ApiError("unavailable", 503)
         if not any("demo" in row[4].allowed_uses for row in db.execute(listing_rows(ProductQuery()))):
             raise ApiError("unavailable", 503)
         return {"status": "ready"}
 
-    for router in (consumer.router, business.router, market.router):
-        application.include_router(router, prefix="/api/v1", dependencies=[Depends(demo_only)])
+    for router in (consumer.router, market.router, community.router):
+        application.include_router(router, prefix="/api/v1")
+    application.include_router(business.router, prefix="/api/v1", dependencies=[Depends(demo_only)])
     return application
 
 

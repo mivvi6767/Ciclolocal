@@ -2,15 +2,29 @@ import csv
 import io
 import re
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.catalogue.normalize import CATEGORY_DETAILS, gtin14, parse_instant, parse_price
-from app.schemas import Absorbency, AccessType, Availability, Category, PriceType, RegionID, Size, UnitKind
+from app.schemas import (
+    Absorbency,
+    AccessType,
+    Availability,
+    BudgetCurrency,
+    Category,
+    CentralCountry,
+    LocalityID,
+    Money,
+    PriceType,
+    RegionID,
+    Size,
+    UnitKind,
+)
 
-Scope = Literal["demo", "research"]
+Scope = Literal["demo", "research", "live"]
 REGIONS = set(RegionID.__args__)
 MAX_BYTES = 2_000_000
 MAX_ROWS = 2000
@@ -24,7 +38,8 @@ OPTIONAL = set(
     "product_name_en,manufacturer,reusable,absorbency,wings,size,description_ref,gtin,retailer_website,channel,"
     "store_reference,pickup_notes,pickup,delivery,stock_units,access_conditions,conditions,"
     "promotion_expires_at,tax_included,shipping_included,mandatory_fee_crc,delivery_fee_crc,"
-    "external_observation_id,row_identity,supersedes_id,country_code".split(",")
+    "external_observation_id,row_identity,supersedes_id,country_code,locality_id,coverage_scope,"
+    "price_amount,mandatory_fee_amount,delivery_fee_amount".split(",")
 )
 
 
@@ -53,8 +68,13 @@ class CsvRow(BaseModel):
     store_reference: str | None = None
     region_id: str | None
     price_crc: int | None
-    currency: Literal["CRC"]
-    country_code: Literal["CR"] = "CR"
+    currency: BudgetCurrency
+    country_code: CentralCountry = "CR"
+    locality_id: LocalityID | None = None
+    coverage_scope: Literal["branch", "locality", "chain", "online", "unknown"] | None = None
+    price_amount: Money | None = None
+    mandatory_fee_amount: Money | None = None
+    delivery_fee_amount: Money | None = None
     price_type: PriceType
     availability: Availability
     stock_units: int | None = None
@@ -159,12 +179,49 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
             values[field] = convert(text.get(field, ""))
         except ValueError as exc:
             raise ValueError(f"{field}: {exc}") from None
+    for field in ("price_amount", "mandatory_fee_amount", "delivery_fee_amount"):
+        value = text.get(field, "")
+        if value and not re.fullmatch(r"[0-9]{1,9}(\.[0-9]{1,4})?", value):
+            raise ValueError(f"{field} requires a dot-decimal amount")
+        values[field] = Decimal(value) if value else None
     try:
         row = CsvRow.model_validate(values)
     except ValidationError as exc:
         fields = ", ".join(str(error["loc"][0]) for error in exc.errors(include_input=False))
         raise ValueError(f"Invalid field values: {fields}") from None
 
+    monetary_fields = (
+        ("price_crc", "price_amount"),
+        ("mandatory_fee_crc", "mandatory_fee_amount"),
+        ("delivery_fee_crc", "delivery_fee_amount"),
+    )
+    if scope == "live":
+        from app.services.discovery import gazetteer
+
+        if not row.source_url or not text.get("country_code") or row.region_id:
+            raise ValueError("Live rows require a country and source URL and cannot use demo regions")
+        if row.locality_id and row.locality_id not in gazetteer()[row.country_code]:
+            raise ValueError("Locality must belong to the source country")
+        if row.coverage_scope in ("branch", "locality") and not row.locality_id:
+            raise ValueError("Local coverage requires a verified locality")
+        if row.coverage_scope == "branch" and not row.store_reference:
+            raise ValueError("Branch coverage requires a source-attributed store reference")
+        if row.availability != "unknown" and not row.availability_observed_at:
+            raise ValueError("Live availability requires an observation date")
+        if row.coverage_scope not in ("branch", "locality") and row.stock_units is not None:
+            raise ValueError("Stock counts require local evidence")
+        for legacy, original in monetary_fields:
+            a, b = getattr(row, legacy), getattr(row, original)
+            if a is not None and (row.currency != "CRC" or b not in (None, Decimal(a))):
+                raise ValueError("Legacy CRC values must match the original currency and amount")
+            if b is None and a is not None:
+                setattr(row, original, Decimal(a))
+            if row.currency == "CRC" and b is not None and b == b.to_integral_value():
+                setattr(row, legacy, int(b))
+    elif row.country_code != "CR" or row.currency != "CRC" or any(
+        getattr(row, original) is not None for _, original in monetary_fields
+    ):
+        raise ValueError("Demo and research CSVs use the legacy CRC contract")
     expected_reuse, kind = CATEGORY_DETAILS[row.category]
     if expected_reuse is not None and row.reusable not in (None, expected_reuse):
         raise ValueError("Product category and reusability disagree")
@@ -173,7 +230,7 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
         raise ValueError("Product category and unit kind disagree")
     if row.region_id and (len(row.region_id) > 64 or scope == "demo" and row.region_id not in REGIONS):
         raise ValueError("Unknown demo region or invalid region ID")
-    if row.price_crc == 0 and (
+    if (row.price_crc == 0 or row.price_amount == 0) and (
         row.access_type == "retail"
         or row.price_type not in ("donated", "subsidized")
         or not (row.access_conditions or row.conditions)
@@ -183,7 +240,7 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
         raise ValueError("Out-of-stock records cannot have positive stock")
     if row.availability == "in_stock" and row.stock_units == 0:
         raise ValueError("In-stock records cannot have zero stock")
-    if row.shipping_included is True and row.delivery_fee_crc not in (None, 0):
+    if row.shipping_included is True and any(v not in (None, 0) for v in (row.delivery_fee_crc, row.delivery_fee_amount)):
         raise ValueError("Shipping inclusion and delivery fee disagree")
     if row.promotion_expires_at and row.price_type != "promo":
         raise ValueError("Promotion expiry requires price_type=promo")

@@ -132,18 +132,22 @@ def location_provider(name: Literal["local"]) -> LocationProvider:
     return {"local": LocalLocationProvider}[name]()
 
 
-def resolve(area: AccessArea | None, provider: LocationProvider) -> SearchCoverage | None:
+def resolve(area: AccessArea | None, provider: LocationProvider, *, sample: bool = True) -> SearchCoverage | None:
     if area is None:
         return None
     result = SearchCoverage(country=area.country, radius_km=area.radius_km, status="country")
     if not area.locality_id and not (area.query and area.query.strip()):
         return result.model_copy(
-            update={"sample_regions": list(DEMO_LOCALITIES) if area.country == "CR" else []}
+            update={"sample_regions": list(DEMO_LOCALITIES) if sample and area.country == "CR" else []}
         )
 
     status, place = provider.resolve(area.country, area.locality_id, area.query)
     if not place:
         return result.model_copy(update={"status": status, "distance_available": False})
+
+    if not sample:
+        return result.model_copy(update={"status": status, "locality": place.public(area.country),
+            "distance_available": place.latitude is not None and place.longitude is not None})
 
     demos = gazetteer()["CR"]
     nearby = []

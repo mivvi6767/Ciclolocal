@@ -7,7 +7,7 @@ def classify(result: Recommendations) -> DiscoveryOutcome:
     if result.coverage:
         if result.coverage.status in {"ambiguous", "unverified"}:
             return "location_unresolved"
-        if not result.coverage.sample_regions:
+        if result.is_sample and not result.coverage.sample_regions:
             return "limited_coverage"
     if result.matches:
         return "suitable"

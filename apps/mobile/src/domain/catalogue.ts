@@ -7,7 +7,7 @@ export type Filters = Pick<CatalogueQuery, "categories" | "sort" | "display_curr
 };
 
 export const productCategories: readonly ProductCategory[] = [
-  "disposable_pad", "tampon", "menstrual_cup", "menstrual_disc", "reusable_pad", "period_underwear", "pantyliner", "other",
+  "disposable_pad", "tampon", "menstrual_cup", "menstrual_disc", "reusable_pad", "period_underwear", "pantyliner", "menstrual_kit", "other",
 ];
 
 export const catalogueDefaults: Filters = {

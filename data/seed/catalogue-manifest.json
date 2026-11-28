@@ -1,6 +1,7 @@
 {
   "version": "catalogue-demo-1.0",
   "is_sample": true,
+  "dataset_scope": "demo",
   "country": "CR",
   "currency": "CRC",
   "reference_time": "2026-11-27T18:00:00Z",

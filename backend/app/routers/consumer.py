@@ -1,28 +1,33 @@
 from typing import Annotated
 from uuid import UUID
 
+import httpx
 from fastapi import APIRouter, Query, Request, Response
 
 from app.ai.assistant import assist
 from app.ai.education import GuideRequest, GuideResponse, answer
-from app.catalogue.query import ProductQuery, demo_listings, page
-from app.dependencies import DB, Token
+from app.catalogue.query import ProductQuery, catalogue_listings, page
+from app.dependencies import DB, Token, demo_only
 from app.errors import ApiError, language
 from app.models import utcnow
 from app.schemas import (
     BudgetInput,
     Catalog,
+    CentralCountry,
     ChatRequest,
     ChatResult,
     ConsumerPlan,
     ConsumerPlanCreated,
     ConsumerPlanRequest,
+    Contract,
     DemandReceipt,
     DemandRequest,
+    LocalityID,
     LocalityReverse,
     LocalitySearch,
     Preferences,
     PublicLocality,
+    RadiusKm,
     Recommendations,
     Region,
     SearchCoverage,
@@ -31,6 +36,15 @@ from app.schemas import (
 )
 from app.services import demand, discovery, plans
 from app.services.catalog import age_status, records
+from app.services.google_places import (
+    GoogleChoice,
+    GoogleResolution,
+    GoogleSearch,
+    GoogleSuggestions,
+    NearbyRequest,
+    NearbyRetailer,
+    places_for,
+)
 from app.services.matching import recommend, snapshot_stale
 from app.services.search_evidence import classify
 
@@ -38,40 +52,60 @@ router = APIRouter()
 
 
 @router.post("/demo/session", response_model=SessionCreated, status_code=201)
-def demo_session(payload: SessionRequest, db: DB):
+def demo_session(payload: SessionRequest, request: Request, db: DB):
+    demo_only(request)
     return SessionCreated(role=payload.role, token=plans.start_session(db, payload.role))
+
+
+@router.post("/sessions", response_model=SessionCreated, status_code=201)
+def create_session(payload: SessionRequest, request: Request, db: DB):
+    scope = request.app.state.settings.catalogue_scope
+    return SessionCreated(role=payload.role, token=plans.start_session(db, payload.role, scope),
+                          dataset_scope=scope, is_sample=scope == "demo")
+
+
+def coverage_for(request, area):
+    return discovery.resolve(area, request.app.state.location_provider,
+                             sample=request.app.state.settings.catalogue_scope == "demo")
 
 
 @router.get("/products", response_model=Catalog)
 def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
-    coverage = discovery.resolve(query.access_area(), request.app.state.location_provider)
+    scope = request.app.state.settings.catalogue_scope
+    sample = scope == "demo"
+    coverage = coverage_for(request, query.access_area())
     sample_regions = None
-    if coverage and (coverage.country != "CR" or coverage.status != "country"):
+    if sample and coverage and (coverage.country != "CR" or coverage.status != "country"):
         sample_regions = coverage.sample_regions
     estimate = discovery.estimate(
         BudgetInput(amount=query.budget_amount, currency=query.budget_currency)
-        if query.budget_amount is not None
+        if sample and query.budget_amount is not None
         else None
     )
     listings, cursor = page(
-        demo_listings(
+        catalogue_listings(
             db,
             utcnow(),
             request.app.state.settings.stale_days,
             query,
             sample_regions=sample_regions,
             estimated_ceiling=estimate.amount_crc if estimate else None,
+            scope=scope,
+            coverage=coverage,
         ),
         query,
+        scope=scope,
     )
     return Catalog(
-        regions=records(db, "region", Region),
+        dataset_scope=scope,
+        is_sample=sample,
+        regions=records(db, "region", Region) if sample else [],
         listings=listings,
         next_cursor=cursor,
         coverage=coverage,
         budget_estimate=estimate,
-        budget_conversion_unavailable=query.budget_amount is not None and estimate is None,
-        display_price=discovery.display_price(query.display_currency),
+        budget_conversion_unavailable=sample and query.budget_amount is not None and estimate is None,
+        display_price=discovery.display_price(query.display_currency) if sample else None,
     )
 
 
@@ -83,6 +117,57 @@ def search_localities(payload: LocalitySearch, request: Request):
 @router.post("/localities/reverse", response_model=PublicLocality | None)
 def reverse_locality(payload: LocalityReverse, request: Request):
     return request.app.state.location_provider.reverse(payload.country, payload.latitude, payload.longitude)
+
+
+@router.post("/localities/google", response_model=GoogleSuggestions)
+async def google_search(payload: GoogleSearch, request: Request):
+    places = places_for(request)
+    if places is None:
+        return GoogleSuggestions(status="disabled")
+    try:
+        return GoogleSuggestions(status="ready", suggestions=await places.autocomplete(payload, language(request)))
+    except httpx.TimeoutException:
+        return GoogleSuggestions(status="unavailable", reason="timeout")
+    except httpx.NetworkError:
+        return GoogleSuggestions(status="unavailable", reason="offline")
+    except httpx.HTTPStatusError as error:
+        status = error.response.status_code
+        reason = "quota" if status == 429 else "credentials" if status in (401, 403) else None
+        return GoogleSuggestions(status="unavailable", reason=reason)
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        return GoogleSuggestions(status="unavailable")
+
+
+@router.post("/localities/google/resolve", response_model=GoogleResolution)
+async def google_resolve(payload: GoogleChoice, request: Request):
+    places = places_for(request)
+    if places is None:
+        return GoogleResolution()
+    try:
+        return GoogleResolution(locality=await places.resolve(payload, language(request)))
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        raise ApiError("unavailable", 503) from None
+
+
+class NearbyArea(Contract):
+    country: CentralCountry
+    locality_id: LocalityID
+    radius_km: RadiusKm
+
+
+@router.post("/retailers/nearby", response_model=list[NearbyRetailer])
+async def nearby_retailers(payload: NearbyArea, request: Request):
+    places = places_for(request)
+    if places is None:
+        raise ApiError("unavailable", 503)
+    locality = discovery.gazetteer()[payload.country].get(payload.locality_id)
+    if not locality or locality.latitude is None or locality.longitude is None or payload.radius_km > 50:
+        raise ApiError("invalid_input", 422)
+    try:
+        return await places.nearby(NearbyRequest(country=payload.country, latitude=locality.latitude,
+            longitude=locality.longitude, radius_km=payload.radius_km), language(request))
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        raise ApiError("unavailable", 503) from None
 
 
 @router.post("/chat", response_model=ChatResult)
@@ -103,18 +188,23 @@ def match(
     db: DB, preferences: Preferences, request: Request, coverage: SearchCoverage | None
 ) -> Recommendations:
     now = utcnow()
+    scope = request.app.state.settings.catalogue_scope
+    sample = scope == "demo"
     stale_days = request.app.state.settings.stale_days
-    listings = demo_listings(
-        db, now, stale_days, sample_regions=coverage.sample_regions if coverage else None
-    )
+    listings = catalogue_listings(
+        db, now, stale_days, ProductQuery(country=coverage.country) if coverage else None,
+        sample_regions=coverage.sample_regions if sample and coverage else None,
+        scope=scope, coverage=coverage,
+    ) if sample or coverage else []
     result = recommend(
         listings,
         preferences,
         now,
         stale_days,
         coverage,
-        discovery.estimate(preferences.budget_input),
-        discovery.display_price(preferences.display_currency),
+        discovery.estimate(preferences.budget_input) if sample else None,
+        discovery.display_price(preferences.display_currency) if sample else None,
+        scope=scope,
     )
     result.discovery_outcome = classify(result)
     return result
@@ -123,14 +213,17 @@ def match(
 @router.post("/recommendations", response_model=Recommendations)
 def recommendations(payload: Preferences, request: Request, db: DB):
     return match(
-        db, payload, request, discovery.resolve(payload.access_area, request.app.state.location_provider)
+        db, payload, request, coverage_for(request, payload.access_area)
     )
 
 
 @router.post("/plans", response_model=ConsumerPlanCreated, status_code=201)
 def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: Token):
-    actor = plans.require_role(db, token, "consumer")
-    coverage = discovery.resolve(payload.preferences.access_area, request.app.state.location_provider)
+    scope = request.app.state.settings.catalogue_scope
+    actor = plans.require_role(db, token, "consumer", scope)
+    coverage = coverage_for(request, payload.preferences.access_area)
+    if scope == "live" and not coverage:
+        raise ApiError("invalid_input", 422)
     preferences = payload.preferences
     if coverage:
         if coverage.status in ("unverified", "ambiguous"):
@@ -140,6 +233,8 @@ def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: T
 
     def snapshot():
         return {
+            "is_sample": scope == "demo",
+            "dataset_scope": scope,
             "preferences": preferences.model_dump(mode="json"),
             "result": match(db, preferences, request, coverage).model_dump(mode="json"),
         }
@@ -150,7 +245,7 @@ def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: T
 
 @router.get("/plans/{plan_id}", response_model=ConsumerPlan)
 def get_plan(plan_id: UUID, request: Request, db: DB, token: Token):
-    row = plans.authorized_plan(db, plan_id, token, "consumer")
+    row = plans.authorized_plan(db, plan_id, token, "consumer", request.app.state.settings.catalogue_scope)
     receipt = demand.receipt_for_plan(db, row)
     data = plans.plan_data(row)
     now = utcnow()
@@ -164,12 +259,14 @@ def get_plan(plan_id: UUID, request: Request, db: DB, token: Token):
 
 
 @router.post("/demand", response_model=DemandReceipt, status_code=201)
-def contribute(payload: DemandRequest, db: DB, token: Token):
+def contribute(payload: DemandRequest, request: Request, db: DB, token: Token):
+    demo_only(request)
     row = plans.authorized_plan(db, payload.plan_id, token, "consumer")
     return DemandReceipt(id=demand.contribute(db, row, utcnow()))
 
 
 @router.delete("/demand/{signal_id}", status_code=204, response_class=Response)
-def withdraw(signal_id: UUID, db: DB, token: Token):
+def withdraw(signal_id: UUID, request: Request, db: DB, token: Token):
+    demo_only(request)
     demand.withdraw(db, str(signal_id), token)
     return Response(status_code=204)

@@ -163,7 +163,7 @@ export const regions: Record<string, string> = {
 const spanishTerms = {
   disposable_pad: "Toallas desechables", reusable_pad: "Toallas reutilizables", other: "Otros productos",
   tampon: "Tampones", menstrual_cup: "Copas menstruales", menstrual_disc: "Discos menstruales",
-  period_underwear: "Ropa interior menstrual", pantyliner: "Protectores diarios",
+  period_underwear: "Ropa interior menstrual", pantyliner: "Protectores diarios", menstrual_kit: "Kits menstruales",
   either: "Cualquier tipo", unsure: "Sin preferencia definida",
   absorbent_core: "Núcleo absorbente", skin_contact: "Capa de contacto", barrier: "Barrera",
   pre_consumer_surplus: "Excedente preconsumo", new: "Nuevo", recycled: "Reciclado", unknown: "Por confirmar",
@@ -180,7 +180,7 @@ const spanishTerms = {
 const englishTerms: typeof spanishTerms = {
   disposable_pad: "Disposable pads", reusable_pad: "Reusable pads", other: "Other products",
   tampon: "Tampons", menstrual_cup: "Menstrual cups", menstrual_disc: "Menstrual discs",
-  period_underwear: "Period underwear", pantyliner: "Pantyliners",
+  period_underwear: "Period underwear", pantyliner: "Pantyliners", menstrual_kit: "Menstrual kits",
   either: "Any product type", unsure: "No preference selected",
   absorbent_core: "Absorbent core", skin_contact: "Skin-contact layer", barrier: "Barrier",
   pre_consumer_surplus: "Pre-consumer surplus", new: "New", recycled: "Recycled", unknown: "To confirm",

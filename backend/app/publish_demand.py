@@ -18,8 +18,8 @@ def main():
     )
     args = parser.parse_args()
     settings = Settings()
-    if not settings.demo_mode or not settings.db_url:
-        raise SystemExit("Set DEMO_MODE=true and DATABASE_URL before publishing")
+    if settings.catalogue_scope != "demo" or not settings.db_url:
+        raise SystemExit("Set DATASET_SCOPE=demo and DATABASE_URL before publishing")
     if bool(args.period) == args.prune:
         parser.error("Select one closed period or --prune")
     with Session(make_engine(settings.db_url)) as db:

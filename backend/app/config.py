@@ -8,10 +8,20 @@ from sqlalchemy.engine import URL, make_url
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore", hide_input_in_errors=True)
     app_env: Literal["local", "test", "production"] = "local"
     demo_mode: bool = True
     database_url: SecretStr | None = None
+    migration_database_url: SecretStr | None = None
+    supabase_url: str = ""
+    dataset_scope: Literal["demo", "live"] | None = None
+    ingestion_enabled: bool = False
+    firecrawl_api_key: SecretStr = SecretStr("")
+    ingestion_max_pages: int = Field(10, ge=1, le=100)
+    ingestion_daily_credits: int = Field(30, ge=1, le=10000)
+    ingestion_monthly_credits: int = Field(150, ge=1, le=100000)
+    ingestion_credits_per_call: int = Field(2, ge=1, le=100)
+    google_places_api_key: SecretStr = SecretStr("")
     catalogue_research_database_url: SecretStr | None = None
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
     stale_days: int = Field(30, ge=1, le=180)
@@ -43,15 +53,58 @@ class Settings(BaseSettings):
             return None
         return self.normalize_database_url(self.database_url)
 
+    @property
+    def catalogue_scope(self) -> Literal["demo", "live"]:
+        if self.dataset_scope:
+            return self.dataset_scope
+        return "demo" if self.demo_mode and self.app_env != "production" else "live"
+
+    @property
+    def migration_db_url(self) -> URL | None:
+        runtime = self.db_url
+        url = self.normalize_database_url(self.migration_database_url) if self.migration_database_url else runtime
+        if url is None or url.get_backend_name() != "postgresql":
+            if url is not None and self.app_env == "production":
+                raise ValueError("Hosted migrations require PostgreSQL")
+            if url is not None and runtime is not None and url != runtime:
+                raise ValueError("Migration and runtime database targets differ")
+            return url
+        if url.port == 6543:
+            raise ValueError("DDL requires a direct or session PostgreSQL connection")
+        expected = urlsplit(self.supabase_url).hostname if self.supabase_url else None
+        target = self.supabase_ref(url)
+        if expected and expected.endswith(".supabase.co") and target != expected.split(".")[0]:
+            raise ValueError("Migration connection does not match the configured Supabase project")
+        if runtime is not None and (
+            runtime.database != url.database or
+            (self.supabase_ref(runtime) or runtime.host) != (target or url.host) or
+            (not target and (runtime.port or 5432) != (url.port or 5432))
+        ):
+            raise ValueError("Migration and runtime database targets differ")
+        return url
+
+    @staticmethod
+    def supabase_ref(url: URL) -> str | None:
+        host = url.host or ""
+        if host.startswith("db.") and host.endswith(".supabase.co"):
+            return host.split(".")[1]
+        if host.endswith(".pooler.supabase.com") and "." in (url.username or ""):
+            return url.username.rsplit(".", 1)[-1]
+        return None
+
     @staticmethod
     def normalize_database_url(value: SecretStr) -> URL:
         url = make_url(value.get_secret_value())
         if url.drivername in {"postgres", "postgresql"}:
-            return url.set(drivername="postgresql+psycopg")
+            url = url.set(drivername="postgresql+psycopg")
+        if Settings.supabase_ref(url) and url.query.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+            url = url.update_query_dict({"sslmode": "require"})
         return url
 
     def catalogue_import_url(self, scope: str) -> URL:
-        if scope == "demo" and self.demo_mode and self.db_url:
+        if scope == "live" and self.catalogue_scope == "live" and self.db_url:
+            return self.db_url
+        if scope == "demo" and self.catalogue_scope == "demo" and self.db_url:
             return self.db_url
         if (
             scope == "research"

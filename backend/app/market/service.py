@@ -5,10 +5,11 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.catalogue.query import demo_listings
+from app.catalogue.query import ProductQuery, catalogue_listings
 from app.errors import ApiError
 from app.models import CatalogRecord, DemandRelease
 from app.services.demand import BUDGET_BREAKS, MINIMUM_COHORT
+from app.services.discovery import gazetteer
 from app.services.plans import local_month
 from app.services.search_evidence import GAP_OUTCOMES
 
@@ -78,7 +79,7 @@ def demo_cohorts(db, regions):
 
 def demo_supply(db, regions, now, stale_days):
     evidence, locations = [], {}
-    for row in demo_listings(db, now, stale_days):
+    for row in catalogue_listings(db, now, stale_days):
         verified = (
             row.access_type == "retail"
             and row.store_reference
@@ -141,6 +142,38 @@ def demo_supply(db, regions, now, stale_days):
     return [*evidence, *locations.values()]
 
 
+def live_supply(db, country, now, stale_days):
+    places = gazetteer()[country]
+    evidence = []
+    for row in catalogue_listings(db, now, stale_days, ProductQuery(country=country), scope="live"):
+        date = row.price_observed_at or row.availability_observed_at
+        if not date or not row.source_url:
+            continue
+        locality = places.get(row.locality_id) if row.locality_id else None
+        scope = {"online": "chain", "locality": "area", "branch": "branch", "chain": "chain"}.get(
+            row.coverage_scope, "unknown"
+        )
+        verified = (
+            scope == "branch" and row.access_type == "retail" and row.availability_observed_at
+            and row.stock_observation_status == "current" and row.availability != "unknown"
+        )
+        evidence.append(SupplyEvidence(
+            id=row.id, name=row.name, country=country,
+            region=MarketRegion(id=locality.id, name=locality.name) if locality else None,
+            category=row.category, kind="listing" if row.access_type == "retail" else "community",
+            retailer=row.retailer_name, site_reference=row.store_reference, scope=scope,
+            price=row.price_amount, currency=row.currency, unit="pack",
+            pack_quantity=row.pack_quantity, unit_kind=row.unit_kind, access=row.access_type,
+            price_status=row.price_status, stock="confirmed" if verified else "outdated"
+            if scope == "branch" and row.stock_observation_status == "stale" else "unknown",
+            availability=row.availability if verified else None,
+            stock_units=row.stock_units if verified else None, observed_at=date.date(),
+            stock_observed_at=row.availability_observed_at.date() if row.availability_observed_at else None,
+            source=row.source_label or row.source, source_url=row.source_url, is_sample=False,
+        ))
+    return evidence
+
+
 def totals(cells):
     if not cells or any(cell.outcomes is None for cell in cells):
         return None, None, None
@@ -173,7 +206,7 @@ def series(cells, group):
 def prices_for(supply):
     prices = defaultdict(list)
     for row in supply:
-        if row.kind == "listing" and all(
+        if row.kind == "listing" and (row.is_sample or row.price_status == "current") and all(
             value is not None
             for value in (row.category, row.currency, row.pack_quantity, row.unit_kind, row.price)
         ):
@@ -251,6 +284,10 @@ def overview(db, filters, settings, now):
             if row.observed_at <= now.date()
             and (row.stock_observed_at is None or row.stock_observed_at <= now.date())
         ]
+        if settings.catalogue_scope == "live":
+            combined = {row.id: row for row in supply}
+            combined.update({row.id: row for row in live_supply(db, filters.country, now, settings.stale_days)})
+            supply = list(combined.values())
     countries_cells = [cell for cell in cells if cell.country == filters.country]
     countries_supply = [row for row in supply if row.country == filters.country]
     available = {
@@ -303,6 +340,8 @@ def overview(db, filters, settings, now):
             suitable=suitable,
             without_suitable=gap,
             match_rate=round(100 * suitable / known, 1) if known else None,
+            known_outcomes=known if known else None,
+            unmatched_rate=round(100 * gap / known, 1) if known else None,
             listings=sum(row.kind != "retailer" for row in supply) if supply else None,
             retailer_locations=len(
                 {

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { localityName } from "../domain/discovery";
+import { suggestionName } from "../domain/discovery";
 import { tokens as t } from "../theme/tokens";
 import type { LocationInputProps } from "./LocationInput";
 import { webControl, webFocus, webLabel } from "./SelectField.web";
@@ -68,7 +68,7 @@ export function LocationInput({
           fontFamily: t.webFont, fontSize: t.text.body,
           background: active === index ? t.color.pale : t.color.paper,
           paddingInline: t.space.sm, borderRadius: t.radius.control }}>
-        {localityName(place)}
+        {suggestionName(place)}
       </li>)}
     </ul>}
   </div>;

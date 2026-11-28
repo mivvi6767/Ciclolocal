@@ -19,4 +19,20 @@ Reviewed public provider pages on 2026-11-27 and 2026-11-28. The review covered 
 - The seeded `sample-seed` source is approved for `demo`, uses acquisition method `fictional`, and attributes its data to CicloLocal. Fixture authors wrote the values and fictional retailer names for this project. See the [seed manifest](../data/seed/catalogue-manifest.json).
 - The registry records source identity, acquisition method, review status and date, reviewer, permitted scopes, terms, attribution and refresh policy. Before authorizing a real source, record its access agreement, schema version, permission for the planned collection and reuse, and any timeouts, limits and refresh guidance. Keep approved research sources and their credentials in the restricted operator database.
 - Documented product prices and stock observations stay separate. Institutional quotations, foreign prices, missing branch information and raw third-party assets stay outside the demo. A public page or robots directive does not grant permission to ingest or republish.
-- Candidate adapters, automated refresh and public research release are P1. The CSV pipeline runs with approved manual input in the operator environment and the demo runs with the fictional registry alone.
+- A bounded Firecrawl v2 adapter and approved file intake are implemented. Collection is disabled by default. The previously reviewed sources above still have pending acquisition permission. The collector never enables a candidate automatically.
+
+## Seven-country candidate inventory, 2026-11-28
+
+These are leads from the specification. No active permission, source schema, production records, source-specific request limits or live integration were verified for the additional candidates. No retailer pages were collected during implementation. Prices and product counts from the test suite are synthetic.
+
+| Country | Candidate leads | Currency defaults |
+| --- | --- | --- |
+| Costa Rica | Walmart Costa Rica, Foemi, Cíclica Oficial, Precios Costa Rica | CRC or USD |
+| Guatemala | Walmart Guatemala, Precios Guate | GTQ or USD |
+| Honduras | Walmart Honduras, Find Your Prices, permissioned pharmacies | HNL or USD |
+| El Salvador | Walmart El Salvador, Masmoni, permissioned pharmacies | USD |
+| Nicaragua | La Colonia, permissioned local sources | NIO or USD |
+| Panama | Farmacias Arrocha, Super 99, Rey | PAB or USD |
+| Belize | Spiez Pharma and other verified retail or pharmacy sources | BZD or USD |
+
+CEPIA and Days for Girls are unverified community leads. A direct review must establish an active program, source, documented eligibility, distribution and verification date before any directory publication. Neither lead was imported. See the [approval and job runbook](LIVE_OPERATIONS.md).

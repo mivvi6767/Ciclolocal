@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { client, type AccessKey, type Language } from "@ciclolocal/api-client";
 import { Platform } from "react-native";
 
-const prefix = "ciclolocal:consumer:";
+export const liveBuild = process.env.EXPO_PUBLIC_DATASET_SCOPE === "live";
+const prefix = liveBuild ? "ciclolocal:consumer:live:" : "ciclolocal:consumer:";
 const keys = { session: prefix + "session", plan: prefix + "plan", language: prefix + "language" };
 const origin = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
 

@@ -3,6 +3,7 @@ import type { API, Language } from "@ciclolocal/api-client";
 export type Country = API["AccessArea"]["country"];
 export type Currency = API["BudgetEstimate"]["currency"];
 export type Locality = API["PublicLocality"];
+export type LocationSuggestion = Locality | (API["GoogleSuggestion"] & { provider: "google" });
 export type AreaDraft = { country: Country; town: string; locality?: Locality; radius: number | null };
 export type BudgetDraft = { amount: string; currency: Currency; mode: "amount" | "free" | "open" };
 
@@ -31,6 +32,12 @@ export const countries = Object.keys(countryData) as Country[];
 export const countryName = (country: Country, language: Language) => countryData[country].name[language];
 export const countryCurrency = (country: Country): Currency => countryData[country].currency;
 export const budgetPresets = (currency: Currency) => presets[currency] ?? [];
+const budgetSteps: Partial<Record<Currency, number>> = {
+  BZD: 1, GTQ: 5, HNL: 5, USD: 1, NIO: 10, CRC: 250, PAB: 1,
+};
+export function budgetRange(currency: Currency) {
+  return { max: (budgetPresets(currency).at(-1) ?? 20) * 2, step: budgetSteps[currency] ?? 1 };
+}
 export const defaultBudget = (country: Country): BudgetDraft => ({
   amount: "", currency: countryCurrency(country), mode: "amount",
 });
@@ -41,6 +48,10 @@ export function countryCurrencies(country: Country): Currency[] {
 
 export function localityName(place: Locality) {
   return [place.name, place.division].filter(Boolean).join(", ");
+}
+
+export function suggestionName(place: LocationSuggestion) {
+  return "provider" in place ? place.label : localityName(place);
 }
 
 export function areaInput({ country, town, locality, radius }: AreaDraft): API["AccessArea"] {
@@ -64,6 +75,6 @@ export function budgetInput({ amount, currency, mode }: BudgetDraft) {
 export function formatMoney(value: string | number, currency: Currency, language: Language, code = false) {
   return new Intl.NumberFormat(language + "-CR", {
     style: "currency", currency, currencyDisplay: code ? "code" : "symbol",
-    minimumFractionDigits: code ? undefined : 0, maximumFractionDigits: 2,
+    minimumFractionDigits: code ? undefined : 0, maximumFractionDigits: code ? 4 : 2,
   }).format(Number(value));
 }

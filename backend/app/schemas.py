@@ -26,11 +26,12 @@ Category = Literal[
     "menstrual_disc",
     "period_underwear",
     "pantyliner",
+    "menstrual_kit",
     "other",
 ]
 CentralCountry = Literal["BZ", "GT", "HN", "SV", "NI", "CR", "PA"]
 BudgetCurrency = Literal["BZD", "GTQ", "HNL", "USD", "NIO", "CRC", "PAB", "MXN", "CAD", "EUR"]
-Categories = Annotated[list[Category], Field(min_length=1, max_length=8)]
+Categories = Annotated[list[Category], Field(min_length=1, max_length=9)]
 RadiusKm = Annotated[int, Field(strict=True, ge=1, le=500)]
 LocalityID = Annotated[str, Field(pattern=r"^[0-9]{1,12}$")]
 AccessType = Literal["retail", "subsidized", "donated"]
@@ -59,6 +60,11 @@ class Sample(Contract):
     is_sample: Literal[True] = True
 
 
+class ScopedResult(Contract):
+    is_sample: bool = True
+    dataset_scope: Literal["demo", "live"] = "demo"
+
+
 class LocalText(Contract):
     es: str
     en: str
@@ -69,7 +75,7 @@ class Region(Sample):
     name: str
 
 
-class Listing(Sample):
+class Listing(ScopedResult):
     id: str
     product_id: str
     canonical_product_id: str | None = None
@@ -78,7 +84,14 @@ class Listing(Sample):
     region_id: RegionID | None
     location: LocalText
     price_crc: Budget | None
-    currency: Literal["CRC"] = "CRC"
+    currency: BudgetCurrency | None = "CRC"
+    price_amount: Money | None = None
+    unit_price_amount: Decimal | None = None
+    mandatory_fee_amount: Money | None = None
+    delivery_fee_amount: Money | None = None
+    country_code: CentralCountry | None = None
+    locality_id: LocalityID | None = None
+    coverage_scope: Literal["branch", "locality", "chain", "online", "unknown"] | None = None
     pack_quantity: ProductQuantity | None
     stock_units: Annotated[int, Field(ge=0)] | None
     access_type: AccessType
@@ -212,16 +225,18 @@ class Preferences(Contract):
         return self
 
 
-class ProductOption(Sample):
+class ProductOption(ScopedResult):
     listing: Listing
     packs_required: int | None
     total_crc: int | None
     stock_status: Literal["available", "insufficient", "unknown", "outdated"]
     reasons: list[str]
     pack_subtotal_crc: int | None = None
+    total_amount: Decimal | None = None
+    pack_subtotal_amount: Decimal | None = None
 
 
-class Recommendations(Sample):
+class Recommendations(ScopedResult):
     matches: list[ProductOption]
     over_budget: list[ProductOption]
     verify_first: list[ProductOption]
@@ -242,7 +257,7 @@ class ConsumerPlanRequest(Contract):
     preferences: Preferences
 
 
-class ConsumerPlan(Sample):
+class ConsumerPlan(ScopedResult):
     id: UUID
     created_at: datetime
     preferences: Preferences
@@ -259,7 +274,7 @@ class SessionRequest(Contract):
     role: Role
 
 
-class SessionCreated(Sample):
+class SessionCreated(ScopedResult):
     role: Role
     token: str
 
@@ -288,6 +303,7 @@ DemandCategory = Literal[
     "menstrual_disc",
     "period_underwear",
     "pantyliner",
+    "menstrual_kit",
     "other",
     "either",
     "unsure",
@@ -405,7 +421,7 @@ class ProductionPlanCreated(ProductionPlan):
     token: str
 
 
-class Catalog(Sample):
+class Catalog(ScopedResult):
     regions: list[Region]
     listings: list[Listing]
     next_cursor: str | None = None

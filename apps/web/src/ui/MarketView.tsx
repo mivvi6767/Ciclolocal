@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { API } from "@ciclolocal/api-client";
+import { marketMode } from "../api/demo";
 import type { Market } from "../features/useMarket";
 import { dashboardTerm, siteCopyFor } from "../i18n/copy";
 import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
@@ -8,7 +9,7 @@ import { Badge, Button, Input, Notice, Select } from "./primitives";
 
 const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
   "disposable_pad", "reusable_pad", "tampon", "menstrual_cup", "menstrual_disc",
-  "period_underwear", "pantyliner", "other", "either", "unsure",
+  "period_underwear", "pantyliner", "menstrual_kit", "other", "either", "unsure",
 ];
 
 function Filters({ model }: { model: Market }) {
@@ -38,10 +39,10 @@ function Filters({ model }: { model: Market }) {
         onChange={(event) => filter({ start: event.target.value || null })} />
       <Input label={text.end} type="month" value={filters.end ?? model.data?.filters.end ?? ""}
         onChange={(event) => filter({ end: event.target.value || null })} />
-      <Select label={text.mode} value={filters.mode} onChange={(event) =>
+      {marketMode === "demo" && <Select label={text.mode} value={filters.mode} onChange={(event) =>
         filter({ mode: event.target.value as typeof filters.mode })}>
         <option value="demo">{text.demo}</option><option value="live">{text.live}</option>
-      </Select>
+      </Select>}
     </div>
   </section>;
 }
@@ -160,7 +161,7 @@ export function MarketView({ model, tab, go, sourcing }: {
   return <main className="shell market-workspace" id="contenido">
     <header className="market-heading">
       <h1>{text.title}</h1>
-      <Badge>{tab === "sourcing" || filters.mode !== "live" ? text.demo : text.live}</Badge>
+      <Badge>{filters.mode === "live" && (tab !== "sourcing" || marketMode === "live") ? text.live : text.demo}</Badge>
     </header>
     <div className="market-layout">
       <nav className="market-nav" aria-label={text.navigation}>
@@ -203,8 +204,11 @@ export function MarketView({ model, tab, go, sourcing }: {
             <Assistant model={model} />
           </>}
         </>}
-        {tab === "sourcing" && sourcing("sourcing")}
-        {tab === "reports" && <><SavedReports model={model} />{sourcing("reports")}</>}
+        {tab === "sourcing" && (marketMode === "demo" ? sourcing("sourcing") : <Notice>
+          {language === "en" ? "Reviewed material sourcing records are currently available in the fictional demo."
+            : "Los registros de abastecimiento de materiales están disponibles en la demostración ficticia."}
+        </Notice>)}
+        {tab === "reports" && <><SavedReports model={model} />{marketMode === "demo" && sourcing("reports")}</>}
         <p className="market-impact meta">{siteCopyFor(language).sourcingImpact}</p>
       </div>
     </div>

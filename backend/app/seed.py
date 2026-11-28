@@ -94,8 +94,8 @@ def seed(db: Session, now: datetime) -> None:
 
 def main():
     settings = Settings()
-    if not settings.demo_mode or not settings.db_url:
-        raise SystemExit("Set DEMO_MODE=true and DATABASE_URL before seeding")
+    if settings.catalogue_scope != "demo" or not settings.db_url:
+        raise SystemExit("Set DATASET_SCOPE=demo and DATABASE_URL before seeding")
     with Session(make_engine(settings.db_url)) as db:
         seed(db, utcnow())
     print("Fictional fixtures seeded.")

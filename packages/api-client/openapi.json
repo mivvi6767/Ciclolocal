@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "CicloLocal Demo API",
-    "version": "1.4.0"
+    "title": "CicloLocal API",
+    "version": "1.5.0"
   },
   "paths": {
     "/health": {
@@ -87,6 +87,44 @@
         }
       }
     },
+    "/api/v1/sessions": {
+      "post": {
+        "summary": "Create Session",
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/products": {
       "get": {
         "summary": "Products",
@@ -125,6 +163,7 @@
                     "menstrual_disc",
                     "period_underwear",
                     "pantyliner",
+                    "menstrual_kit",
                     "other"
                   ],
                   "type": "string"
@@ -153,12 +192,13 @@
                       "menstrual_disc",
                       "period_underwear",
                       "pantyliner",
+                      "menstrual_kit",
                       "other"
                     ],
                     "type": "string"
                   },
                   "minItems": 1,
-                  "maxItems": 8
+                  "maxItems": 9
                 },
                 {
                   "type": "null"
@@ -578,6 +618,124 @@
         }
       }
     },
+    "/api/v1/localities/google": {
+      "post": {
+        "summary": "Google Search",
+        "operationId": "google_search_api_v1_localities_google_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleSearch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSuggestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/localities/google/resolve": {
+      "post": {
+        "summary": "Google Resolve",
+        "operationId": "google_resolve_api_v1_localities_google_resolve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleResolution"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/retailers/nearby": {
+      "post": {
+        "summary": "Nearby Retailers",
+        "operationId": "nearby_retailers_api_v1_retailers_nearby_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyArea"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NearbyRetailer"
+                  },
+                  "type": "array",
+                  "title": "Response Nearby Retailers Api V1 Retailers Nearby Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/chat": {
       "post": {
         "summary": "Chat",
@@ -847,6 +1005,414 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/overview": {
+      "get": {
+        "summary": "Overview",
+        "operationId": "overview_api_v1_analytics_overview_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "demo",
+                "live"
+              ],
+              "type": "string",
+              "default": "demo",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "BZ",
+                "GT",
+                "HN",
+                "SV",
+                "NI",
+                "CR",
+                "PA"
+              ],
+              "type": "string",
+              "default": "CR",
+              "title": "Country"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "disposable_pad",
+                    "reusable_pad",
+                    "tampon",
+                    "menstrual_cup",
+                    "menstrual_disc",
+                    "period_underwear",
+                    "pantyliner",
+                    "menstrual_kit",
+                    "other",
+                    "either",
+                    "unsure"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/assistant": {
+      "post": {
+        "summary": "Ask",
+        "operationId": "ask_api_v1_analytics_assistant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports": {
+      "get": {
+        "summary": "Reports",
+        "operationId": "reports_api_v1_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MarketReportSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Reports Api V1 Reports Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Save Report",
+        "operationId": "save_report_api_v1_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketReportCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/{report_id}": {
+      "get": {
+        "summary": "Reopen Report",
+        "operationId": "reopen_report_api_v1_reports__report_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketSavedReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/community-resources": {
+      "get": {
+        "summary": "Directory",
+        "operationId": "directory_api_v1_community_resources_get",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "BZ",
+                "GT",
+                "HN",
+                "SV",
+                "NI",
+                "CR",
+                "PA"
+              ],
+              "type": "string",
+              "default": "CR",
+              "title": "Country"
+            }
+          },
+          {
+            "name": "locality_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,12}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locality Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Directory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/partnership-inquiries": {
+      "post": {
+        "summary": "Inquiry",
+        "operationId": "inquiry_api_v1_partnership_inquiries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnershipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnershipReceipt"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1164,309 +1730,6 @@
           }
         }
       }
-    },
-    "/api/v1/analytics/overview": {
-      "get": {
-        "summary": "Overview",
-        "operationId": "overview_api_v1_analytics_overview_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "mode",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "demo",
-                "live"
-              ],
-              "type": "string",
-              "default": "demo",
-              "title": "Mode"
-            }
-          },
-          {
-            "name": "country",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "BZ",
-                "GT",
-                "HN",
-                "SV",
-                "NI",
-                "CR",
-                "PA"
-              ],
-              "type": "string",
-              "default": "CR",
-              "title": "Country"
-            }
-          },
-          {
-            "name": "region",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Region"
-            }
-          },
-          {
-            "name": "category",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "enum": [
-                    "disposable_pad",
-                    "reusable_pad",
-                    "tampon",
-                    "menstrual_cup",
-                    "menstrual_disc",
-                    "period_underwear",
-                    "pantyliner",
-                    "other",
-                    "either",
-                    "unsure"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Category"
-            }
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Start"
-            }
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "End"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MarketOverview"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/analytics/assistant": {
-      "post": {
-        "summary": "Ask",
-        "operationId": "ask_api_v1_analytics_assistant_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MarketQuestion"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MarketAnswer"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/reports": {
-      "get": {
-        "summary": "Reports",
-        "operationId": "reports_api_v1_reports_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/MarketReportSummary"
-                  },
-                  "type": "array",
-                  "title": "Response Reports Api V1 Reports Get"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      },
-      "post": {
-        "summary": "Save Report",
-        "operationId": "save_report_api_v1_reports_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MarketReportRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MarketReportCreated"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/reports/{report_id}": {
-      "get": {
-        "summary": "Reopen Report",
-        "operationId": "reopen_report_api_v1_reports__report_id__get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "report_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Report Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MarketSavedReport"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -1729,9 +1992,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "regions": {
             "items": {
@@ -1891,9 +2162,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "id": {
             "type": "string",
@@ -1943,9 +2222,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "id": {
             "type": "string",
@@ -2043,6 +2330,7 @@
               "menstrual_disc",
               "period_underwear",
               "pantyliner",
+              "menstrual_kit",
               "other",
               "either",
               "unsure"
@@ -2232,6 +2520,28 @@
         ],
         "title": "DemandRequest"
       },
+      "Directory": {
+        "properties": {
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "type": "array",
+            "title": "Programs"
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "programs",
+          "is_sample"
+        ],
+        "title": "Directory"
+      },
       "DisplayPrice": {
         "properties": {
           "currency": {
@@ -2401,6 +2711,156 @@
         ],
         "title": "Extraction"
       },
+      "GoogleChoice": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,255}$",
+            "title": "Id"
+          },
+          "session_token": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country",
+          "id",
+          "session_token"
+        ],
+        "title": "GoogleChoice"
+      },
+      "GoogleResolution": {
+        "properties": {
+          "locality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicLocality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GoogleResolution"
+      },
+      "GoogleSearch": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Query"
+          },
+          "session_token": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country",
+          "query",
+          "session_token"
+        ],
+        "title": "GoogleSearch"
+      },
+      "GoogleSuggestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "GoogleSuggestion"
+      },
+      "GoogleSuggestions": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "disabled",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "credentials",
+                  "quota",
+                  "timeout",
+                  "offline"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/GoogleSuggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "GoogleSuggestions"
+      },
       "GuideCard": {
         "properties": {
           "title": {
@@ -2444,6 +2904,7 @@
                   "menstrual_disc",
                   "period_underwear",
                   "pantyliner",
+                  "menstrual_kit",
                   "other"
                 ]
               },
@@ -2482,6 +2943,7 @@
                   "menstrual_disc",
                   "period_underwear",
                   "pantyliner",
+                  "menstrual_kit",
                   "other"
                 ]
               },
@@ -2544,9 +3006,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "id": {
             "type": "string",
@@ -2580,6 +3050,7 @@
               "menstrual_disc",
               "period_underwear",
               "pantyliner",
+              "menstrual_kit",
               "other"
             ],
             "title": "Category"
@@ -2618,10 +3089,122 @@
             "title": "Price Crc"
           },
           "currency": {
-            "type": "string",
-            "const": "CRC",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BZD",
+                  "GTQ",
+                  "HNL",
+                  "USD",
+                  "NIO",
+                  "CRC",
+                  "PAB",
+                  "MXN",
+                  "CAD",
+                  "EUR"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Currency",
             "default": "CRC"
+          },
+          "price_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Amount"
+          },
+          "unit_price_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Amount"
+          },
+          "mandatory_fee_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mandatory Fee Amount"
+          },
+          "delivery_fee_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Amount"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BZ",
+                  "GT",
+                  "HN",
+                  "SV",
+                  "NI",
+                  "CR",
+                  "PA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "locality_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Id"
+          },
+          "coverage_scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "branch",
+                  "locality",
+                  "chain",
+                  "online",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Scope"
           },
           "pack_quantity": {
             "anyOf": [
@@ -3239,6 +3822,7 @@
                   "menstrual_disc",
                   "period_underwear",
                   "pantyliner",
+                  "menstrual_kit",
                   "other",
                   "either",
                   "unsure"
@@ -3324,6 +3908,28 @@
               }
             ],
             "title": "Match Rate"
+          },
+          "known_outcomes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Outcomes"
+          },
+          "unmatched_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmatched Rate"
           },
           "listings": {
             "anyOf": [
@@ -3416,6 +4022,7 @@
               "menstrual_disc",
               "period_underwear",
               "pantyliner",
+              "menstrual_kit",
               "other",
               "either",
               "unsure"
@@ -3655,6 +4262,7 @@
               "menstrual_disc",
               "period_underwear",
               "pantyliner",
+              "menstrual_kit",
               "other"
             ],
             "title": "Category"
@@ -4280,6 +4888,72 @@
         ],
         "title": "MetricGroup"
       },
+      "NearbyArea": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "locality_id": {
+            "type": "string",
+            "pattern": "^[0-9]{1,12}$",
+            "title": "Locality Id"
+          },
+          "radius_km": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Radius Km"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country",
+          "locality_id",
+          "radius_km"
+        ],
+        "title": "NearbyArea"
+      },
+      "NearbyRetailer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "directions_url": {
+            "type": "string",
+            "title": "Directions Url"
+          },
+          "availability": {
+            "type": "string",
+            "const": "unknown",
+            "title": "Availability",
+            "default": "unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "directions_url"
+        ],
+        "title": "NearbyRetailer"
+      },
       "Opportunity": {
         "properties": {
           "region_id": {
@@ -4302,6 +4976,7 @@
               "menstrual_disc",
               "period_underwear",
               "pantyliner",
+              "menstrual_kit",
               "other"
             ],
             "title": "Category"
@@ -4327,6 +5002,95 @@
           "production_quantity"
         ],
         "title": "Opportunity"
+      },
+      "PartnershipReceipt": {
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "const": true,
+            "title": "Received",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PartnershipReceipt"
+      },
+      "PartnershipRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "organization": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Organization"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^\\s@/]+@[^\\s@/]+\\.[^\\s@/]+$",
+            "title": "Email"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "partner_type": {
+            "type": "string",
+            "enum": [
+              "sponsor",
+              "ngo",
+              "retailer",
+              "manufacturer",
+              "distributor",
+              "other"
+            ],
+            "title": "Partner Type"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Message"
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Website",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "organization",
+          "email",
+          "country",
+          "partner_type",
+          "message",
+          "consent"
+        ],
+        "title": "PartnershipRequest"
       },
       "Preferences-Input": {
         "properties": {
@@ -4447,6 +5211,7 @@
                   "menstrual_disc",
                   "period_underwear",
                   "pantyliner",
+                  "menstrual_kit",
                   "other"
                 ]
               },
@@ -4469,11 +5234,12 @@
                     "menstrual_disc",
                     "period_underwear",
                     "pantyliner",
+                    "menstrual_kit",
                     "other"
                   ]
                 },
                 "type": "array",
-                "maxItems": 8,
+                "maxItems": 9,
                 "minItems": 1
               },
               {
@@ -4700,6 +5466,7 @@
                   "menstrual_disc",
                   "period_underwear",
                   "pantyliner",
+                  "menstrual_kit",
                   "other"
                 ]
               },
@@ -4722,11 +5489,12 @@
                     "menstrual_disc",
                     "period_underwear",
                     "pantyliner",
+                    "menstrual_kit",
                     "other"
                   ]
                 },
                 "type": "array",
-                "maxItems": 8,
+                "maxItems": 9,
                 "minItems": 1
               },
               {
@@ -4838,9 +5606,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "listing": {
             "$ref": "#/components/schemas/Listing"
@@ -4894,6 +5670,28 @@
               }
             ],
             "title": "Pack Subtotal Crc"
+          },
+          "total_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Amount"
+          },
+          "pack_subtotal_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Subtotal Amount"
           }
         },
         "additionalProperties": false,
@@ -5107,6 +5905,62 @@
         ],
         "title": "ProductionPlanRequest"
       },
+      "ProgramDetails": {
+        "properties": {
+          "products": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "disposable_pad",
+                "reusable_pad",
+                "tampon",
+                "menstrual_cup",
+                "menstrual_disc",
+                "period_underwear",
+                "pantyliner",
+                "menstrual_kit",
+                "other"
+              ]
+            },
+            "type": "array",
+            "maxItems": 9,
+            "minItems": 1,
+            "title": "Products"
+          },
+          "eligibility": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Eligibility"
+          },
+          "method": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Method"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "products",
+          "eligibility",
+          "method"
+        ],
+        "title": "ProgramDetails"
+      },
       "PublicLocality": {
         "properties": {
           "id": {
@@ -5150,9 +6004,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "matches": {
             "items": {
@@ -5193,6 +6055,7 @@
                 "menstrual_disc",
                 "period_underwear",
                 "pantyliner",
+                "menstrual_kit",
                 "other"
               ]
             },
@@ -5325,6 +6188,123 @@
         ],
         "title": "Region"
       },
+      "Resource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "organization": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Organization"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "locality_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Id"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 8,
+            "title": "Source Url"
+          },
+          "contact_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Url"
+          },
+          "access_type": {
+            "type": "string",
+            "enum": [
+              "donated",
+              "subsidized"
+            ],
+            "title": "Access Type"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ProgramDetails"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Verified At"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "organization",
+          "country",
+          "source_url",
+          "access_type",
+          "details",
+          "verified_at"
+        ],
+        "title": "Resource"
+      },
       "SearchCoverage": {
         "properties": {
           "status": {
@@ -5427,9 +6407,17 @@
         "properties": {
           "is_sample": {
             "type": "boolean",
-            "const": true,
             "title": "Is Sample",
             "default": true
+          },
+          "dataset_scope": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Dataset Scope",
+            "default": "demo"
           },
           "role": {
             "type": "string",
@@ -5707,6 +6695,7 @@
                   "menstrual_disc",
                   "period_underwear",
                   "pantyliner",
+                  "menstrual_kit",
                   "other"
                 ]
               },

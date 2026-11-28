@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { API, AccessKey, Language } from "@ciclolocal/api-client";
-import { businessRequest, websiteApi } from "../api/demo";
+import { businessRequest, marketMode, websiteApi } from "../api/demo";
 import { marketCopy } from "../i18n/market";
 
 export function useMarket(language: Language) {
   const api = useMemo(() => websiteApi(language), [language]);
   const text = marketCopy(language);
-  const [filters, setFilters] = useState<API["MarketFilter"]>({ mode: "demo", country: "CR" });
+  const [filters, setFilters] = useState<API["MarketFilter"]>({ mode: marketMode, country: "CR" });
   const [data, setData] = useState<API["MarketOverview"] | null>(null);
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);

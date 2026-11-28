@@ -100,6 +100,7 @@ const terms: Record<string, [string, string]> = {
   menstrual_disc: ["Discos menstruales", "Menstrual discs"],
   period_underwear: ["Ropa interior menstrual", "Period underwear"],
   pantyliner: ["Protectores diarios", "Pantyliners"],
+  menstrual_kit: ["Kits menstruales", "Menstrual kits"],
   unit_pad: ["Toalla", "Pad"],
   unit_tampon: ["Tampón", "Tampon"],
   unit_cup: ["Copa", "Cup"],

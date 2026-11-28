@@ -69,6 +69,8 @@ def test_market_counts_and_filters_use_released_rows_and_supply_evidence(api):
     subset = market(api, operator, region="sample-santa-cruz", category="disposable_pad")
     assert subset["metrics"]["requests"] < overview["metrics"]["requests"]
     match = subset["metrics"]
+    assert match["known_outcomes"] == match["suitable"] + match["without_suitable"]
+    assert match["unmatched_rate"] == round(100 * match["without_suitable"] / match["known_outcomes"], 1)
     assert match["match_rate"] == round(
         100 * match["suitable"] / (match["suitable"] + match["without_suitable"]), 1
     )

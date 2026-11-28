@@ -150,6 +150,8 @@ class MarketMetrics(Contract):
     suitable: int | None
     without_suitable: int | None
     match_rate: float | None
+    known_outcomes: int | None = None
+    unmatched_rate: float | None = None
     listings: int | None
     retailer_locations: int | None
     verified_stock_listings: int | None

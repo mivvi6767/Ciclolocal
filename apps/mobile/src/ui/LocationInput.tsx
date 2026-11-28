@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
-import type { Locality } from "../domain/discovery";
-import { localityName } from "../domain/discovery";
+import type { LocationSuggestion } from "../domain/discovery";
+import { suggestionName } from "../domain/discovery";
 import { Button, Input, styles } from "./primitives";
 
 export type LocationInputProps = {
@@ -8,12 +8,12 @@ export type LocationInputProps = {
   hint: string;
   listLabel: string;
   value: string;
-  places?: Locality[];
+  places?: LocationSuggestion[];
   approximate?: boolean;
   disabled: boolean;
   busy: boolean;
   onChange: (text: string) => void;
-  onChoose: (place: Locality) => void;
+  onChoose: (place: LocationSuggestion) => void;
 };
 
 export function LocationInput({ label, hint, listLabel, value, places, disabled, onChange, onChoose }: LocationInputProps) {
@@ -23,7 +23,7 @@ export function LocationInput({ label, hint, listLabel, value, places, disabled,
     {!!places?.length && <View accessibilityLabel={listLabel} style={styles.field}>
       <Text style={styles.label}>{listLabel}</Text>
       {places.map((place) => <Button key={place.id} secondary disabled={disabled}
-        onPress={() => onChoose(place)}>{localityName(place)}</Button>)}
+        onPress={() => onChoose(place)}>{suggestionName(place)}</Button>)}
     </View>}
   </View>;
 }

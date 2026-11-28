@@ -4,7 +4,7 @@ import { homePath, siteCopyFor } from "../i18n/copy";
 import { SiteHeader } from "./SiteHeader";
 
 export function SiteFrame({ children, language, page = "home" }: {
-  children: ReactNode; language: Language; page?: "home" | "business";
+  children: ReactNode; language: Language; page?: "home" | "business" | "partners";
 }) {
   const text = siteCopyFor(language);
   const home = homePath(language);

@@ -12,6 +12,7 @@ CATEGORY_DETAILS = {
     "menstrual_disc": (None, "disc"),
     "period_underwear": (True, "garment"),
     "pantyliner": (None, "liner"),
+    "menstrual_kit": (None, "kit"),
     "other": (None, "other"),
 }
 

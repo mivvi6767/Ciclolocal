@@ -12,7 +12,7 @@ from app.seed import seed
 @pytest.fixture
 def settings(tmp_path):
     return Settings(
-        app_env="test", database_url=f"sqlite:///{(tmp_path / 'demo.sqlite').as_posix()}", ai_enabled=False
+        app_env="test", dataset_scope="demo", database_url=f"sqlite:///{(tmp_path / 'demo.sqlite').as_posix()}", ai_enabled=False
     )
 
 

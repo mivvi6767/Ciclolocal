@@ -86,3 +86,27 @@ The original baseline was `spec.md` v0.2. Approved revisions and deviations are 
 - Spec: Market intelligence brief sections 5, 9, 15 and 19. Live observations and retailer discovery require approved inputs. The prior catalogue source review records no retailer with approved reusable data. No configured Google Places source or authorized live demand deployment is available.
 - Implementation: Provide isolated live reporting for appropriately reviewed supply evidence and released aggregate inputs, with explicit missing-data states when absent. The demo keeps fictional sources. Use accessible coarse geography breakdowns with no external map dependency.
 - Verification and follow-up: Test using isolated controlled fixtures. Confirm permissions and credentials, source scope and freshness before publishing live data. A real-data consumer pilot, public deployment and any map integration require their own verification.
+
+### DEV-008 — Integrate the live-catalogue specification
+
+- Date/time and agent: 2026-11-28T13:37:00-05:00, Codex. Status: APPROVED by the request to implement the attached November 28 specification.
+- Spec: Previous root baseline and catalogue addendum reserved live publication for future approval. The new brief requires approved live catalogue publication, optional Google Places, and continued fictional judging support.
+- Change and reason: Use the existing catalogue and API with a server-selected public dataset. Retain past requirements and historical records. Only authorized and attributed evidence enters live scope.
+- Alternative and impact: A separate product stack would duplicate matching and storage and break continuity. Keep the demo selectable by operator configuration and verify both modes, provenance and locale behavior.
+- Affected files: Root and archived specs, catalogue, backend configuration and routes, web/mobile apps and deployment documentation. Commit reference in handoff.
+
+### DEV-009 — Hosted migration and external-source prerequisites
+
+- Date/time and agent: 2026-11-28T13:37:00-05:00, Codex. Status: TEMPORARY.
+- Spec: New brief sections 3, 5–7, 9 and 15 require a verified existing Supabase migration and bounded approved-source operations.
+- Observed state: Project HTTPS URL and API key are present. PostgreSQL DSN, Firecrawl and Google Places credentials, approved active retailer scope and Railway scheduling access were unavailable in preflight. The configured Supabase REST API does not provide a verified PostgreSQL DDL connection.
+- Alternative and impact: Rehearse migrations and scoped ingestion locally, leave candidate feeds pending, and publish verified empty states until operator access is established. No public import or Supabase upgrade can be claimed.
+- Verification and mitigation: Document the exact connection, approval, dry-run and cron steps. Validate request contracts with mocks and require genuine source permission before network ingestion. Affected files include migration/runbook, source registry, environment sample and test results.
+
+### DEV-010 — Conservative first-source and Places behavior
+
+- Date/time and agent: 2026-11-28T14:15:00-05:00, Codex. Status: TEMPORARY.
+- Spec: Sections 6, 9.1, 9.2 and 11 describe bounded source discovery with extraction fallbacks, Places search and sourcing. The implementation uses exact operator-reviewed URLs, deterministic JSON-LD and approved CSV fallback. Google suggestions supplement the gazetteer and can select a canonical locality only when independently matched. The native budget uses accessible step controls. The delivered browser app has a continuous slider. The existing sourcing and plan retrieval remain available in demo; live has no reviewed supplier materials.
+- Reason and alternative: No approved retailer schema or Google account could be verified. Automated Map or Markdown/AI extraction and unmatched Google-place persistence require source-specific validation and licensing. A separate reviewed live supplier inventory is required for material recommendations.
+- Impact and mitigation: Some product pages and locations may require manual review or country-level discovery. A missing verified match does not create local coordinates or prices. Users can choose an exact numeric budget on both platforms. Marketplace claims and source coverage remain limited.
+- Verification and follow-up: Mock collector and Google clients, test manual and missing-coverage workflows, and confirm each provider against an approved, capped account before using it. Affected files include ingestion modules, discovery and marketplace UI, API docs and operations. No new external provider was activated.

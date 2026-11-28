@@ -10,7 +10,7 @@ import { tokens as t } from "../theme/tokens";
 type Icon = ComponentProps<typeof Feather>["name"];
 const icons: Record<ProductCategory, Icon> = {
   disposable_pad: "minus", tampon: "droplet", menstrual_cup: "filter", menstrual_disc: "disc",
-  reusable_pad: "layers", period_underwear: "shield", pantyliner: "bookmark", other: "more-horizontal",
+  reusable_pad: "layers", period_underwear: "shield", pantyliner: "bookmark", menstrual_kit: "package", other: "more-horizontal",
 };
 
 export function ProductChoices({ language, selected, onChange, disabled }: {

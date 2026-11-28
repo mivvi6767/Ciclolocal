@@ -12,6 +12,8 @@ def make_engine(url: URL | str) -> Engine:
             options["poolclass"] = StaticPool
     if str(url).startswith("postgresql"):
         options["connect_args"] = {"connect_timeout": 5}
+        if isinstance(url, URL) and url.port == 6543 and (url.host or "").endswith(".pooler.supabase.com"):
+            options["connect_args"]["prepare_threshold"] = None
     engine = create_engine(url, **options)
 
     if engine.dialect.name == "sqlite":

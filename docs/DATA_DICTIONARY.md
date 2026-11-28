@@ -1,4 +1,6 @@
-# Sample data dictionary
+# Data dictionary
+
+See the [physical schema](DATABASE_SCHEMA.md) for revision 0004 and the scope boundary. Live source review, country, coverage and freshness are independently verified. Prices and charges use Decimal in the original currency. Availability and price history are separate. Programs need manual publication review and a current verification date. Partnership contact information is a private operations record with consent notice version.
 
 The [legacy fixture](../data/seed/demo.json) and [catalogue fixture](../data/seed/catalogue-demo.csv) use fictional records. Country is CR, currency is CRC and timestamps use ISO 8601 UTC, displayed in America/Costa_Rica. `null` means unknown. Zero stock and fees can be known values. Zero prices require documented free access. The [seed manifest](../data/seed/catalogue-manifest.json) records fixed catalogue dates and the legacy fixture date policy.
 
@@ -6,8 +8,8 @@ The [legacy fixture](../data/seed/demo.json) and [catalogue fixture](../data/see
 | --- | --- | --- |
 | Region | id, name | Coarse locality, currently Santa Cruz, Nicoya, Liberia and Tamarindo |
 | Catalogue source | id, dataset_scope, name, homepage, acquisition_method, permission_status, terms_url, reviewed_at, reviewer, allowed_uses, attribution, refresh_policy, notes | Reviewed source registry. Published demo listings require an approved fictional source with demo use |
-| Canonical product | id, dataset_scope, identity, name_es, name_en, category, brand, manufacturer, reusable, absorbency, wings, size, description_ref | Disposable pad, reusable pad, tampon, menstrual cup, menstrual disc, period underwear, pantyliner and other. Absorbency is a manufacturer descriptor |
-| Pack variant | id, product_id, identity, gtin, pack_quantity, unit_kind, label, size | GTIN validated and stored as a string. Kits count as whole units. Unknown quantity blocks normalization |
+| Canonical product | id, dataset_scope, identity, name_es, name_en, category, brand, manufacturer, reusable, absorbency, wings, size, description_ref | Disposable pad, reusable pad, tampon, menstrual cup, menstrual disc, period underwear, pantyliner, menstrual kit and other. Absorbency is a manufacturer descriptor |
+| Pack variant | id, product_id, identity, gtin, pack_quantity, unit_kind, label, size | GTIN validated and stored as a string. Kits count as whole units. Unknown quantity remains null and blocks unit-price calculation or quantity-based confirmation |
 | Retailer | id, dataset_scope, source_id, display_name, website, channel | Retail, NGO, institution or online channel |
 | Listing | id, legacy_product_id, variant_id, retailer_id, source_id, external_id, country_code, location, region_id, store_reference, source_url, access_type, pickup_notes, pickup, delivery, access_conditions, availability, stock_units, availability_observed_at, publication_status | Nullable region is unknown coverage; branch availability and publication status are independent. Original external IDs retain leading zeros |
 | Price observation | id, listing_id, source_id, import_key, external_observation_id, supersedes_id, currency, price_crc, observed_at, ingestion_at, price_type, promotion_expires_at, conditions, tax_included, shipping_included, mandatory_fee_crc, delivery_fee_crc, original_price_text, original_values | Append-only whole CRC observations. Tax/fees included in payable total only when known. Undated observations stay undated. Raw values are operator-only |

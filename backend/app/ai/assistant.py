@@ -2,6 +2,7 @@ import asyncio
 import json
 import time
 from collections import deque
+from threading import Lock
 
 from pydantic import ValidationError
 
@@ -30,15 +31,17 @@ class RateLimit:
     def __init__(self, maximum: int = 30):
         self.maximum = maximum
         self.recent: deque[float] = deque()
+        self.lock = Lock()
 
     def allow(self) -> bool:
         now = time.monotonic()
-        while self.recent and self.recent[0] <= now - 60:
-            self.recent.popleft()
-        if len(self.recent) >= self.maximum:
-            return False
-        self.recent.append(now)
-        return True
+        with self.lock:
+            while self.recent and self.recent[0] <= now - 60:
+                self.recent.popleft()
+            if len(self.recent) >= self.maximum:
+                return False
+            self.recent.append(now)
+            return True
 
 
 async def assist(

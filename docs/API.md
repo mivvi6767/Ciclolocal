@@ -1,6 +1,6 @@
-# Demo API v1 · contract 1.4.0
+# CicloLocal API v1 · contract 1.5.0
 
-FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. Marketplace writes and real accounts are outside this demo.
+FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. The operator configures the dataset. The demo preserves the 1.4 workflows. Live provides reviewed catalogue, community and market evidence, private plans and partnership inquiries.
 
 ## Endpoints
 
@@ -8,16 +8,22 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 | --- | --- | --- | --- |
 | GET /health | — | public | Liveness |
 | GET /ready | — | public | Database, schema and fixture readiness |
-| POST /api/v1/demo/session | role | public in demo mode | Scoped demo session key |
-| GET /api/v1/products | Catalogue filters and optional regional and budget filters below | public in demo mode | Fictional regions, projected listings and next cursor |
-| POST /api/v1/localities/search | country, query | public in demo mode | Up to eight named public localities |
-| POST /api/v1/localities/reverse | country, latitude, longitude | public in demo mode | Approximate public locality or null |
+| POST /api/v1/demo/session | role | public in demo mode | Legacy scoped demo session key |
+| POST /api/v1/sessions | role | public | Session for the server's dataset scope |
+| GET /api/v1/products | Catalogue, country, locality and budget filters below | public | Projected listings, scope and next cursor |
+| POST /api/v1/localities/search | country, query | public | Up to eight named public localities |
+| POST /api/v1/localities/reverse | country, latitude, longitude | public | Approximate public locality or null |
+| POST /api/v1/localities/google | country, query, session_token | public, live with configured provider | Transient Google suggestions or disabled/unavailable status |
+| POST /api/v1/localities/google/resolve | country, id, session_token | public, live with configured provider | Confirmed independently matched public locality or null |
+| POST /api/v1/retailers/nearby | country, locality_id, radius_km | public, live with configured provider | Transient Google Maps store suggestions with unknown stock |
+| GET /api/v1/community-resources | country, locality_id | public | Approved, active and recently verified programs for the area |
+| POST /api/v1/partnership-inquiries | name, organization, email, country, partner_type, message, consent | public in live mode | Receipt only |
 | POST /api/v1/chat | message | public in demo mode | Legacy fictional prompt extraction or manual fallback |
-| POST /api/v1/guide | message, optional product_context | public in demo mode | Localized guide cards, product context and mode |
-| POST /api/v1/recommendations | preferences | public in demo mode | Confirmed, over-budget, verify-first and community groups |
+| POST /api/v1/guide | message, optional product_context | public | Localized guide cards, product context and mode |
+| POST /api/v1/recommendations | preferences | public | Confirmed, over-budget, verify-first and community groups |
 | POST /api/v1/plans | client_request_id, preferences | consumer session | Saved snapshot and plan key |
 | GET /api/v1/plans/{plan_id} | — | consumer plan key | Saved snapshot and optional consent receipt ID |
-| POST /api/v1/demand | plan_id, consent=true | consumer plan key | Idempotent contribution receipt |
+| POST /api/v1/demand | plan_id, consent=true | demo consumer plan key | Idempotent contribution receipt |
 | DELETE /api/v1/demand/{signal_id} | — | associated consumer plan key | 204 |
 | GET /api/v1/analytics/demand | period in YYYY-MM | business session | Region/category groups for one fixed month |
 | GET /api/v1/analytics/overview | mode, country, region, category, start and end month | business session | Released market metrics, source evidence and opportunities |
@@ -30,6 +36,8 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 | POST /api/v1/sourcing | opportunity, material_role, quantity, unit, budget_crc | business session | Eligible, verify-first and excluded lots |
 | POST /api/v1/production-plans | sourcing inputs, client_request_id, lot_ids | business session | Saved proposal and proposal key |
 | GET /api/v1/production-plans/{plan_id} | — | proposal key | Saved proposal |
+
+Catalogue, recommendation, session and saved-plan responses carry `dataset_scope` and `is_sample`. The live catalogue has no fictional regions. `country_code`, `locality_id` and `coverage_scope` identify geographic evidence. `price_amount`, `unit_price_amount` and fees are decimal strings paired with original `currency`. Options add `total_amount` and `pack_subtotal_amount`. The old CRC fields still work for whole original CRC. `menstrual_kit` is an additive category. Live budget matching compares same-currency totals. An unknown fee or unverified tax prevents a confirmed payable total. Online/chain records cannot confirm branch stock. No live demonstration fallback is used.
 
 A header uses `Authorization: Bearer <key>`. Only the creation response contains a plan key. Authorization scopes consumer plans, proposals, demo roles and demand receipts. Keep successful responses containing keys private. The server records key hashes and uses the submitted owner session key to derive the same scoped plan key on an idempotent creation retry. Reuse the same `client_request_id` for the same body after an uncertain save. Changed inputs require a new ID.
 

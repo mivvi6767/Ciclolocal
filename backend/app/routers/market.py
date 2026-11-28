@@ -25,15 +25,27 @@ router = APIRouter()
 KIND = "market"
 
 
+def market_actor(request, db, token, filters=None):
+    scope = request.app.state.settings.catalogue_scope
+    actor = plans.require_role(db, token, "business", scope)
+    if filters and scope == "live" and filters.mode != "live":
+        raise ApiError("forbidden", 403)
+    return actor
+
+
 @router.get("/analytics/overview", response_model=MarketOverview)
 def overview(filters: Annotated[MarketFilter, Query()], request: Request, db: DB, token: Token):
-    plans.require_role(db, token, "business")
+    if "mode" not in request.query_params:
+        filters = filters.model_copy(update={"mode": request.app.state.settings.catalogue_scope})
+    market_actor(request, db, token, filters)
+    if not request.app.state.market_query_limit.allow():
+        raise ApiError("rate_limited", 429)
     return service.overview(db, filters, request.app.state.settings, utcnow())
 
 
 @router.post("/analytics/assistant", response_model=MarketAnswer)
 async def ask(payload: MarketQuestion, request: Request, db: DB, token: Token):
-    plans.require_role(db, token, "business")
+    market_actor(request, db, token, payload.filters)
     if not request.app.state.market_question_limit.allow():
         raise ApiError("rate_limited", 429)
     filters, topic = assistant.question_scope(payload.filters, payload.question)
@@ -42,8 +54,8 @@ async def ask(payload: MarketQuestion, request: Request, db: DB, token: Token):
 
 
 @router.get("/reports", response_model=list[MarketReportSummary])
-def reports(db: DB, token: Token):
-    actor = plans.require_role(db, token, "business")
+def reports(request: Request, db: DB, token: Token):
+    actor = market_actor(request, db, token)
     query = select(SavedPlan).where(SavedPlan.owner_id == actor.id, SavedPlan.kind == KIND)
     summaries = []
     for row in db.scalars(query.order_by(SavedPlan.created_at.desc()).limit(100)):
@@ -55,7 +67,7 @@ def reports(db: DB, token: Token):
 
 @router.post("/reports", response_model=MarketReportCreated, status_code=201)
 def save_report(payload: MarketReportRequest, request: Request, db: DB, token: Token):
-    actor = plans.require_role(db, token, "business")
+    actor = market_actor(request, db, token, payload.filters)
 
     def snapshot():
         evidence = service.overview(db, payload.filters, request.app.state.settings, utcnow())
@@ -75,9 +87,9 @@ def save_report(payload: MarketReportRequest, request: Request, db: DB, token: T
 
 
 @router.get("/reports/{report_id}", response_model=MarketSavedReport)
-def reopen_report(report_id: UUID, db: DB, token: Token):
+def reopen_report(report_id: UUID, request: Request, db: DB, token: Token):
     row = db.get(SavedPlan, str(report_id))
-    if row is None or row.kind != KIND:
+    if row is None or row.kind != KIND or row.dataset_scope != request.app.state.settings.catalogue_scope:
         raise ApiError("not_found", 404)
     owner = db.get(DemoSession, row.owner_id)
     candidate = plans.digest(token)

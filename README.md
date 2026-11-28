@@ -4,11 +4,11 @@ CicloLocal combines a free menstrual access app with a market intelligence works
 
 Menstrual hygiene access under SDG 6 Target 6.2 is the primary goal. Responsible sourcing and suitable reuse support SDG 12. The demo reports workflow and fictional request information. Official indicator 6.2.1 concerns safely managed sanitation and handwashing facilities with soap and water. [UN Goal 6](https://sdgs.un.org/goals/goal6) · [UN Goal 12](https://sdgs.un.org/goals/goal12)
 
-[Product specification](spec.md) · [Market intelligence](docs/MARKET_INTELLIGENCE.md) · [Product context](PRODUCT.md) · [API](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [UI guide](docs/UI_GUIDE.md) · [Evidence](docs/EVIDENCE.md) · [Test results](docs/TEST_RESULTS.md)
+[Product specification](spec.md) · [Live catalogue operations](docs/LIVE_OPERATIONS.md) · [Database migration](docs/DATABASE_SCHEMA.md) · [Market intelligence](docs/MARKET_INTELLIGENCE.md) · [Product context](PRODUCT.md) · [API](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [UI guide](docs/UI_GUIDE.md) · [Evidence](docs/EVIDENCE.md) · [Test results](docs/TEST_RESULTS.md)
 
 ## Local setup
 
-Use Node.js 22, Python 3.13 and PostgreSQL 17. Supabase PostgreSQL also works with a compatible direct or session-pooler connection. Create or choose a dedicated empty database. For a local Docker database, choose your own development password and replace `LOCAL_PASSWORD` before running these commands.
+Use Node.js 22, Python 3.13 and PostgreSQL 17. For the existing hosted project, use its PostgreSQL DSN and the [migration runbook](docs/DATABASE_SCHEMA.md). For an isolated local demo, choose your own development password and replace `LOCAL_PASSWORD` before running these commands.
 
 ~~~sh
 docker volume create ciclolocal-pg
@@ -108,22 +108,22 @@ Set `AI_ENABLED=true`, `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` in the backend
 
 ## Independent deployment
 
-Public deployment requires authorized hosting accounts, a Supabase project or equivalent PostgreSQL instance, and three separate HTTPS origins.
+Public deployment uses the configured Supabase project, authorized hosting accounts and separate web, app and API origins. The collector is a separate private job.
 
-1. Create a dedicated database and set `DATABASE_URL` as a backend secret. Use a direct or session-pooler connection and encrypted transport for a managed database.
-2. Deploy the repository root as a Docker build using [backend/Dockerfile](backend/Dockerfile). For Railway, set `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`. Set `APP_ENV=production`, `DEMO_MODE=true`, and the exact Expo and Next.js HTTPS origins in `ALLOWED_ORIGINS`. Configure a pre-deploy step from the image working directory with `python -m alembic upgrade head && python -m app.seed`. Configure `/ready` as the health-check path. The image binds to `0.0.0.0` and the hosting `PORT`.
+1. Confirm the configured Supabase project's direct or session PostgreSQL connection. Set `DATABASE_URL` as a backend secret and review the [migration preflight](docs/DATABASE_SCHEMA.md).
+2. Deploy the repository root as a Docker build using [backend/Dockerfile](backend/Dockerfile). For Railway, set `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`. Set `APP_ENV=production`, `DATASET_SCOPE=live`, and the exact Expo and Next.js HTTPS origins in `ALLOWED_ORIGINS`. Apply and verify Alembic before serving traffic. Seed only the separate `DATASET_SCOPE=demo` endpoint. Configure `/ready` as the health-check path. The image binds to `0.0.0.0` and the hosting `PORT`.
 
 ~~~sh
 docker build -f backend/Dockerfile -t ciclolocal-api .
 docker run --rm --env-file /secure/path/backend.env ciclolocal-api python -m alembic upgrade head
-docker run --rm --env-file /secure/path/backend.env ciclolocal-api python -m app.seed
+docker run --rm --env-file /secure/path/judging-backend.env ciclolocal-api python -m app.seed
 ~~~
 
-3. Import the monorepo in Vercel with `apps/web` as the project root. Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_MOBILE_URL` to the published HTTPS origins before building. Install from the monorepo lockfile and use the web workspace build. The static export is `apps/web/out` and can also be deployed to a static host.
+3. Import the monorepo in Vercel with `apps/web` as the project root. Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_MOBILE_URL` to the published live HTTPS origins, `NEXT_PUBLIC_MARKET_MODE=live`, and `NEXT_PUBLIC_DEMO_MOBILE_URL` to the separate fictional app before building. Install from the monorepo lockfile and use the web workspace build. The static export is `apps/web/out` and can also be deployed to a static host.
 4. Build the independently hosted app with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` set to the HTTPS origins. From the repository root run `npm run build -w @ciclolocal/mobile`. Publish `apps/mobile/dist` independently. On Vercel, use a second project rooted at `apps/mobile`, the Other framework preset, `npm run build` as the build command and `dist` as the output directory. Include shared source files from the monorepo root. If using an Expo Hosting project, link the app to its Expo project before running `eas deploy --prod` from `apps/mobile`. The optional APK uses `eas build --platform android --profile preview`. Verify organizer acceptance of the phone delivery method.
 5. From a phone on cellular data or another network, open both public frontend URLs in a fresh browser. Check both plan flows and keys after reload. Record tested URLs and observed results in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
-This repository currently records local verification. Public account access and an off-network phone test are pending. The team should confirm hosting limits and APK feasibility using its accounts.
+This repository currently records local verification. Hosted migration, authorized data collection, scheduled operation and an off-network phone test are pending. See [live operations](docs/LIVE_OPERATIONS.md). The team should confirm hosting limits and APK feasibility using its accounts.
 
 [Expo web publishing](https://docs.expo.dev/guides/publishing-websites/) · [Vercel monorepo deployment](https://vercel.com/docs/monorepos) · [Railway pre-deploy command](https://docs.railway.com/deployments/pre-deploy-command) · [Next.js static export](https://nextjs.org/docs/app/guides/static-exports) · [Alembic migrations](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
 

@@ -56,8 +56,10 @@ function useCatalogue(language: Language) {
 
 export type CatalogueModel = ReturnType<typeof useCatalogue>;
 
-export function CatalogueFeature({ language, onPlan, onGuide }: {
-  language: Language; onPlan: (item: API["Listing"]) => void; onGuide: () => void;
+export function CatalogueFeature({ language, onPlan, onGuide, live }: {
+  language: Language; onPlan: (item: API["Listing"]) => void; onGuide: () => void; live: boolean;
 }) {
-  return <CatalogueView language={language} model={useCatalogue(language)} onPlan={onPlan} onGuide={onGuide} />;
+  const model = useCatalogue(language);
+  return <CatalogueView language={language} model={model} live={live || model.data?.is_sample === false}
+    onPlan={onPlan} onGuide={onGuide} />;
 }

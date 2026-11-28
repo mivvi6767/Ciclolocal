@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.catalogue.pricing import payable
+from app.catalogue.pricing import payable, payable_original
 from app.schemas import (
     BudgetEstimate,
     DisplayPrice,
@@ -30,9 +30,12 @@ def assess(
         packs = (quantity + listing.pack_quantity - 1) // listing.pack_quantity
     delivery_requested = preferences.pickup == "delivery_only"
     subtotal, total = payable(listing, packs, delivery_requested)
+    original_subtotal, original_total = payable_original(listing, packs, delivery_requested)
     verification = age_status(listing.availability_observed_at, now, stale_days)
     status = "available"
-    if verification == "outdated":
+    if not listing.is_sample and listing.coverage_scope not in ("branch", "locality"):
+        status = "unknown"
+    elif verification == "outdated":
         status = "outdated"
     elif verification or listing.availability == "unknown":
         status = "unknown"
@@ -46,15 +49,15 @@ def assess(
         reasons.append(verification)
     if status != "available":
         reasons.append(f"stock_{status}")
-    if listing.price_crc is None:
+    if (listing.price_crc if listing.is_sample else listing.price_amount) is None:
         reasons.append("price_unknown")
     elif listing.price_status != "current":
         reasons.append(f"price_{listing.price_status or 'unverified'}")
-    if subtotal is not None and total is None:
+    if (subtotal is not None and total is None) or (original_subtotal is not None and original_total is None):
         reasons.append("cost_incomplete")
     if listing.pack_quantity is None or (quantity is None and packs is None):
         reasons.append("quantity_unknown")
-    if budget is None:
+    if budget is None and (listing.is_sample or preferences.budget_input is not None or preferences.budget_crc is not None):
         reasons.append("budget_unknown")
     if listing.reusable:
         reasons.append(
@@ -68,7 +71,7 @@ def assess(
         reasons.append("delivery_unknown")
     if not delivery_requested and listing.pickup_available is not True:
         reasons.append("pickup_unknown")
-    if listing.region_id is None:
+    if (listing.region_id if listing.is_sample else listing.locality_id) is None:
         reasons.append("location_unknown")
     if listing.access_conditions:
         reasons.append("access_conditions")
@@ -78,6 +81,10 @@ def assess(
         reasons.append("size_unknown")
     return ProductOption(
         listing=listing,
+        is_sample=listing.is_sample,
+        dataset_scope=listing.dataset_scope,
+        pack_subtotal_amount=original_subtotal,
+        total_amount=original_total,
         packs_required=packs,
         total_crc=total,
         pack_subtotal_crc=subtotal,
@@ -94,6 +101,8 @@ def recommend(
     coverage: SearchCoverage | None = None,
     budget_estimate: BudgetEstimate | None = None,
     display_price: DisplayPrice | None = None,
+    *,
+    scope: str = "demo",
 ) -> Recommendations:
     confirmed, over_budget, verify_first, community = [], [], [], []
     categories = set()
@@ -106,22 +115,33 @@ def recommend(
     if preferences.free_only:
         budget = 0
     anchor = coverage.anchor_region if coverage else preferences.region_id
+    live = scope == "live"
+    comparable = False
     for listing in listings:
-        if coverage and listing.region_id not in coverage.sample_regions:
+        if not live and coverage and listing.region_id not in coverage.sample_regions:
             continue
-        if not coverage and preferences.pickup != "nearby" and listing.region_id not in (None, anchor):
+        if not live and not coverage and preferences.pickup != "nearby" and listing.region_id not in (None, anchor):
             continue
         if preferences.pickup == "delivery_only" and listing.delivery is False:
             continue
-        if listing.reusable and preferences.care_access == "no":
+        if not live and listing.reusable and preferences.care_access == "no":
             continue
         if preferences.absorbency and listing.absorbency not in (None, preferences.absorbency):
             continue
         if preferences.size and listing.size not in (None, preferences.size):
             continue
-        option = assess(listing, preferences, now, stale_days, budget)
+        effective_budget = budget
+        if live and not preferences.free_only:
+            input_currency = preferences.budget_input.currency if preferences.budget_input else "CRC"
+            effective_budget = None
+            if input_currency == listing.currency:
+                effective_budget = preferences.budget_input.amount if preferences.budget_input else preferences.budget_crc
+                comparable = comparable or effective_budget is not None
+        option = assess(listing, preferences, now, stale_days, effective_budget)
+        total = option.total_amount if live else option.total_crc
         if preferences.free_only and (
-            option.total_crc != 0 or listing.price_status not in ("current", "conditional")
+            total != 0 or (live and listing.access_type == "retail")
+            or listing.price_status not in ("current", "conditional")
         ):
             continue
         if listing.access_type != "retail":
@@ -131,7 +151,7 @@ def recommend(
         ):
             if (
                 option.stock_status == "available"
-                and option.total_crc is not None
+                and total is not None
                 and listing.price_status == "current"
             ):
                 categories.add(listing.category)
@@ -140,16 +160,23 @@ def recommend(
         if option.stock_status == "insufficient":
             verify_first.append(option)
             continue
-        if option.total_crc is not None and budget is not None and option.total_crc > budget:
+        if total is not None and effective_budget is not None and total > effective_budget and (
+            not live or listing.price_status == "current"
+        ):
             option.reasons.append("over_budget")
             over_budget.append(option)
         elif option.stock_status == "available" and len(set(option.reasons) - {"care_available"}) == 0:
-            option.reasons.append("budget_fit")
+            if effective_budget is not None:
+                option.reasons.append("budget_fit")
             confirmed.append(option)
         else:
             verify_first.append(option)
 
     def rank(option: ProductOption):
+        if live:
+            locality = coverage.locality.id if coverage and coverage.locality else None
+            return (option.listing.locality_id != locality, option.total_amount is None,
+                    option.listing.currency or "", option.total_amount or 0, option.listing.id)
         return (
             option.listing.region_id != anchor,
             option.total_crc is None,
@@ -157,7 +184,7 @@ def recommend(
             option.listing.id,
         )
 
-    outcome = "unmatched"
+    outcome = "uncertain" if live and not (confirmed or over_budget or verify_first) else "unmatched"
     if confirmed:
         outcome = "matched"
     elif any(option.stock_status != "insufficient" for option in verify_first) or (
@@ -167,6 +194,8 @@ def recommend(
 
     shown = {option.listing.id for option in confirmed + over_budget + verify_first}
     return Recommendations(
+        is_sample=not live,
+        dataset_scope=scope,
         matches=sorted(confirmed, key=rank),
         over_budget=sorted(over_budget, key=rank),
         verify_first=sorted(verify_first, key=rank),
@@ -175,7 +204,9 @@ def recommend(
         outcome=outcome,
         coverage=coverage,
         budget_estimate=budget_estimate,
-        budget_conversion_unavailable=preferences.budget_input is not None and budget_estimate is None,
+        budget_conversion_unavailable=preferences.budget_input is not None and (
+            (bool(listings) and not comparable and not preferences.free_only) if live else budget_estimate is None
+        ),
         display_price=display_price,
         free_only=bool(preferences.free_only),
         cost_basis=preferences.cost_basis,

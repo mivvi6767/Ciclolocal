@@ -18,12 +18,15 @@ export class ApiError extends Error {
 export function client(origin: string, language: Language) {
   const unavailable = language === "es" ? "No pudimos conectar. Intenta de nuevo." : "Couldn’t connect. Try again.";
 
-  async function request<T>(path: string, options: { method?: string; token?: string; body?: unknown } = {}): Promise<T> {
+  async function request<T>(path: string, options: { method?: string; token?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
     const headers: Record<string, string> = { "Accept-Language": language };
     if (options.token) headers.Authorization = "Bearer " + options.token;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25_000);
+    const abort = () => controller.abort();
+    if (options.signal?.aborted) abort();
+    options.signal?.addEventListener("abort", abort, { once: true });
     try {
       const result = await fetch(origin.replace(/\/$/, "") + "/api/v1" + path, {
         headers,
@@ -42,6 +45,7 @@ export function client(origin: string, language: Language) {
       throw new ApiError(0, "unavailable", unavailable);
     } finally {
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", abort);
     }
   }
 
@@ -57,10 +61,20 @@ export function client(origin: string, language: Language) {
         .join("&");
       return get<API["Catalog"]>("/products" + (query ? "?" + query : ""));
     },
-    session: (role: API["SessionRequest"]["role"]) => post<API["SessionCreated"]>("/demo/session", { role }),
+    session: (role: API["SessionRequest"]["role"]) => post<API["SessionCreated"]>("/sessions", { role }),
     recommend: (input: API["Preferences"]) => post<API["Recommendations"]>("/recommendations", input),
     assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),
-    localities: (input: API["LocalitySearch"]) => post<API["PublicLocality"][]>("/localities/search", input),
+    localities: (body: API["LocalitySearch"], signal?: AbortSignal) =>
+      request<API["PublicLocality"][]>("/localities/search", { method: "POST", body, signal }),
+    googleLocalities: (body: API["GoogleSearch"], signal: AbortSignal) =>
+      request<API["GoogleSuggestions"]>("/localities/google", { method: "POST", body, signal }),
+    googleResolve: (body: API["GoogleChoice"], signal: AbortSignal) =>
+      request<API["GoogleResolution"]>("/localities/google/resolve", { method: "POST", body, signal }),
+    nearbyRetailers: (body: API["NearbyArea"]) => post<API["NearbyRetailer"][]>("/retailers/nearby", body),
+    community: (country: API["AccessArea"]["country"], locality?: string) =>
+      get<API["Directory"]>("/community-resources?country=" + country +
+        (locality ? "&locality_id=" + encodeURIComponent(locality) : "")),
+    partnership: (body: API["PartnershipRequest"]) => post<API["PartnershipReceipt"]>("/partnership-inquiries", body),
     reverseLocality: (input: API["LocalityReverse"]) => post<API["PublicLocality"] | null>("/localities/reverse", input),
     guide: (input: API["GuideRequest"]) => post<API["GuideResponse"]>("/guide", input),
     save: (input: API["ConsumerPlanRequest"], token: string) => post<API["ConsumerPlanCreated"]>("/plans", input, token),

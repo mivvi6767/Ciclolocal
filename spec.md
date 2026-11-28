@@ -1,5 +1,7 @@
 # Menstrual Access & Circular Supply Platform — Product Specification
 
+- > The [November 28 live-catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs live catalogue, ingestion and community access. The baseline below also defines compatible demo, sourcing and recovery behavior.
+
 - **Working name** CicloLocal (provisional)
 - **Version** 0.4, consumer discovery and market intelligence
 - **Date** 2026-11-28

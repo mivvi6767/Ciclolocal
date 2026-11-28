@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.catalogue.csv_rows import CsvRow, Scope, decode_row, read_rows
 from app.catalogue.models import (
+    AvailabilityObservation,
     DuplicateCandidate,
     ImportBatch,
     PackVariant,
@@ -21,7 +22,7 @@ from app.catalogue.normalize import as_utc, key, normalized, product_identity, v
 from app.models import utcnow
 from app.services.plans import insert_once
 
-MODELS = (Product, PackVariant, Retailer, RetailListing, PriceObservation, DuplicateCandidate)
+MODELS = (Product, PackVariant, Retailer, RetailListing, PriceObservation, AvailabilityObservation, DuplicateCandidate)
 PRICE_FIELDS = (
     "currency",
     "price_crc",
@@ -34,6 +35,9 @@ PRICE_FIELDS = (
     "mandatory_fee_crc",
     "delivery_fee_crc",
     "supersedes_id",
+    "price_amount",
+    "mandatory_fee_amount",
+    "delivery_fee_amount",
 )
 STOCK_FIELDS = ("stock_units", "availability", "availability_observed_at")
 
@@ -159,6 +163,8 @@ class Batch:
                 row,
                 (
                     "region_id",
+                    "locality_id",
+                    "coverage_scope",
                     "access_type",
                     "store_reference",
                     "source_url",
@@ -179,16 +185,19 @@ class Batch:
                 "en": row.store_reference or row.retailer,
             },
             "pickup": row.pickup if row.pickup is not None else (False if channel == "online" else None),
-            "publication_status": "published" if self.scope == "demo" else "staged",
+            "publication_status": "published" if self.scope == "demo" or (
+                self.scope == "live" and row.access_type == "retail"
+            ) else "staged",
         }
         if listing["variant_id"] != variant["id"] or any(
-            listing[field] != getattr(row, field) for field in ("region_id", "access_type", "store_reference")
+            listing[field] != getattr(row, field)
+            for field in ("region_id", "access_type", "store_reference", "locality_id", "coverage_scope", "country_code")
         ):
             raise ValueError(
                 "External listing ID already refers to a different pack, location or access channel"
             )
 
-        price = columns(row, PRICE_FIELDS)
+        price = columns(row, PRICE_FIELDS if self.scope == "live" else PRICE_FIELDS[:-3])
         identity = row.external_observation_id or key(
             "dated-content", price, row.row_identity if not row.observed_at else None
         )
@@ -229,6 +238,15 @@ class Batch:
 
         if any(date and date > self.now for date in (row.observed_at, new_stock_date)):
             raise ValueError("Observation dates cannot be in the future")
+        history = None
+        if self.scope == "live" and new_stock_date:
+            id_ = key("availability", listing["id"], new_stock_date)
+            availability = {"availability": row.availability, "stock_units": row.stock_units}
+            stored_availability = self.values[AvailabilityObservation].get(id_)
+            if stored_availability and any(stored_availability[name] != value for name, value in availability.items()):
+                raise ValueError("Conflicting historical availability at the same observation date")
+            history = {"id": id_, "listing_id": listing["id"], "source_id": self.source,
+                       "observed_at": new_stock_date, "ingestion_at": self.now, **availability}
         self.add(Product, product)
         self.products[product_key] = product
         self.add(PackVariant, variant)
@@ -240,13 +258,17 @@ class Batch:
         self.add(Retailer, retailer)
         self.add(RetailListing, listing)
         self.external[external] = listing
+        if history:
+            self.add(AvailabilityObservation, history)
 
         patch = {
             field: getattr(row, field)
             for field in ("source_url", "pickup_notes", "access_conditions", "pickup", "delivery")
             if getattr(row, field) is not None and listing[field] is None
         }
-        if new_stock_date and (stock_date is None or new_stock_date > stock_date):
+        if new_stock_date and (stock_date is None or new_stock_date > stock_date) and (
+            self.scope != "live" or row.availability != "unknown"
+        ):
             patch.update(columns(row, STOCK_FIELDS))
         if patch:
             self.change(RetailListing, listing, patch)
@@ -262,7 +284,7 @@ class Batch:
                 "source_id": self.source,
                 "import_key": observation_id,
                 "external_observation_id": row.external_observation_id,
-                "original_price_text": raw["price_crc"] or None,
+                "original_price_text": raw.get("price_amount") or raw.get("price_crc") or None,
                 "original_values": raw,
                 "ingestion_at": self.now,
             },
@@ -339,6 +361,13 @@ def import_bytes(
             if None in raw or any(v is None for v in raw.values()):
                 raise ValueError("CSV column count differs from the header")
             row = decode_row(raw, source, scope, price_locale)
+            if scope == "live" and (
+                operator_source.acquisition_method not in ("manual_csv", "licensed_file", "authorized_api")
+                or operator_source.country_code != row.country_code
+                or not operator_source.reviewed_at
+                or not operator_source.attribution
+            ):
+                raise ValueError("Live CSV requires reviewed file/API permission for the source country")
             if batch.record(row, raw):
                 counts["accepted"] += 1
             else:

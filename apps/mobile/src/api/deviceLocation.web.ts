@@ -9,7 +9,7 @@ export function currentCoordinates() {
         latitude: Number(coords.latitude.toFixed(2)),
         longitude: Number(coords.longitude.toFixed(2)),
       }),
-      reject,
+      (error) => reject(new Error(error.code === 1 ? "location_denied" : "location_unavailable")),
       { enableHighAccuracy: false, timeout: 8000 },
     );
   });

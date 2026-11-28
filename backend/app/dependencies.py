@@ -25,7 +25,7 @@ def token(credentials: Annotated[HTTPAuthorizationCredentials | None, Security(b
 
 
 def demo_only(request: Request) -> None:
-    if not request.app.state.settings.demo_mode:
+    if request.app.state.settings.catalogue_scope != "demo":
         raise ApiError("forbidden", 403)
 
 

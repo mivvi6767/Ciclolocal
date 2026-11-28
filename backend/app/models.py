@@ -26,6 +26,7 @@ class DemoSession(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     role: Mapped[str] = mapped_column(String(16))
+    dataset_scope: Mapped[str] = mapped_column(String(8), default="demo", server_default="demo")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -36,6 +37,7 @@ class SavedPlan(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     owner_id: Mapped[str] = mapped_column(ForeignKey("demo_sessions.id"))
     kind: Mapped[str] = mapped_column(String(16))
+    dataset_scope: Mapped[str] = mapped_column(String(8), default="demo", server_default="demo")
     client_request_id: Mapped[str] = mapped_column(String(36))
     request_hash: Mapped[str] = mapped_column(String(64))
     token_hash: Mapped[str] = mapped_column(String(64))

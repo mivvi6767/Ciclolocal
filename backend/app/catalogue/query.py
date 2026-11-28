@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.catalogue.models import PackVariant, PriceObservation, Product, Retailer, RetailListing, Source
 from app.catalogue.normalize import as_utc, key, normalized
-from app.catalogue.pricing import payable, price_status, unit_price
+from app.catalogue.pricing import payable, payable_original, price_status, unit_price
 from app.errors import ApiError
 from app.schemas import (
     AccessArea,
@@ -25,6 +25,7 @@ from app.schemas import (
     LocalityID,
     LocalText,
     RegionID,
+    SearchCoverage,
 )
 from app.services.catalog import age_status
 
@@ -35,7 +36,7 @@ EARLIEST = datetime.min.replace(tzinfo=UTC)
 class ProductQuery(Contract):
     q: str | None = Field(default=None, min_length=1, max_length=100)
     category: Category | None = None
-    categories: list[Category] | None = Field(default=None, min_length=1, max_length=8)
+    categories: list[Category] | None = Field(default=None, min_length=1, max_length=9)
     region_id: RegionID | None = None
     max_price_crc: int | None = Field(default=None, ge=0, le=100_000_000)
     reusable: bool | None = None
@@ -76,17 +77,22 @@ class ProductQuery(Contract):
         return AccessArea(country=self.country, locality_id=self.locality_id, radius_km=self.radius_km)
 
 
-def published() -> tuple:
+def published(scope: str = DEMO) -> tuple:
+    permissions = (
+        (Source.acquisition_method == "fictional",)
+        if scope == DEMO else
+        (Source.acquisition_method != "fictional", Source.reviewed_at.is_not(None), Source.attribution.is_not(None),
+         Source.country_code == RetailListing.country_code)
+    )
     return (
-        RetailListing.dataset_scope == DEMO,
+        RetailListing.dataset_scope == scope,
         RetailListing.publication_status == "published",
-        Source.dataset_scope == DEMO,
         Source.permission_status == "approved",
-        Source.acquisition_method == "fictional",
+        *permissions,
     )
 
 
-def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = None):
+def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = None, *, scope: str = DEMO):
     statement = (
         select(RetailListing, PackVariant, Product, Retailer, Source)
         .join_from(
@@ -111,17 +117,19 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
             Source,
             (Source.id == RetailListing.source_id) & (Source.dataset_scope == RetailListing.dataset_scope),
         )
-        .where(*published())
+        .where(*published(scope))
     )
     for column, value in (
         (RetailListing.region_id, query.region_id),
         (Product.category, query.category),
         (Product.reusable, query.reusable),
         (RetailListing.access_type, query.access_type),
-        (RetailListing.availability, query.availability),
+        (RetailListing.availability, query.availability if scope == DEMO else None),
     ):
         if value is not None:
             statement = statement.where(column == value)
+    if scope == "live" and query.country:
+        statement = statement.where(RetailListing.country_code == query.country)
     if query.categories:
         statement = statement.where(Product.category.in_(query.categories))
     return (
@@ -132,8 +140,13 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
 def project(row, observation, now: datetime, stale_days: int) -> Listing:
     listing, variant, product, store, source = row
     price = observation.price_crc if observation else None
+    amount = observation.price_amount if observation else None
     observed = as_utc(observation.observed_at) if observation else None
     stock_date = as_utc(listing.availability_observed_at)
+    if listing.dataset_scope == "live" and source.collector_config:
+        policy = source.collector_config.get("stale_days")
+        if type(policy) is int and 1 <= policy <= 180:
+            stale_days = policy
     stock_age = age_status(stock_date, now, stale_days)
     conditions = [
         value
@@ -144,7 +157,17 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
         if value
     ]
     return Listing(
+        is_sample=listing.dataset_scope == DEMO,
+        dataset_scope=listing.dataset_scope,
         id=listing.id,
+        currency=observation.currency if observation else "CRC" if listing.dataset_scope == DEMO else None,
+        price_amount=amount,
+        unit_price_amount=unit_price(amount, variant.pack_quantity),
+        mandatory_fee_amount=observation.mandatory_fee_amount if observation else None,
+        delivery_fee_amount=observation.delivery_fee_amount if observation else None,
+        country_code=listing.country_code,
+        locality_id=listing.locality_id,
+        coverage_scope=listing.coverage_scope,
         product_id=listing.legacy_product_id or product.id,
         canonical_product_id=product.id,
         variant_id=variant.id,
@@ -191,10 +214,10 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
     )
 
 
-def selected_observations(db: Session, statement, now: datetime) -> dict[str, PriceObservation]:
+def selected_observations(db: Session, statement, now: datetime, scope: str = DEMO) -> dict[str, PriceObservation]:
     listing_scope = statement.with_only_columns(RetailListing.id)
     statement = select(PriceObservation).where(
-        PriceObservation.dataset_scope == DEMO,
+        PriceObservation.dataset_scope == scope,
         PriceObservation.listing_id.in_(listing_scope),
     )
     groups = defaultdict(list)
@@ -205,7 +228,9 @@ def selected_observations(db: Session, statement, now: datetime) -> dict[str, Pr
     def rank(offer):
         expiry = as_utc(offer.promotion_expires_at)
         expired = offer.price_type == "promo" and expiry is not None and expiry <= now
-        return (not expired, as_utc(offer.observed_at) or EARLIEST, as_utc(offer.ingestion_at), offer.id)
+        return (not expired,
+                scope == DEMO or offer.price_amount is not None or offer.price_crc is not None,
+                as_utc(offer.observed_at) or EARLIEST, as_utc(offer.ingestion_at), offer.id)
 
     selected = {}
     for id_, offers in groups.items():
@@ -216,7 +241,7 @@ def selected_observations(db: Session, statement, now: datetime) -> dict[str, Pr
     return selected
 
 
-def demo_listings(
+def catalogue_listings(
     db: Session,
     now: datetime,
     stale_days: int,
@@ -224,15 +249,21 @@ def demo_listings(
     *,
     sample_regions: list[RegionID] | None = None,
     estimated_ceiling: Decimal | None = None,
+    scope: str = DEMO,
+    coverage: SearchCoverage | None = None,
 ) -> list[Listing]:
     query = query or ProductQuery()
-    statement = listing_rows(query, sample_regions)
-    observations = selected_observations(db, statement, now)
+    statement = listing_rows(query, sample_regions, scope=scope)
+    observations = selected_observations(db, statement, now, scope)
     rows = [
         project(row, observations.get(row[0].id), now, stale_days)
         for row in db.execute(statement)
-        if "demo" in row[4].allowed_uses
+        if scope in row[4].allowed_uses
     ]
+    if scope == "live" and query.availability:
+        rows = [row for row in rows if known_availability(row) == query.availability]
+    if scope == "live" and coverage and coverage.status != "country":
+        rows = [row for row in rows if in_area(row, coverage)]
     words = normalized(query.q).split()
     if words:
 
@@ -255,6 +286,19 @@ def demo_listings(
 
         rows = [row for row in rows if matches(row)]
     ceiling = estimated_ceiling if estimated_ceiling is not None else query.max_price_crc
+    if scope == "live":
+        amount = query.budget_amount if query.budget_amount is not None else query.max_price_crc
+        currency = query.budget_currency or ("CRC" if query.max_price_crc is not None else None)
+        if query.free_only or amount is not None:
+            def affordable(row):
+                _, total = payable_original(row, 1, False)
+                if total is None:
+                    return False
+                if query.free_only:
+                    return row.access_type != "retail" and total == 0 and row.price_status in ("current", "conditional")
+                return row.currency == currency and row.price_status == "current" and total <= amount
+            rows = [row for row in rows if affordable(row)]
+        return rows
     if query.free_only:
         rows = [
             row
@@ -270,20 +314,49 @@ def demo_listings(
     return rows
 
 
-def page(rows: list[Listing], query: ProductQuery) -> tuple[list[Listing], str | None]:
+def known_availability(row: Listing) -> Availability:
+    if row.coverage_scope not in ("branch", "locality") or row.stock_observation_status != "current":
+        return "unknown"
+    return row.availability
+
+
+def in_area(row: Listing, coverage: SearchCoverage) -> bool:
+    from app.services.discovery import distance, gazetteer
+
+    if row.coverage_scope in ("online", "chain"):
+        return True
+    if not coverage.locality or not row.locality_id:
+        return False
+    if row.locality_id == coverage.locality.id:
+        return True
+    if not coverage.radius_km:
+        return False
+    places = gazetteer()[coverage.country]
+    center, destination = places.get(coverage.locality.id), places.get(row.locality_id)
+    if not destination or not center or center.latitude is None or center.longitude is None:
+        return False
+    kilometers = distance(center.latitude, center.longitude, destination)
+    return kilometers is not None and kilometers <= coverage.radius_km
+
+
+def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tuple[list[Listing], str | None]:
     def order(row: Listing):
         current = row.price_status == "current"
+        price = row.price_crc if row.is_sample else row.price_amount
+        unit = row.unit_price_crc if row.is_sample else row.unit_price_amount
+        currency = row.currency or ""
         if query.sort == "unit_price_asc":
             return (
                 row.category,
                 row.unit_kind or "",
-                not current or row.unit_price_crc is None,
-                row.unit_price_crc or 0,
+                currency,
+                not current or unit is None,
+                unit or 0,
                 row.id,
             )
         if query.sort in ("price_asc", "price_desc"):
-            values = (row.price_crc or 0) * (-1 if query.sort == "price_desc" else 1)
-            return (not current or row.price_crc is None, values, row.id)
+            values = (price or 0) * (-1 if query.sort == "price_desc" else 1)
+            return (not current or price is None, currency, values, row.id)
         if query.sort == "newest":
             instant = row.price_observed_at or EARLIEST
             elapsed = instant - EARLIEST
@@ -301,7 +374,7 @@ def page(rows: list[Listing], query: ProductQuery) -> tuple[list[Listing], str |
     for field in ("categories", "display_currency", "free_only"):
         if filters[field] is None:
             filters.pop(field)
-    fingerprint = key("search", filters)[:16]
+    fingerprint = (key("search", filters) if scope == DEMO else key("search", scope, filters))[:16]
     if query.cursor:
         try:
             data = base64.b64decode(query.cursor, altchars=b"-_", validate=True).decode("utf-8")

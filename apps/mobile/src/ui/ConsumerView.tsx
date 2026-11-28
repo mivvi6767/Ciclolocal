@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { currency } from "@ciclolocal/api-client";
-import { siteLink } from "../api/demo";
-import { countryCurrency, countryName, defaultBudget, localityName } from "../domain/discovery";
+import { liveBuild, siteLink } from "../api/demo";
+import { countryCurrency, countryName, defaultBudget, formatMoney, localityName } from "../domain/discovery";
 import { CatalogueFeature } from "../features/CatalogueFeature";
 import type { Consumer } from "../features/useConsumer";
 import { copy, label } from "../i18n/copy";
@@ -44,7 +44,7 @@ export function ConsumerView({ model }: { model: Consumer }) {
       {error && view === "plan" && <Status kind="error">{error}</Status>}
       {notice && <Status>{notice}</Status>}
       {view === "search" && <Search model={model} />}
-      {view === "catalogue" && <CatalogueFeature language={language} onPlan={model.planForListing}
+      {view === "catalogue" && <CatalogueFeature language={language} live={(model.catalog?.is_sample === false || (!model.catalog && liveBuild))} onPlan={model.planForListing}
         onGuide={() => model.changeView("guide")} />}
       {view === "guide" && <GuideView key={language} language={language} model={model.guide}
         onDiscover={model.discoverFromGuide} />}
@@ -69,6 +69,7 @@ export function ConsumerView({ model }: { model: Consumer }) {
 function Search({ model }: { model: Consumer }) {
   const { language, draft, matches, busy } = model;
   const [extra, setExtra] = useState(false);
+  const live = model.catalog?.is_sample === false || matches?.is_sample === false || (!model.catalog && liveBuild);
   const text = copy(language);
   const discovery = discoveryCopy(language);
   function terms<T extends string>(items: readonly T[]) {
@@ -78,11 +79,13 @@ function Search({ model }: { model: Consumer }) {
     <View style={styles.lead}>
       <Heading primary>{text.title}</Heading>
       <Body>{text.intro}</Body>
-      <View style={styles.context}><Badge>{text.demo}</Badge><Body muted>{text.sampleIntro}</Body></View>
+      {live ? <Body muted>{language === "en" ? "Compare published offers and check their sources."
+        : "Compara ofertas publicadas y consulta sus fuentes."}</Body>
+        : <View style={styles.context}><Badge>{text.demo}</Badge><Body muted>{text.sampleIntro}</Body></View>}
     </View>
     <Card>
       <Heading>{discovery.where}</Heading>
-      <AreaFields language={language} value={draft.area} disabled={!!busy}
+      <AreaFields language={language} live={live} value={draft.area} disabled={!!busy}
         onChange={(area) => model.updateDraft(area.country === draft.area.country ? { ...draft, area }
           : { ...draft, area, budget: defaultBudget(area.country), display_currency: countryCurrency(area.country) })} />
     </Card>
@@ -106,9 +109,16 @@ function Search({ model }: { model: Consumer }) {
     {extra && <Card>
         <DistanceField language={language} value={draft.area} disabled={!!busy}
           onChange={(area) => model.updateDraft({ ...draft, area })} />
-        <DisplayCurrencyField language={language} country={draft.area.country} disabled={!!busy}
+        {!live && <DisplayCurrencyField language={language} country={draft.area.country} disabled={!!busy}
           value={draft.display_currency ?? countryCurrency(draft.area.country)}
-          onChange={(display_currency) => model.updateDraft({ ...draft, display_currency })} />
+          onChange={(display_currency) => model.updateDraft({ ...draft, display_currency })} />}
+        <Input label={language === "en" ? "Requested units (optional)" : "Unidades solicitadas (opcional)"}
+          value={draft.quantity == null ? "" : String(draft.quantity)} editable={!busy} keyboardType="number-pad" maxLength={4}
+          onChangeText={(value) => {
+            if (value === "" || (/^[1-9]\d{0,3}$/.test(value) && Number(value) <= 1000)) {
+              model.updateDraft({ ...draft, quantity: value ? Number(value) : undefined });
+            }
+          }} />
         <ChoiceGroup label={discovery.preference} value={draft.reusability ?? "either"} options={terms(reuseOptions)}
           onChange={(value) => model.updateDraft({ ...draft, reusability: value === "either" ? undefined : value })}
           disabled={!!busy} />
@@ -125,7 +135,7 @@ function Search({ model }: { model: Consumer }) {
     <Button disabled={!!busy} onPress={model.match}>{busy === "match" ? text.matching : text.submit}</Button>
     {matches && <>
       <Results result={matches} language={language} />
-      {matches.outcome !== "matched" && matches.coverage?.locality && <Body muted>{text.optionalGap}</Body>}
+      {matches.is_sample && matches.outcome !== "matched" && matches.coverage?.locality && <Body muted>{text.optionalGap}</Body>}
       {model.error && <Status kind="error">{model.error}</Status>}
       {matches.coverage?.status !== "ambiguous" && matches.coverage?.status !== "unverified" &&
         <Button disabled={!!busy} onPress={model.save}>{busy === "save" ? text.saving : text.save}</Button>}
@@ -155,9 +165,10 @@ function Saved({ model }: { model: Consumer }) {
         <Heading>{text.summary}</Heading>
         <Body>{place} · {products}</Body>
         {plan.preferences.budget_crc != null && <Body>{text.budget} · {currency(plan.preferences.budget_crc, language, text.unknown)}</Body>}
+        {plan.preferences.budget_input && <Body>{text.budget} · {formatMoney(plan.preferences.budget_input.amount, plan.preferences.budget_input.currency, language, true)}</Body>}
         {plan.preferences.quantity != null && <Body>{text.quantity} · {plan.preferences.quantity}</Body>}
       </Card>
-      {(!coverage || coverage.anchor_region || coverage.locality?.division || plan.demand_id) && <Card>
+      {plan.is_sample && (!coverage || coverage.anchor_region || coverage.locality?.division || plan.demand_id) && <Card>
         <Heading>{text.consent}</Heading>
         <Body>{plan.demand_id ? text.consentSaved : text.consentInfo}</Body>
         <View style={common.row}>

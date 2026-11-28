@@ -5,7 +5,7 @@
   "main": "index.ts",
   "scripts": {
     "dev": "expo start --web --port 8081",
-    "build": "expo export --platform web",
+    "build": "expo export --platform web --clear",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

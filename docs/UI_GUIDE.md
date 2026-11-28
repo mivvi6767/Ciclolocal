@@ -27,3 +27,9 @@ Change the accent, paper, text, focus, spacing and typography tokens in the resp
 Keep programmatic names, accessible heading levels, live statuses, control focus and the meaning of unknown values when replacing a view. Phone layouts use wrapping controls and stacked results. Business tables have a keyboard-focusable scroll container. All actions preserve an explicit retry path. Keep recovery keys out of URLs.
 
 Run `npm run typecheck`, `npm run build` and the browser acceptance suite after replacing a token or view. See [observed test results](TEST_RESULTS.md) for the shipped check.
+
+### Live-mode additions
+
+The consumer budget uses a browser range input, a separate exact value and currency-specific presets. Native uses adjustable step controls alongside the exact entry. Existing country controls and the public gazetteer work independently of the Places key. Google suggestions and nearby stores are optional and ephemeral. The catalogue and saved plan render scope, source, freshness and original currency returned by the API. Staff review controls remain in the trusted operator CLI.
+
+The public partnership page uses the shared SiteFrame, English/Spanish routes and an accessible consent form. The live and demo builds point at separate API origins. The live catalogue and provider controls show missing evidence without using demo data.

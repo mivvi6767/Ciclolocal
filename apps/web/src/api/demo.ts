@@ -2,13 +2,20 @@ import { ApiError, client, type AccessKey, type Language } from "@ciclolocal/api
 
 export const websiteApi = (language: Language) =>
   client(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", language);
+export const marketMode = process.env.NEXT_PUBLIC_MARKET_MODE === "live" ? "live" : "demo";
 const mobileUrl = process.env.NEXT_PUBLIC_MOBILE_URL ?? "http://localhost:8081";
-export function mobileLink(language: Language) {
-  const url = new URL(mobileUrl);
+export function demoMobileLink(language: Language) {
+  const origin = process.env.NEXT_PUBLIC_DEMO_MOBILE_URL;
+  return origin ? mobileLink(language, origin) : null;
+}
+export function mobileLink(language: Language, origin = mobileUrl) {
+  const url = new URL(origin);
   url.searchParams.set("lang", language);
   return url.href;
 }
-const storage = { session: "ciclolocal:business:session", plan: "ciclolocal:business:plan" };
+const storage = marketMode === "live"
+  ? { session: "ciclolocal:business:live:session", plan: "ciclolocal:business:live:plan" }
+  : { session: "ciclolocal:business:session", plan: "ciclolocal:business:plan" };
 let activeSession: string | null = null;
 let creatingSession: Promise<string> | null = null;
 

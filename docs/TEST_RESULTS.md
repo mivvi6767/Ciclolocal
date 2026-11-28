@@ -109,3 +109,37 @@ Observed November 28, 2026. Local PostgreSQL was upgraded to revision 0003 and s
 From `backend`, `python -m alembic upgrade head`, `python -m app.seed`, `python -m alembic check`, `ruff check app tests alembic`, `ruff format --check app tests alembic` and `python -m pytest -q --tb=short` passed (48 tests). From the root, `npm run api:types`, `npm run typecheck`, `npm run build` and `npm run test:e2e` passed (14 tests). An earlier strict response error on report summaries was corrected by projecting away the full snapshot. The existing Starlette test client deprecation warning remains.
 
 No Google Places credentials, approved real supply observations, live consumer pilot or public hosting were available. The tests used fictional records and isolated input fixtures. [Live data and release policy](MARKET_INTELLIGENCE.md)
+
+## Live catalogue revision 0004 and API 1.5.0 (2026-11-28)
+
+| Check | Observed result |
+| --- | --- |
+| Configured Supabase preflight | HTTPS project and secret Data API key present. No PostgreSQL DSN available. Read-only Data API probes for the two application resources returned 404. Hosted revision, roles and counts are unverified. |
+| Managed PostgreSQL and SQLite migration | The full chain was tested with a legacy listing and plan. Upgrade from 0003 and repeat head succeeded. Alembic check reported no new operations. The stored plan and idempotent legacy retry were preserved. PostgreSQL isolated live and demo preview schemas both recorded 0004. |
+| PostgreSQL access checks | RLS was enabled on sampled catalogue, saved-plan, demand and partnership tables. Rehearsal roles anon, authenticated and service_role had no SELECT privilege on those tables. The server's SQL role could serve the API. |
+| Readiness and scope | Both isolated APIs returned 200 from /ready. Demo returned 40 fictional listings. Live returned zero listings. The local registry seeded 15 pending leads across seven countries and zero approved sources. |
+| Collector | Offline plan returned no eligible sources, zero pages and zero estimated credits. An apply invocation with ingestion disabled exited 1 and reported disabled. Mocked cases covered paid-call limits, 429/Retry-After, duplicate and changed observations, redirect rejection, overlap and audit. No retailer pages were fetched and no real records were imported. |
+| Backend | Ruff passed. Pytest passed 61 cases, including isolated PostgreSQL and SQLite, with one existing TestClient deprecation warning. |
+| Frontends | API schema and TypeScript regenerated, both workspaces passed type checking, and Next.js and Expo web exported. Playwright passed 16 tests across local demo and live previews. Local live checks exercised empty coverage, the keyboard-operated budget slider, private plan recovery, community lookup and submitting a synthetic inquiry. |
+| Accessibility | Axe and layout checks at 390 px and 1440 px passed where exercised by the browser suite. The partnership page and consumer app were visually inspected at phone width, and the partnership page at desktop width. Impeccable detector reported zero findings for the inspected changes. |
+| Provider and deployment verification | Real Firecrawl and Places calls, Railway cron, Supabase apply, public HTTPS URLs, native execution, and an off-network phone check remain pending. |
+
+Reproduction commands, from the repository root and then backend as indicated. Set CICLOLOCAL_MIGRATION_TEST_URL to an isolated local PostgreSQL test connection to include the PostgreSQL case.
+
+~~~sh
+cd backend
+python -m ruff check app alembic tests
+python -m pytest -q
+python -m alembic upgrade 0003:0004 --sql
+python -m alembic upgrade head
+python -m alembic current
+python -m alembic check
+python -m app.export_schema ../packages/api-client/openapi.json
+cd ..
+npm run api:types
+npm run typecheck
+npm run build
+npm run test:e2e
+~~~
+
+Set PLAYWRIGHT_WEB_URL and PLAYWRIGHT_MOBILE_URL for demo previews and PLAYWRIGHT_LIVE_WEB_URL and PLAYWRIGHT_LIVE_MOBILE_URL for the isolated live browser suite. Use the configured web and app ports in [the handoff](HANDOFF.md) or substitute local equivalents. Do not run the synthetic partnership test against a public service.

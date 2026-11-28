@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Session */
+        post: operations["create_session_api_v1_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -100,6 +117,57 @@ export interface paths {
         put?: never;
         /** Reverse Locality */
         post: operations["reverse_locality_api_v1_localities_reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/localities/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Google Search */
+        post: operations["google_search_api_v1_localities_google_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/localities/google/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Google Resolve */
+        post: operations["google_resolve_api_v1_localities_google_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/retailers/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nearby Retailers */
+        post: operations["nearby_retailers_api_v1_retailers_nearby_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -225,6 +293,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_analytics_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_v1_analytics_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports */
+        get: operations["reports_api_v1_reports_get"];
+        put?: never;
+        /** Save Report */
+        post: operations["save_report_api_v1_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reopen Report */
+        get: operations["reopen_report_api_v1_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community-resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Directory */
+        get: operations["directory_api_v1_community_resources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partnership-inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inquiry */
+        post: operations["inquiry_api_v1_partnership_inquiries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/demand": {
         parameters: {
             query?: never;
@@ -327,75 +498,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analytics/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Overview */
-        get: operations["overview_api_v1_analytics_overview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/assistant": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ask */
-        post: operations["ask_api_v1_analytics_assistant_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Reports */
-        get: operations["reports_api_v1_reports_get"];
-        put?: never;
-        /** Save Report */
-        post: operations["save_report_api_v1_reports_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/{report_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Reopen Report */
-        get: operations["reopen_report_api_v1_reports__report_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -474,9 +576,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             /** Regions */
             regions: components["schemas"]["Region"][];
             /** Listings */
@@ -534,9 +641,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             /**
              * Id
              * Format: uuid
@@ -562,9 +674,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             /**
              * Id
              * Format: uuid
@@ -613,7 +730,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure";
             /** Period */
             period: string;
             /**
@@ -684,6 +801,13 @@ export interface components {
              */
             consent: true;
         };
+        /** Directory */
+        Directory: {
+            /** Programs */
+            programs: components["schemas"]["Resource"][];
+            /** Is Sample */
+            is_sample: boolean;
+        };
         /** DisplayPrice */
         DisplayPrice: {
             /**
@@ -713,6 +837,59 @@ export interface components {
             /** Clarifying Question */
             clarifying_question: ("region" | "budget" | "quantity" | "preference" | "care") | null;
         };
+        /** GoogleChoice */
+        GoogleChoice: {
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Id */
+            id: string;
+            /**
+             * Session Token
+             * Format: uuid
+             */
+            session_token: string;
+        };
+        /** GoogleResolution */
+        GoogleResolution: {
+            locality?: components["schemas"]["PublicLocality"] | null;
+        };
+        /** GoogleSearch */
+        GoogleSearch: {
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Query */
+            query: string;
+            /**
+             * Session Token
+             * Format: uuid
+             */
+            session_token: string;
+        };
+        /** GoogleSuggestion */
+        GoogleSuggestion: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** GoogleSuggestions */
+        GoogleSuggestions: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "disabled" | "unavailable";
+            /** Reason */
+            reason?: ("credentials" | "quota" | "timeout" | "offline") | null;
+            /** Suggestions */
+            suggestions?: components["schemas"]["GoogleSuggestion"][];
+        };
         /** GuideCard */
         GuideCard: {
             /** Title */
@@ -726,14 +903,14 @@ export interface components {
             /** Message */
             message: string;
             /** Product Context */
-            product_context?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            product_context?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
         };
         /** GuideResponse */
         GuideResponse: {
             /** Cards */
             cards: components["schemas"]["GuideCard"][];
             /** Product Context */
-            product_context?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            product_context?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
             /**
              * Mode
              * @enum {string}
@@ -757,9 +934,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             /** Id */
             id: string;
             /** Product Id */
@@ -771,7 +953,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other";
             /** Region Id */
             region_id: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
             location: components["schemas"]["LocalText"];
@@ -780,9 +962,22 @@ export interface components {
             /**
              * Currency
              * @default CRC
-             * @constant
              */
-            currency: "CRC";
+            currency: ("BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR") | null;
+            /** Price Amount */
+            price_amount?: string | null;
+            /** Unit Price Amount */
+            unit_price_amount?: string | null;
+            /** Mandatory Fee Amount */
+            mandatory_fee_amount?: string | null;
+            /** Delivery Fee Amount */
+            delivery_fee_amount?: string | null;
+            /** Country Code */
+            country_code?: ("BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA") | null;
+            /** Locality Id */
+            locality_id?: string | null;
+            /** Coverage Scope */
+            coverage_scope?: ("branch" | "locality" | "chain" | "online" | "unknown") | null;
             /** Pack Quantity */
             pack_quantity: number | null;
             /** Stock Units */
@@ -923,7 +1118,7 @@ export interface components {
             /** Region */
             region?: string | null;
             /** Category */
-            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure") | null;
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure") | null;
             /** Start */
             start?: string | null;
             /** End */
@@ -939,6 +1134,10 @@ export interface components {
             without_suitable: number | null;
             /** Match Rate */
             match_rate: number | null;
+            /** Known Outcomes */
+            known_outcomes?: number | null;
+            /** Unmatched Rate */
+            unmatched_rate?: number | null;
             /** Listings */
             listings: number | null;
             /** Retailer Locations */
@@ -962,7 +1161,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure";
             /** Start */
             start: string;
             /** End */
@@ -1022,7 +1221,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other";
             /**
              * Currency
              * @enum {string}
@@ -1229,6 +1428,33 @@ export interface components {
             /** Without Suitable */
             without_suitable?: number | null;
         };
+        /** NearbyArea */
+        NearbyArea: {
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Locality Id */
+            locality_id: string;
+            /** Radius Km */
+            radius_km: number;
+        };
+        /** NearbyRetailer */
+        NearbyRetailer: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Directions Url */
+            directions_url: string;
+            /**
+             * Availability
+             * @default unknown
+             * @constant
+             */
+            availability: "unknown";
+        };
         /** Opportunity */
         Opportunity: {
             /**
@@ -1240,11 +1466,51 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other";
             /** Period */
             period: string;
             /** Production Quantity */
             production_quantity: number;
+        };
+        /** PartnershipReceipt */
+        PartnershipReceipt: {
+            /**
+             * Received
+             * @default true
+             * @constant
+             */
+            received: true;
+        };
+        /** PartnershipRequest */
+        PartnershipRequest: {
+            /** Name */
+            name: string;
+            /** Organization */
+            organization: string;
+            /** Email */
+            email: string;
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /**
+             * Partner Type
+             * @enum {string}
+             */
+            partner_type: "sponsor" | "ngo" | "retailer" | "manufacturer" | "distributor" | "other";
+            /** Message */
+            message: string;
+            /**
+             * Consent
+             * @constant
+             */
+            consent: true;
+            /**
+             * Website
+             * @default
+             */
+            website: string;
         };
         /** Preferences */
         "Preferences-Input": {
@@ -1277,9 +1543,9 @@ export interface components {
              */
             pickup: "local" | "nearby" | "delivery_only";
             /** Category */
-            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
             /** Categories */
-            categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[] | null;
+            categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[] | null;
             /** Reusability */
             reusability?: ("disposable" | "reusable") | null;
             /** Free Only */
@@ -1324,9 +1590,9 @@ export interface components {
              */
             pickup: "local" | "nearby" | "delivery_only";
             /** Category */
-            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
             /** Categories */
-            categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[] | null;
+            categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[] | null;
             /** Reusability */
             reusability?: ("disposable" | "reusable") | null;
             /** Free Only */
@@ -1345,9 +1611,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             listing: components["schemas"]["Listing"];
             /** Packs Required */
             packs_required: number | null;
@@ -1362,6 +1633,10 @@ export interface components {
             reasons: string[];
             /** Pack Subtotal Crc */
             pack_subtotal_crc?: number | null;
+            /** Total Amount */
+            total_amount?: string | null;
+            /** Pack Subtotal Amount */
+            pack_subtotal_amount?: string | null;
         };
         /** ProductionPlan */
         ProductionPlan: {
@@ -1442,6 +1717,17 @@ export interface components {
             /** Lot Ids */
             lot_ids: string[];
         };
+        /** ProgramDetails */
+        ProgramDetails: {
+            /** Products */
+            products: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[];
+            /** Eligibility */
+            eligibility: string;
+            /** Method */
+            method: string;
+            /** Schedule */
+            schedule?: string | null;
+        };
         /** PublicLocality */
         PublicLocality: {
             /** Id */
@@ -1461,9 +1747,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             /** Matches */
             matches: components["schemas"]["ProductOption"][];
             /** Over Budget */
@@ -1473,7 +1764,7 @@ export interface components {
             /** Community */
             community: components["schemas"]["ProductOption"][];
             /** Alternatives */
-            alternatives: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[];
+            alternatives: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[];
             /**
              * Outcome
              * @enum {string}
@@ -1513,6 +1804,41 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Resource */
+        Resource: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Organization */
+            organization: string;
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Locality Id */
+            locality_id?: string | null;
+            /** Source Url */
+            source_url: string;
+            /** Contact Url */
+            contact_url?: string | null;
+            /**
+             * Access Type
+             * @enum {string}
+             */
+            access_type: "donated" | "subsidized";
+            details: components["schemas"]["ProgramDetails"];
+            /**
+             * Verified At
+             * Format: date-time
+             */
+            verified_at: string;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+        };
         /** SearchCoverage */
         SearchCoverage: {
             /**
@@ -1540,9 +1866,14 @@ export interface components {
             /**
              * Is Sample
              * @default true
-             * @constant
              */
-            is_sample: true;
+            is_sample: boolean;
+            /**
+             * Dataset Scope
+             * @default demo
+             * @enum {string}
+             */
+            dataset_scope: "demo" | "live";
             /**
              * Role
              * @enum {string}
@@ -1642,7 +1973,7 @@ export interface components {
             country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
             region?: components["schemas"]["MarketRegion"] | null;
             /** Category */
-            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
             /**
              * Kind
              * @enum {string}
@@ -1792,12 +2123,45 @@ export interface operations {
             };
         };
     };
+    create_session_api_v1_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     products_api_v1_products_get: {
         parameters: {
             query?: {
                 q?: string | null;
-                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
-                categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[] | null;
+                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
+                categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[] | null;
                 region_id?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
                 max_price_crc?: number | null;
                 reusable?: boolean | null;
@@ -1893,6 +2257,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicLocality"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    google_search_api_v1_localities_google_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleSearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleSuggestions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    google_resolve_api_v1_localities_google_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleResolution"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nearby_retailers_api_v1_retailers_nearby_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NearbyArea"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyRetailer"][];
                 };
             };
             /** @description Validation Error */
@@ -2131,6 +2594,224 @@ export interface operations {
             };
         };
     };
+    overview_api_v1_analytics_overview_get: {
+        parameters: {
+            query?: {
+                mode?: "demo" | "live";
+                country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+                region?: string | null;
+                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure") | null;
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_analytics_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reports_api_v1_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketReportSummary"][];
+                };
+            };
+        };
+    };
+    save_report_api_v1_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketReportCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_report_api_v1_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketSavedReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    directory_api_v1_community_resources_get: {
+        parameters: {
+            query?: {
+                country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+                locality_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Directory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inquiry_api_v1_partnership_inquiries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnershipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnershipReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     analytics_api_v1_analytics_demand_get: {
         parameters: {
             query?: {
@@ -2308,159 +2989,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionPlan"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    overview_api_v1_analytics_overview_get: {
-        parameters: {
-            query?: {
-                mode?: "demo" | "live";
-                country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
-                region?: string | null;
-                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other" | "either" | "unsure") | null;
-                start?: string | null;
-                end?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketOverview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ask_api_v1_analytics_assistant_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketQuestion"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketAnswer"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reports_api_v1_reports_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketReportSummary"][];
-                };
-            };
-        };
-    };
-    save_report_api_v1_reports_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketReportRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketReportCreated"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reopen_report_api_v1_reports__report_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                report_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketSavedReport"];
                 };
             };
             /** @description Validation Error */

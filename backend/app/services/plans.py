@@ -29,18 +29,18 @@ def insert_once(db: Session, table, values: dict, keys: list[str]) -> None:
     db.execute(insert_record(db, table, values).on_conflict_do_nothing(index_elements=keys))
 
 
-def start_session(db: Session, role: str) -> str:
+def start_session(db: Session, role: str, scope: str = "demo") -> str:
     token = token_urlsafe(32)
-    db.add(DemoSession(id=str(uuid4()), role=role, token_hash=digest(token)))
+    db.add(DemoSession(id=str(uuid4()), role=role, dataset_scope=scope, token_hash=digest(token)))
     db.commit()
     return token
 
 
-def require_role(db: Session, token: str, role: str) -> DemoSession:
+def require_role(db: Session, token: str, role: str, scope: str = "demo") -> DemoSession:
     actor = db.scalar(select(DemoSession).where(DemoSession.token_hash == digest(token)))
     if actor is None:
         raise ApiError("unauthorized", 401)
-    if actor.role != role:
+    if actor.role != role or actor.dataset_scope != scope:
         raise ApiError("forbidden", 403)
     return actor
 
@@ -89,6 +89,7 @@ def save_plan(
                 "id": plan_id,
                 "owner_id": actor.id,
                 "kind": kind,
+                "dataset_scope": actor.dataset_scope,
                 "client_request_id": str(key),
                 "request_hash": fingerprint,
                 "token_hash": digest(plan_token(session_token, kind, plan_id)),
@@ -103,9 +104,9 @@ def save_plan(
     return saved, plan_token(session_token, kind, saved.id)
 
 
-def authorized_plan(db: Session, id_: UUID | str, token: str, kind: str) -> SavedPlan:
+def authorized_plan(db: Session, id_: UUID | str, token: str, kind: str, scope: str = "demo") -> SavedPlan:
     row = db.get(SavedPlan, str(id_))
-    if row is None or row.kind != kind or not hmac.compare_digest(row.token_hash, digest(token)):
+    if row is None or row.kind != kind or row.dataset_scope != scope or not hmac.compare_digest(row.token_hash, digest(token)):
         raise ApiError("not_found", 404)
     return row
 

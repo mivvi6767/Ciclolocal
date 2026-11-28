@@ -2,7 +2,7 @@ import { Accuracy, getCurrentPositionAsync, requestForegroundPermissionsAsync } 
 
 export async function currentCoordinates() {
   const permission = await requestForegroundPermissionsAsync();
-  if (!permission.granted) throw new Error("location unavailable");
+  if (!permission.granted) throw new Error("location_denied");
   const { coords } = await getCurrentPositionAsync({ accuracy: Accuracy.Low });
   return {
     latitude: Number(coords.latitude.toFixed(2)),

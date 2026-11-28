@@ -16,7 +16,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate or import a catalogue CSV")
     parser.add_argument("--file", type=Path, required=True)
     parser.add_argument("--source", required=True)
-    parser.add_argument("--scope", choices=("demo", "research"), required=True)
+    parser.add_argument("--scope", choices=("demo", "research", "live"), required=True)
     parser.add_argument("--price-locale", choices=("es-CR", "en-US"))
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")

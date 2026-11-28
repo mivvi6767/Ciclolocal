@@ -1,11 +1,13 @@
 import type { Language } from "@ciclolocal/api-client";
-import { mobileLink } from "../api/demo";
+import { demoMobileLink, marketMode, mobileLink } from "../api/demo";
 import { dashboardPath, siteCopyFor } from "../i18n/copy";
 import { SiteFrame } from "./SiteFrame";
 import { Badge, LinkButton } from "./primitives";
 
 export function Landing({ language }: { language: Language }) {
   const text = siteCopyFor(language);
+  const sample = demoMobileLink(language);
+  const live = marketMode === "live";
   return <SiteFrame language={language}><main id="contenido">
     <section className="hero shell">
       <div className="hero-main">
@@ -14,10 +16,11 @@ export function Landing({ language }: { language: Language }) {
         <div className="actions">
           <LinkButton href={mobileLink(language)}>{text.open}</LinkButton>
           <LinkButton href={dashboardPath(language)} secondary>{text.dashboard}</LinkButton>
+          {sample && <LinkButton href={sample} secondary>{language === "en" ? "Try the fictional demo" : "Probar la demo ficticia"}</LinkButton>}
         </div>
       </div>
       <aside className="hero-aside" aria-label={text.demoContext}>
-        <Badge>{text.sample}</Badge>
+        {!live && <Badge>{text.sample}</Badge>}
         <h2>{text.demoHeading} <br />{text.demoEmphasis}</h2>
         <dl>
           <div><dt>{text.people}</dt><dd>{text.consumer}</dd></div>
@@ -30,7 +33,15 @@ export function Landing({ language }: { language: Language }) {
       <div className="shell">
         <h2>{text.how}</h2>
         <div className="steps">
-          {text.steps.map(([title, description]) => <article key={title}>
+          {(live ? language === "en" ? [
+            ["Look up menstrual products", "Choose where you can shop and compare published offers and dates."],
+            ["Save your options", "Reopen an access plan with its ID and private recovery key."],
+            ["Explore local evidence", "Review supply observations and available aggregate market reports."],
+          ] : [
+            ["Busca productos menstruales", "Elige dónde puedes comprar y compara ofertas publicadas y fechas."],
+            ["Guarda tus opciones", "Reabre un plan con su identificador y clave privada."],
+            ["Explora la evidencia local", "Consulta observaciones de oferta e informes agregados disponibles."],
+          ] : text.steps).map(([title, description]) => <article key={title}>
             <h3>{title}</h3><p>{description}</p>
           </article>)}
         </div>
