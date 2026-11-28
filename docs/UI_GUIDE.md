@@ -4,6 +4,8 @@ The Expo and Next.js apps are independent, replaceable presentation layers. Rout
 
 The homepages at `/` and `/en/` share the same landing view and render the corresponding document language. App launch links pass `lang=es` or `lang=en`. The consumer web app stores the chosen language locally and removes the parameter after saving it so the in-app language switch works across refreshes.
 
+The business dashboard uses shared components at `/negocios/` and `/en/business/`. Its language link opens the corresponding dashboard route. Both routes use the same browser session and saved proposal keys. Filters and unsaved sourcing selections reset when the page changes. The route supplies the locale to the UI, date and CRC formatting, and the API client.
+
 The consumer catalogue feature owns filters, results and pagination. `CatalogueView` renders that state and reuses `ListingCard` for source, date, price, stock and conditions. The controller transfers a listing's category and locality into the recommendation workflow. The API provides price comparisons and affordability calculations.
 
 Search and Catalogue share `DiscoveryFields` for the country, named locality, optional straight-line radius and budget currency. `useLocalitySearch` owns requests and discards superseded responses. `CoverageNote` and `BudgetNote` render server-provided geography and conversion context. A chat controller holds the temporary conversation, while `GuideView` handles the composer, reviewed answers and source links.

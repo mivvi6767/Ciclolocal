@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ApiError, type AccessKey, type API } from "@ciclolocal/api-client";
-import { load, loadPlan, resetBusiness, store, websiteApi as api } from "../api/demo";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ApiError, type AccessKey, type API, type Language } from "@ciclolocal/api-client";
+import { load, loadPlan, resetBusiness, store, websiteApi } from "../api/demo";
 import { buildRequest, startDraft, type Group, type SourceDraft } from "../domain/sourcing";
-import { dashboardCopy as text } from "../i18n/copy";
+import { dashboardCopyFor } from "../i18n/copy";
 
 type Task = "load" | "compare" | "save" | "open" | "reset";
 
-export function useBusiness() {
+export function useBusiness(language: Language) {
+  const api = useMemo(() => websiteApi(language), [language]);
+  const text = dashboardCopyFor(language);
   const [report, setReport] = useState<API["DemandReport"] | null>(null);
   const [lots, setLots] = useState<API["Material"][]>([]);
   const [suppliers, setSuppliers] = useState<API["Supplier"][]>([]);
@@ -100,7 +102,7 @@ export function useBusiness() {
   }, []);
 
   return {
-    report, lots, suppliers, filtered, region, category, opportunity, draft, comparison, selected, saved, savedKey,
+    language, report, lots, suppliers, filtered, region, category, opportunity, draft, comparison, selected, saved, savedKey,
     recovery, busy, error, notice, resetting, setRegion, setCategory, setRecovery, setResetting,
     loadPeriod: (month?: string) => run("load", async () => {
       await loadReport(month);

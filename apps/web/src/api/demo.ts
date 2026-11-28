@@ -1,6 +1,7 @@
 import { client, type AccessKey, type Language } from "@ciclolocal/api-client";
 
-export const websiteApi = client(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", "es");
+export const websiteApi = (language: Language) =>
+  client(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", language);
 const mobileUrl = process.env.NEXT_PUBLIC_MOBILE_URL ?? "http://localhost:8081";
 export function mobileLink(language: Language) {
   const url = new URL(mobileUrl);

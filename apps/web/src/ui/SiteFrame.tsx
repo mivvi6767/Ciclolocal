@@ -3,13 +3,13 @@ import type { Language } from "@ciclolocal/api-client";
 import { homePath, siteCopyFor } from "../i18n/copy";
 import { SiteHeader } from "./SiteHeader";
 
-export function SiteFrame({ children, language, showLanguageSwitch = false }: {
-  children: ReactNode; language: Language; showLanguageSwitch?: boolean;
+export function SiteFrame({ children, language, page = "home" }: {
+  children: ReactNode; language: Language; page?: "home" | "business";
 }) {
   const text = siteCopyFor(language);
   const home = homePath(language);
   return <>
-    <SiteHeader language={language} showLanguageSwitch={showLanguageSwitch} />
+    <SiteHeader language={language} page={page} />
     {children}
     <footer className="site-footer"><div className="shell footer-inner">
       <a className="wordmark" href={home}>CicloLocal<span aria-hidden="true">.</span></a>

@@ -125,3 +125,23 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - HOW: Ran `python -m pytest -q` (39 passing), `ruff check app tests`, `ruff format --check app tests` and `python -m alembic check` from `backend`. Regenerated the OpenAPI client. Ran `npm run typecheck`, `npm run build` and `npm run test:e2e` (9 passing). Looked at phone and desktop renders and ran the Impeccable UI detector. See [TEST_RESULTS.md](TEST_RESULTS.md) for observations.
 - WHY: The combination exercises current shopping and guide flows using their normal entry points while keeping legacy plans and API behavior recoverable.
 - Handoff: Refresh http://localhost:8081/. Try Santa Cruz with a 30 km radius and a USD 4.50 budget, then open Product guide and ask a question about use or care. The local API on port 8000 uses the existing PostgreSQL schema and data. Live provider credentials and public hosting were not exercised. Public deployment and off-network device verification remain tracked under DEV-001.
+
+### 2026-11-28T00:38:06-05:00 — Codex — English business dashboard
+
+- Status: IN PROGRESS. Started from clean main at fef8c04.
+- WHAT: Add an English option to the business dashboard and link each homepage to its matching dashboard.
+- HOW: Use localized routes and the same demand, materials and sourcing components. Translate labels and status messages, use the selected locale for requests and formatting, and reuse existing proposal storage.
+- WHY: English-speaking visitors need to complete the whole business workflow. Sharing the views and storage keeps the two languages aligned.
+- Planned checks: TypeScript, static export, browser language navigation, an English comparison and proposal, saved proposal recovery across languages, and phone-width accessibility. Deviations: None.
+
+#### Implementation milestone
+
+- WHAT: Added `/en/business/` and an English/Español link on both dashboard routes. Localized demand reports, sourcing, saved proposals and feedback.
+- HOW: Passed the route language through the shared site frame, controller, API client and UI. Used existing bilingual names for sample lots and the same saved proposal storage.
+- WHY: The English homepage now leads directly to the matching dashboard. Bookmarked dashboard links and saved proposals work in either language.
+
+#### Verification and handoff — 2026-11-28T00:43:00-05:00
+
+- Status: DONE. Deviations: None. The English and Spanish pages share the same report, sourcing workflow and browser-stored proposal key. Changing language opens the corresponding page, which resets temporary filters and unsaved selections.
+- WHAT and HOW: Ran `npm run typecheck`, `npm run build -w @ciclolocal/web` and `npm run test:e2e` (10 passed). Verified both routes live locally and inspected the dashboard at 390 and 1440 CSS pixels. The Impeccable detector returned zero source findings. See [TEST_RESULTS.md](TEST_RESULTS.md).
+- Handoff: Refresh http://localhost:3000/negocios/ and choose English, or open http://localhost:3000/en/business/ directly. The static website export is in `apps/web/out`. Public deployment remains tracked under DEV-001.

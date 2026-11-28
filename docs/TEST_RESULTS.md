@@ -73,3 +73,9 @@ Observed November 28, 2026 in Toronto. Local PostgreSQL demo and API contract 1.
 Commands run from `backend`: `python -m pytest -q` (39 passed), `ruff check app tests`, `ruff format --check app tests`, `python -m alembic check` (no upgrade operations) and `python -m app.export_schema ../packages/api-client/openapi.json`. From the root, `npm run api:types`, `npm run typecheck`, `npm run build` and `npm run test:e2e` (9 passed). The existing Starlette HTTPX TestClient deprecation warning remains.
 
 Provider-assisted behavior was tested with a mock. The local preview uses reviewed guidance without credentials. Native device builds and public deployment were outside this local verification. Catalogue inventory remains fictional and limited to the Guanacaste pilot.
+
+## Business dashboard in English
+
+- On November 28, 2026, `npm run typecheck`, `npm run build -w @ciclolocal/web` and all 10 tests in `npm run test:e2e` passed. The static export served both dashboard routes with HTTP 200. Impeccable reported zero UI source findings.
+- Chromium verified both language links, English report and error labels, an English `Accept-Language` request, lot comparison and proposal saving. The same proposal reopened after reload and after switching back to Spanish. The English dashboard passed keyboard, overflow and axe checks at 390 and 1440 CSS pixels and was visually inspected at both widths.
+- The first run hit Playwright's strict locator error because the Next.js route announcer also has an alert role. Scoped the check to the dashboard, then reran the full suite.

@@ -51,7 +51,7 @@ const englishSiteCopy: typeof siteCopy = {
   sample: "Demo with fictional data",
   how: "How it works",
   education: "Sources and limitations",
-  dashboard: "Business dashboard (Spanish)",
+  dashboard: "Business dashboard",
   open: "Open the app",
   consumer: "Find options that fit your needs",
   business: "Explore sourcing opportunities",
@@ -70,8 +70,9 @@ const englishSiteCopy: typeof siteCopy = {
 
 export const siteCopyFor = (language: Language) => language === "en" ? englishSiteCopy : siteCopy;
 export const homePath = (language: Language) => language === "en" ? "/en/" : "/";
+export const dashboardPath = (language: Language) => language === "en" ? "/en/business/" : "/negocios/";
 
-export const dashboardCopy = {
+const spanishDashboard = {
   title: "Demanda y abastecimiento",
   description: "Explora solicitudes de muestra, compara lotes documentados y guarda un plan de abastecimiento.",
   unknown: "Por confirmar", generic: "No se pudo completar la acción. Intenta de nuevo.",
@@ -100,15 +101,52 @@ export const dashboardCopy = {
   reset: "Reiniciar la demo en este dispositivo", resetHelp: "Elimina la sesión y la clave guardada en este navegador.",
   resetConfirm: "Reiniciar demo", cancel: "Cancelar", storageWarning: "La propuesta se guardó. Copia su ID y clave para volver a abrirla.",
   supplierList: "Proveedores de muestra", displayRange: "Período",
+  cohortMinimum: (minimum: number) => `Se muestran cifras de grupos con al menos ${minimum} solicitudes.`,
   catalogueCoverage: (listings: number, priced: number, current: number) =>
     `Cobertura del catálogo de muestra · ${listings} listados, ${priced} con precio y ${current} con precio vigente.`,
 };
+
+const englishDashboard: typeof spanishDashboard = {
+  title: "Demand and sourcing",
+  description: "Explore sample requests, compare documented lots, and save a sourcing proposal.",
+  unknown: "To confirm", generic: "The action could not be completed. Try again.",
+  loading: "Loading sample data…", retry: "Try again",
+  demand: "Grouped requests", region: "Locality", period: "Report month",
+  category: "Category", all: "All categories", allRegions: "All localities", count: "Requests",
+  matched: "With an option", unmatched: "Without an option", known: "Known outcomes", action: "Action",
+  suppressed: "Group withheld", empty: "No groups match these filters.",
+  coverage: "Coverage", synthetic_baseline: "Fictional baseline", published_sample: "Published sample report",
+  none: "No published aggregate", counts: "Sample requests illustrate demand. Sales and population estimates are outside this report.",
+  details: "Sample lots", lot: "Lot", supplier: "Supplier", quantity: "Available quantity",
+  role: "Material role", reviewed: "Sample review", verified: "Sample verification",
+  opportunity: "Compare lots", noOpportunity: "Choose an available opportunity from the requests table.",
+  opportunityAction: "Explore lots", sourcing: "Sourcing proposal", compare: "Compare materials",
+  comparePending: "Comparing materials…", production: "Units to produce", required: "Material quantity",
+  unit: "Unit", budget: "Budget in CRC (optional)", comparable: "Meets sample requirements",
+  verifyFirst: "Needs verification", excluded: "Excluded", noneEligible: "No lots meet these requirements.",
+  unitCost: "Unit price", materialCost: "Material cost", landed: "Estimated total cost", outcome: "Assessment",
+  transport: "Transport", handling: "Handling", screening: "Screening", origin: "Origin", composition: "Composition",
+  choose: "Select", save: "Save proposal", saving: "Saving proposal…",
+  saved: "Proposal saved", savedHelp: "Keep the ID and access key to reopen the proposal on another device.",
+  id: "Proposal ID", key: "Access key", reopen: "Reopen a proposal", open: "Reopen proposal",
+  opening: "Opening proposal…", noOrder: "Sample proposal only. Orders and production approval are outside this demo.",
+  selectHelp: "If you select several lots, the quantity is split among them. Each lot keeps its fixed charges.",
+  needKey: "Enter the proposal ID and access key.", invalid: "Check the quantity and budget you entered.",
+  reset: "Reset the demo on this device", resetHelp: "Clears the session and saved access key from this browser.",
+  resetConfirm: "Reset demo", cancel: "Cancel", storageWarning: "The proposal was saved. Copy its ID and access key to reopen it.",
+  supplierList: "Sample suppliers", displayRange: "Period",
+  cohortMinimum: (minimum) => `Counts appear for groups with at least ${minimum} requests.`,
+  catalogueCoverage: (listings, priced, current) =>
+    `Sample catalogue coverage · ${listings} listings, ${priced} with prices, and ${current} with current prices.`,
+};
+
+export const dashboardCopyFor = (language: Language) => language === "en" ? englishDashboard : spanishDashboard;
 
 export const regions: Record<string, string> = {
   "sample-santa-cruz": "Santa Cruz", "sample-nicoya": "Nicoya", "sample-liberia": "Liberia", "sample-tamarindo": "Tamarindo",
 };
 
-export const terms: Record<string, string> = {
+const spanishTerms = {
   disposable_pad: "Toallas desechables", reusable_pad: "Toallas reutilizables", other: "Otros productos",
   tampon: "Tampones", menstrual_cup: "Copas menstruales", menstrual_disc: "Discos menstruales",
   period_underwear: "Ropa interior menstrual", pantyliner: "Protectores diarios",
@@ -124,3 +162,26 @@ export const terms: Record<string, string> = {
   incompatible_unit: "Unidad incompatible", role_mismatch: "Función del material incompatible",
   landed_cost_unknown: "Costo total incompleto", g: "g", kg: "kg", m2: "m²", cm2: "cm²",
 };
+
+const englishTerms: typeof spanishTerms = {
+  disposable_pad: "Disposable pads", reusable_pad: "Reusable pads", other: "Other products",
+  tampon: "Tampons", menstrual_cup: "Menstrual cups", menstrual_disc: "Menstrual discs",
+  period_underwear: "Period underwear", pantyliner: "Pantyliners",
+  either: "Any product type", unsure: "No preference selected",
+  absorbent_core: "Absorbent core", skin_contact: "Skin-contact layer", barrier: "Barrier",
+  pre_consumer_surplus: "Pre-consumer surplus", new: "New", recycled: "Recycled", unknown: "To confirm",
+  eligible: "Sample eligible", pending: "Pending", rejected: "Rejected",
+  within: "Within budget", over: "Over budget",
+  documentation_missing: "Incomplete documentation", review_pending: "Review pending",
+  review_rejected: "Review rejected", origin_unknown: "Origin unconfirmed",
+  verification_unknown: "Verification date unknown", outdated: "Verification outdated",
+  quantity_unknown: "Quantity or unit unconfirmed", quantity_insufficient: "Insufficient quantity",
+  incompatible_unit: "Incompatible unit", role_mismatch: "Incompatible material role",
+  landed_cost_unknown: "Incomplete total cost", g: "g", kg: "kg", m2: "m²", cm2: "cm²",
+};
+
+export function dashboardTerm(language: Language, value: string | null | undefined) {
+  if (!value) return dashboardCopyFor(language).unknown;
+  const terms: Record<string, string> = language === "en" ? englishTerms : spanishTerms;
+  return Object.hasOwn(terms, value) ? terms[value] : value;
+}

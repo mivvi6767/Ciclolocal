@@ -1,19 +1,19 @@
 import type { Language } from "@ciclolocal/api-client";
 import { mobileLink } from "../api/demo";
-import { siteCopyFor } from "../i18n/copy";
+import { dashboardPath, siteCopyFor } from "../i18n/copy";
 import { SiteFrame } from "./SiteFrame";
 import { Badge, LinkButton } from "./primitives";
 
 export function Landing({ language }: { language: Language }) {
   const text = siteCopyFor(language);
-  return <SiteFrame language={language} showLanguageSwitch><main id="contenido">
+  return <SiteFrame language={language}><main id="contenido">
     <section className="hero shell">
       <div className="hero-main">
         <h1>{text.heroTitle} <em>{text.heroEmphasis}</em></h1>
         <p>{text.intro}</p>
         <div className="actions">
           <LinkButton href={mobileLink(language)}>{text.open}</LinkButton>
-          <LinkButton href="/negocios/" secondary>{text.dashboard}</LinkButton>
+          <LinkButton href={dashboardPath(language)} secondary>{text.dashboard}</LinkButton>
         </div>
       </div>
       <aside className="hero-aside" aria-label={text.demoContext}>

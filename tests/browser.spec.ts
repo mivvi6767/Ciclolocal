@@ -5,6 +5,7 @@ const mobile = process.env.PLAYWRIGHT_MOBILE_URL ?? "http://localhost:8081/";
 const web = process.env.PLAYWRIGHT_WEB_URL ?? "http://localhost:3000/";
 const dashboard = new URL("negocios/", web).href;
 const englishHome = new URL("en/", web).href;
+const englishDashboard = new URL("en/business/", web).href;
 
 async function findDisposable(page: Page, budget: string) {
   await page.getByRole("button", { name: "Toallas desechables", exact: true }).click();
@@ -122,6 +123,45 @@ test("homepage switches languages and opens the consumer app in the chosen langu
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
 
+test("business dashboard switches languages and reopens the same saved proposal", async ({ page }) => {
+  await page.goto(dashboard);
+  await page.getByRole("link", { name: "English", exact: true }).click();
+  await expect(page).toHaveURL(englishDashboard);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: "Demand and sourcing" })).toBeVisible();
+  await expect(page).toHaveTitle("Business dashboard");
+  await expect(page.getByText("Group withheld", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/^Sample catalogue coverage/)).toBeVisible();
+  await page.getByRole("button", { name: "Reopen proposal", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Enter the proposal ID and access key.");
+  await page.getByLabel("Locality", { exact: true }).selectOption("sample-santa-cruz");
+  await page.getByLabel("Category", { exact: true }).selectOption("disposable_pad");
+  await page.getByRole("button", { name: "Explore lots", exact: true }).click();
+  await page.getByLabel("Budget in CRC (optional)").fill("12000");
+  const request = page.waitForRequest((candidate) => candidate.url().endsWith("/api/v1/sourcing"));
+  await page.getByRole("button", { name: "Compare materials", exact: true }).click();
+  expect((await request).headers()["accept-language"]).toBe("en");
+  await expect(page.getByRole("heading", { name: "Needs verification", exact: true })).toBeVisible();
+  await expect(page.getByText("Incomplete total cost", { exact: true }).first()).toBeVisible();
+  await page.getByRole("checkbox", { name: "Select Cotton offcuts", exact: true }).check();
+  await page.getByRole("button", { name: "Save proposal", exact: true }).click();
+  await expect(page.getByText("Proposal saved", { exact: true })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "Cotton offcuts" })).toBeVisible();
+  const id = await page.getByLabel("Proposal ID", { exact: true }).inputValue();
+  await page.reload();
+  await expect(page.getByText("Proposal saved", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Español", exact: true }).click();
+  await expect(page).toHaveURL(dashboard);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.getByText("Propuesta guardada", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("ID de propuesta", { exact: true })).toHaveValue(id);
+  await expect(page.getByRole("definition").filter({ hasText: "Recortes de algodón" })).toBeVisible();
+  await page.goto(englishHome);
+  await page.getByRole("link", { name: "Business dashboard", exact: true }).last().click();
+  await expect(page).toHaveURL(englishDashboard);
+  await expect(page.getByText("Proposal saved", { exact: true })).toBeVisible();
+});
+
 test("phone catalogue compares like units and starts a category-specific access plan", async ({ browser }) => {
   const context = await browser.newContext(devices["iPhone 13"]);
   try {
@@ -208,11 +248,13 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }])
       ["site", web, "Acceso menstrual"],
       ["site-english", englishHome, "Menstrual product access"],
       ["business", dashboard, "Demanda y abastecimiento"],
+      ["business-english", englishDashboard, "Demand and sourcing"],
       ["consumer", mobile, "Encuentra productos menstruales"],
     ]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1, name: new RegExp(heading) })).toBeVisible();
       if (name === "business") await expect(page.getByText("Grupo reservado").first()).toBeVisible();
+      if (name === "business-english") await expect(page.getByText("Group withheld", { exact: true }).first()).toBeVisible();
       if (name === "consumer") await expect(page.getByRole("textbox", { name: "Ciudad o localidad" })).toHaveValue("Santa Cruz, Guanacaste");
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);

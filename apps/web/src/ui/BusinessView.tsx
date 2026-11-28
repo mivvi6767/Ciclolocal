@@ -1,24 +1,25 @@
-import { currency, dateLabel, type API } from "@ciclolocal/api-client";
+import { currency, dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import { canSource, materialRoles, materialUnits } from "../domain/sourcing";
 import type { Business } from "../features/useBusiness";
-import { dashboardCopy as text, regions, siteCopy, terms } from "../i18n/copy";
+import { dashboardCopyFor, dashboardTerm, regions, siteCopyFor } from "../i18n/copy";
 import { Badge, Button, Input, Notice, Select, Table } from "./primitives";
 
-function cost(amount: string | number | null | undefined) {
-  return currency(amount, "es", text.unknown);
+function labels(language: Language) {
+  const text = dashboardCopyFor(language);
+  return {
+    text,
+    cost: (amount: string | number | null | undefined) => currency(amount, language, text.unknown),
+    date: (value: string | null | undefined) => dateLabel(value, language, text.unknown),
+    term: (value: string | null | undefined) => dashboardTerm(language, value),
+    periodTitle: (period: string) => new Intl.DateTimeFormat(language + "-CR", {
+      year: "numeric", month: "long", timeZone: "UTC",
+    }).format(new Date(period + "-01T00:00:00Z")),
+  };
 }
-function date(value: string | null | undefined) {
-  return dateLabel(value, "es", text.unknown);
-}
-function term(value: string | null | undefined) {
-  return value ? terms[value] ?? value : text.unknown;
-}
-const periodTitle = (period: string) => new Intl.DateTimeFormat("es-CR", {
-  year: "numeric", month: "long", timeZone: "UTC",
-}).format(new Date(period + "-01T00:00:00Z"));
 
 function Demand({ model }: { model: Business }) {
   const { report, busy, filtered } = model;
+  const { text, date, term, periodTitle } = labels(model.language);
   if (!report) {
     return <section className="panel">
       <h2>{text.demand}</h2>
@@ -46,7 +47,7 @@ function Demand({ model }: { model: Business }) {
         {categoryOptions.map((category) => <option key={category} value={category}>{term(category)}</option>)}
       </Select>
     </div>
-    <p className="meta">{text.displayRange} · {date(report.start_date)} – {date(report.end_date)}. Se muestran grupos a partir de {report.minimum_cohort} solicitudes.</p>
+    <p className="meta">{text.displayRange} · {date(report.start_date)} – {date(report.end_date)}. {text.cohortMinimum(report.minimum_cohort)}</p>
     {report.catalogue_coverage && <p className="meta">{text.catalogueCoverage(
       report.catalogue_coverage.listing_count, report.catalogue_coverage.priced_count,
       report.catalogue_coverage.current_price_count,
@@ -69,13 +70,14 @@ function Demand({ model }: { model: Business }) {
 }
 
 function MaterialList({ model }: { model: Business }) {
-  const { suppliers, lots } = model;
+  const { suppliers, lots, language } = model;
+  const { text, date, term } = labels(language);
   const byId = new Map(suppliers.map((supplier) => [supplier.id, supplier]));
   return <details className="panel">
     <summary>{text.details}</summary>
     <Table label={text.details} headers={[text.lot, text.supplier, text.role, text.quantity, text.reviewed, text.verified]}>
       {lots.map((lot) => <tr key={lot.id}>
-        <th scope="row">{lot.name.es}</th>
+        <th scope="row">{lot.name[language]}</th>
         <td>{byId.get(lot.supplier_id)?.name ?? text.unknown}</td>
         <td>{term(lot.role)}</td><td>{lot.quantity ?? text.unknown} {lot.unit && term(lot.unit)}</td>
         <td>{term(lot.review_status)}</td><td>{date(lot.verified_at)}</td>
@@ -89,6 +91,8 @@ function MaterialList({ model }: { model: Business }) {
 function ComparedLots({ rows, heading, model }: {
   rows: API["MaterialOption"][]; heading: string; model: Business;
 }) {
+  const { language } = model;
+  const { text, cost, date, term } = labels(language);
   if (!rows.length) return null;
   const eligible = rows[0].status === "eligible";
   const headers = [text.lot, text.quantity, text.unitCost, text.landed, text.outcome];
@@ -99,7 +103,7 @@ function ComparedLots({ rows, heading, model }: {
         const lot = option.lot;
         return <tr key={lot.id}>
           <th scope="row">
-            <span>{lot.name.es}</span>
+            <span>{lot.name[language]}</span>
             <span className="stack-meta">{option.supplier.name} · {term(lot.origin)}</span>
             <span className="stack-meta">{text.composition} · {lot.composition ?? text.unknown}</span>
             <span className="stack-meta">{text.verified} · {date(lot.verified_at)}</span>
@@ -119,7 +123,7 @@ function ComparedLots({ rows, heading, model }: {
           </td>
           {eligible && <td><label className="check">
             <input type="checkbox" checked={model.selected.includes(lot.id)} disabled={!!model.busy}
-              aria-label={text.choose + " " + lot.name.es} onChange={() => model.toggle(lot.id)} />
+              aria-label={text.choose + " " + lot.name[language]} onChange={() => model.toggle(lot.id)} />
             {text.choose}
           </label></td>}
         </tr>;
@@ -130,6 +134,7 @@ function ComparedLots({ rows, heading, model }: {
 
 function Comparison({ model }: { model: Business }) {
   const { opportunity, draft, busy, comparison } = model;
+  const { text, term, periodTitle } = labels(model.language);
   return <section className="panel" id="comparar" tabIndex={-1} aria-labelledby="comparison-title">
     <h2 id="comparison-title">{text.opportunity}</h2>
     {!opportunity ? <p>{text.noOpportunity}</p> : <>
@@ -168,7 +173,8 @@ function Comparison({ model }: { model: Business }) {
 }
 
 function Proposal({ model }: { model: Business }) {
-  const { saved, savedKey, recovery, busy } = model;
+  const { saved, savedKey, recovery, busy, language } = model;
+  const { text, cost } = labels(language);
   return <section className="panel">
     <h2>{text.sourcing}</h2>
     <p>{text.noOrder}</p>
@@ -181,7 +187,7 @@ function Proposal({ model }: { model: Business }) {
         <div><dt>{text.landed}</dt><dd>{cost(saved.estimated_cost_crc)}</dd></div>
         <div><dt>{text.region}</dt><dd>{regions[saved.request.opportunity.region_id]}</dd></div>
         <div><dt>{text.production}</dt><dd>{saved.request.opportunity.production_quantity}</dd></div>
-        <div><dt>{text.lot}</dt><dd>{saved.lots.map((option) => option.lot.name.es).join(", ")}</dd></div>
+        <div><dt>{text.lot}</dt><dd>{saved.lots.map((option) => option.lot.name[language]).join(", ")}</dd></div>
       </dl>
     </div>}
     <h3>{text.reopen}</h3>
@@ -198,11 +204,12 @@ function Proposal({ model }: { model: Business }) {
 }
 
 export function BusinessView({ model }: { model: Business }) {
+  const text = dashboardCopyFor(model.language);
   return <main className="shell dashboard" id="contenido">
     <div className="dashboard-heading">
       <h1>{text.title}</h1>
       <p>{text.description}</p>
-      <Badge>{siteCopy.sample}</Badge>
+      <Badge>{siteCopyFor(model.language).sample}</Badge>
     </div>
     {model.error && <Notice error>{model.error}</Notice>}
     {model.notice && <Notice>{model.notice}</Notice>}
