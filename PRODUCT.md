@@ -24,7 +24,7 @@ The demo is Spanish-first with an English option and uses fictional inventory, r
 
 ## Evidence on Hand
 
-The supplied [implementation specification](spec.md) describes the proposed pilot and untested product hypotheses. Fictional data illustrates workflows. The United Nations Target 12.5 provides the waste-reduction context.
+The [implementation specification](spec.md) describes the proposed pilot and untested product hypotheses. Fictional data illustrates workflows. Menstrual hygiene access under [SDG 6 Target 6.2](https://sdgs.un.org/goals/goal6) is primary. Responsible sourcing and suitable reuse support [SDG 12 Target 12.5](https://sdgs.un.org/goals/goal12).
 
 ## Product Principles
 

@@ -37,12 +37,17 @@ export function Landing({ language }: { language: Language }) {
       </div>
     </section>
     <section className="shell evidence" id="fuentes">
-      <h2>{text.education}</h2>
+      <h2>{text.dignityHeading}</h2>
       <div>
-        <p>{text.evidence} {text.hypothesis}</p>
+        <p>{text.evidence}</p>
+        <p>{text.secondaryGoal}</p>
+        <h3>{text.limitsHeading}</h3>
         <p>{text.limits}</p>
+        <p>{text.indicator}</p>
+        <p>{text.hypothesis}</p>
         <ul>
-          <li><a href="https://sdgs.un.org/goals/goal12">{text.goalLink}</a></li>
+          <li><a href="https://sdgs.un.org/goals/goal6">{text.goalLink}</a></li>
+          <li><a href="https://sdgs.un.org/goals/goal12">{text.secondaryGoalLink}</a></li>
           <li><a href="https://www.unicef.org/supply/menstrual-hygiene-products">{text.educationLink}</a></li>
         </ul>
       </div>

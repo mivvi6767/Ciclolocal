@@ -210,6 +210,7 @@ export function BusinessView({ model }: { model: Business }) {
       <h1>{text.title}</h1>
       <p>{text.description}</p>
       <Badge>{siteCopyFor(model.language).sample}</Badge>
+      <p className="meta">{siteCopyFor(model.language).sourcingImpact}</p>
     </div>
     {model.error && <Notice error>{model.error}</Notice>}
     {model.notice && <Notice>{model.notice}</Notice>}
