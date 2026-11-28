@@ -136,6 +136,8 @@ def review_source(db: Session, review: ReviewedSource, now: datetime) -> None:
     values = review.model_dump(exclude={"id", "config"})
     values.update(
         permission_status="approved",
+        collection_status="permitted",
+        commercial_reuse_status="verified",
         allowed_uses=["live"],
         enabled=False,
         next_due_at=now,
@@ -152,6 +154,7 @@ def valid_config(source: Source) -> CollectionConfig | None:
     if (
         source.permission_status != "approved"
         or source.acquisition_method != "firecrawl"
+        or source.commercial_reuse_status not in (None, "verified")
         or not source.reviewed_at
         or not source.reviewer
         or not source.attribution

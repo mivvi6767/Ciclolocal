@@ -2,6 +2,8 @@
 
 The public API defaults to live in production. A separate judge environment sets `DATASET_SCOPE=demo` and uses only fictional data. Local setups preserve the existing demo default unless scope is explicit. Never seed a live deployment. A public website build should set `NEXT_PUBLIC_MARKET_MODE=live`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_MOBILE_URL` and `NEXT_PUBLIC_DEMO_MOBILE_URL` as appropriate. Point the live and demo Expo builds at their respective API origins and set `EXPO_PUBLIC_DATASET_SCOPE=live` on the live build to isolate browser storage. Authorize exact origins.
 
+Prototype discovery defaults to the bounded [prototype collector](PROTOTYPE_INGESTION.md). Set `INGESTION_MODE=production` for the reviewed retailer commands below.
+
 ## Source approval and first collection
 
 Record public terms, access, authorized redistribution, operator contact, country/currency, attribution, rate limits, and the allowed pages and methods. Each Firecrawl source is configured with up to ten exact reviewed HTTPS product URLs on one host. No generic crawling, map calls, dynamic host discovery, browser automation or automatic reuse of images. The initial smoke should be one permissioned Costa Rican retailer and up to ten pages. A reviewed page file is supplied privately. The following is a structural example with placeholder fields. Use source-specific verified URLs and product evidence.

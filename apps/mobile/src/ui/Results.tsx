@@ -73,7 +73,21 @@ export function ListingCard({ item, option, onePack, display, language, children
     <Body muted>{label(language, item.category)}</Body>
     {isOnline ? <Body muted>{language === "en" ? "Online listing · " : "Oferta en línea · "}{item.country_code}</Body>
       : !(item.is_sample ? item.region_id : item.locality_id) && <Body muted>{catalogue.locationUnknown}</Body>}
-    <View style={styles.badges}>{item.is_sample && <Badge>{catalogue.sample}</Badge>}<Badge>{stock}</Badge></View>
+    <View style={styles.badges}>
+      {item.is_sample && <Badge>{catalogue.sample}</Badge>}
+      {item.is_prototype && <Badge>{language === "en" ? "Prototype observation" : "Observación piloto"}</Badge>}
+      <Badge>{stock}</Badge>
+    </View>
+    {item.published_online_availability && item.published_online_availability !== "unknown" && <Body muted>
+      {language === "en" ? "Published online availability" : "Disponibilidad publicada en línea"} · {
+        label(language, item.published_online_availability)
+      }
+    </Body>}
+    {item.published_online_orderable != null && <Body muted>
+      {item.published_online_orderable
+        ? (language === "en" ? "Publisher lists this variant as orderable online" : "El comercio permite pedir esta variante en línea")
+        : (language === "en" ? "Publisher lists this variant as unavailable to order" : "El comercio indica que esta variante no se puede pedir")}
+    </Body>}
     <View style={styles.facts}>
       {facts.map(([name, value]) => <View key={name} style={styles.fact}>
         <Body muted>{name}</Body>

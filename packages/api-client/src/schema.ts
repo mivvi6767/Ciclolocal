@@ -647,6 +647,11 @@ export interface components {
              * @enum {string}
              */
             dataset_scope: "demo" | "live";
+            /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
             /** Regions */
             regions: components["schemas"]["Region"][];
             /** Listings */
@@ -753,6 +758,11 @@ export interface components {
              */
             dataset_scope: "demo" | "live";
             /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -785,6 +795,11 @@ export interface components {
              * @enum {string}
              */
             dataset_scope: "demo" | "live";
+            /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
             /**
              * Id
              * Format: uuid
@@ -910,6 +925,8 @@ export interface components {
             programs: components["schemas"]["Resource"][];
             /** Is Sample */
             is_sample: boolean;
+            /** Suggested Programs */
+            suggested_programs?: components["schemas"]["SuggestedProgram"][];
         };
         /** DisplayPrice */
         DisplayPrice: {
@@ -1051,6 +1068,8 @@ export interface components {
         GuideRequest: {
             /** Message */
             message: string;
+            /** Country */
+            country?: ("BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA") | null;
             /** Product Context */
             product_context?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
         };
@@ -1058,6 +1077,8 @@ export interface components {
         GuideResponse: {
             /** Cards */
             cards: components["schemas"]["GuideCard"][];
+            /** Catalogue Examples */
+            catalogue_examples?: components["schemas"]["Listing"][];
             /** Product Context */
             product_context?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
             /**
@@ -1091,8 +1112,24 @@ export interface components {
              * @enum {string}
              */
             dataset_scope: "demo" | "live";
+            /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
             /** Id */
             id: string;
+            /**
+             * Requires Review
+             * @default false
+             */
+            requires_review: boolean;
+            /** Commercial Reuse Status */
+            commercial_reuse_status?: ("unreviewed" | "verified" | "restricted") | null;
+            /** Published Online Availability */
+            published_online_availability?: ("in_stock" | "out_of_stock" | "unknown") | null;
+            /** Published Online Orderable */
+            published_online_orderable?: boolean | null;
             /** Product Id */
             product_id: string;
             /** Canonical Product Id */
@@ -1858,6 +1895,11 @@ export interface components {
              * @enum {string}
              */
             dataset_scope: "demo" | "live";
+            /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
             listing: components["schemas"]["Listing"];
             /** Packs Required */
             packs_required: number | null;
@@ -1994,6 +2036,11 @@ export interface components {
              * @enum {string}
              */
             dataset_scope: "demo" | "live";
+            /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
             /** Matches */
             matches: components["schemas"]["ProductOption"][];
             /** Over Budget */
@@ -2162,6 +2209,11 @@ export interface components {
              */
             dataset_scope: "demo" | "live";
             /**
+             * Is Prototype
+             * @default false
+             */
+            is_prototype: boolean;
+            /**
              * Role
              * @enum {string}
              */
@@ -2245,6 +2297,35 @@ export interface components {
             attribution?: string | null;
             /** Attribution Url */
             attribution_url?: string | null;
+        };
+        /** SuggestedProgram */
+        SuggestedProgram: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Organization */
+            organization: string;
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Source Url */
+            source_url: string;
+            /** Published Locality */
+            published_locality?: string | null;
+            /**
+             * Historical
+             * @default false
+             */
+            historical: boolean;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Contact Url */
+            contact_url?: string | null;
         };
         /** Supplier */
         Supplier: {

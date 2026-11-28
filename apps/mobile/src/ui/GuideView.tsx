@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import type { API, Language } from "@ciclolocal/api-client";
+import { dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import type { GuideModel } from "../features/useGuide";
+import { formatMoney } from "../domain/discovery";
 import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
 import { Body, Button, Card, Heading, Input, Status, styles as common } from "./primitives";
@@ -33,6 +34,21 @@ export function GuideView({ language, model, onDiscover }: {
             <Button secondary onPress={() => void Linking.openURL(card.source.url)}>{text.source + " · " + card.source.title}</Button>
           </View>
         </View>)}
+        {!!turn.answer.catalogue_examples?.length && <View style={styles.answer}>
+          <Heading>{language === "en" ? "Prototype catalogue examples" : "Ejemplos del catálogo piloto"}</Heading>
+          {turn.answer.catalogue_examples.map((item) => <View key={item.id} style={styles.answer}>
+            <Body>{item.name[language]}</Body>
+            <Body muted>{[
+              item.retailer_name,
+              item.variant_label,
+              item.currency && item.price_amount != null && formatMoney(item.price_amount, item.currency, language),
+              dateLabel(item.price_observed_at, language, ""),
+            ].filter(Boolean).join(" · ")}</Body>
+            {item.source_url && <Button secondary onPress={() => void Linking.openURL(item.source_url!)}>
+              {language === "en" ? "Check retailer listing" : "Consultar oferta original"}
+            </Button>}
+          </View>)}
+        </View>}
         {turn.answer.product_context && <View style={common.row}>
           <Button secondary onPress={() => onDiscover(turn.answer?.product_context)}>{
             language === "es" ? "Buscar este tipo de producto" : "Find this type of product"

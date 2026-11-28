@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     dataset_scope: Literal["demo", "live"] | None = None
     ingestion_enabled: bool = False
+    ingestion_mode: Literal["prototype", "production"] = "prototype"
+    prototype_catalogue_enabled: bool = False
+    prototype_max_queries: int = Field(20, ge=1, le=20)
+    prototype_max_pages: int = Field(30, ge=1, le=30)
+    prototype_refresh_days: int = Field(7, ge=1, le=90)
     firecrawl_api_key: SecretStr = SecretStr("")
     ingestion_max_pages: int = Field(10, ge=1, le=100)
     ingestion_daily_credits: int = Field(30, ge=1, le=10000)
@@ -65,6 +70,12 @@ class Settings(BaseSettings):
         if self.dataset_scope:
             return self.dataset_scope
         return "demo" if self.demo_mode and self.app_env != "production" else "live"
+
+    @property
+    def consumer_catalogue_scope(self) -> Literal["demo", "live", "preview"]:
+        if self.catalogue_scope == "live" and self.ingestion_mode == "prototype" and self.prototype_catalogue_enabled:
+            return "preview"
+        return self.catalogue_scope
 
     @property
     def migration_db_url(self) -> URL | None:

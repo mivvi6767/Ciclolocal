@@ -2,6 +2,10 @@
 
 The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. On November 28, 2026, the configured Supabase PostgreSQL 17 database was confirmed through its session pooler. Its public schema had no existing tables. Alembic applied revisions 0001 through 0004 and verified the head, schema and access controls. Revision 0005 subsequently added retailer branches, distribution locations and PostGIS. All existing records and counts were retained. The hosted listing, retailer, program, plan and demand tables were empty at verification.
 
+## Revision 0007
+
+Adds the internal `preview` scope to catalogue checks and currency and country constraints. The source namespace and staged listing check prevent production publication. Adds source collection evidence, commercial reuse status and audit operation. `catalogue_prototype_pages` is a private, RLS-protected queue joined to the scoped source. Holds, dates and independently parsed facts keep discovery separate from verified observations. The existing product, retailer, price, stock, location and community tables retain their relationships. [Prototype operations](PROTOTYPE_INGESTION.md)
+
 ## Revision 0006
 
 Adds the OSM source namespace, license and snapshot timestamp to `catalogue_sources`. Adds `osm_type`, `osm_id`, `osm_kind`, `osm_position`, `osm_snapshot_at` and `osm_active` to `catalogue_retailer_locations`. A scoped OSM identity unique constraint and geographic export index support repeatable imports. Existing PostGIS indexes cover OSM positions. A listing check excludes `osm-*` sources. `osm_geocoding_cache` is private, RLS-protected and accessible through the SQL service only. It retains a hashed public locality lookup, canonical match and TTL. The existing lease table coordinates Nominatim across replicas. A forward repair preserves stored evidence. [Operations and tests](OPENSTREETMAP.md)

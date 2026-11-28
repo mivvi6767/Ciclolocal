@@ -17,6 +17,7 @@ from app.catalogue.models import (
     OSMGeocodingCache,
     PartnershipInquiry,
     PriceObservation,
+    PrototypePage,
     RetailerLocation,
     Source,
 )
@@ -107,7 +108,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal API", version="1.7.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal API", version="1.8.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = LocalLocationProvider()
     application.state.ai_limit = RateLimit()
@@ -153,6 +154,8 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             db.execute(select(PriceObservation.price_amount).limit(1))
             db.execute(select(CommunityProgram.id).limit(1))
             db.execute(select(PartnershipInquiry.id).limit(1))
+            if settings.consumer_catalogue_scope == "preview":
+                db.execute(select(PrototypePage.id).limit(1))
             return {"status": "ready"}
         if not db.scalar(select(CatalogRecord.id).where(CatalogRecord.kind == "region").limit(1)):
             raise ApiError("unavailable", 503)

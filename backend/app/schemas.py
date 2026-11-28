@@ -63,6 +63,7 @@ class Sample(Contract):
 class ScopedResult(Contract):
     is_sample: bool = True
     dataset_scope: Literal["demo", "live"] = "demo"
+    is_prototype: bool = False
 
 
 class LocalText(Contract):
@@ -109,6 +110,10 @@ class CommunitySite(GeographicAddress):
 
 class Listing(ScopedResult):
     id: str
+    requires_review: bool = False
+    commercial_reuse_status: Literal["unreviewed", "verified", "restricted"] | None = None
+    published_online_availability: Availability | None = None
+    published_online_orderable: bool | None = None
     product_id: str
     canonical_product_id: str | None = None
     name: LocalText

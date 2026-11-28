@@ -1,9 +1,9 @@
 # Menstrual Access & Circular Supply Platform — Product Specification
 
-> The [November 28 live-catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs live catalogue, ingestion and community access. The baseline below also defines compatible demo, sourcing and recovery behavior.
+> The [live catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs commercial publication. The [prototype ingestion addendum](docs/PROTOTYPE_INGESTION.md) supersedes individual retailer approval for prototype collection where automated access is permitted. The baseline also defines compatible demo, sourcing and recovery behavior.
 
 - **Working name** CicloLocal (provisional)
-- **Version** 0.6, OpenStreetMap geography and provider choice
+- **Version** 0.7, prototype retailer discovery and commercial catalogue isolation
 - **Date** 2026-11-28
 - **Proposed pilot** Guanacaste, Costa Rica. Target localities still need validation.
 - **Primary SDG** 6 — Clean Water and Sanitation, Target 6.2

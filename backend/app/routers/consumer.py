@@ -4,9 +4,10 @@ from uuid import UUID
 import httpx
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai.assistant import assist
-from app.ai.education import GuideRequest, GuideResponse, answer
+from app.ai.education import GuideRequest, GuideResponse, answer, select_topic
 from app.catalogue.locations import approved_google_matches
 from app.catalogue.query import ProductQuery, catalogue_listings, page
 from app.dependencies import DB, Token, demo_only
@@ -62,9 +63,10 @@ def demo_session(payload: SessionRequest, request: Request, db: DB):
 
 @router.post("/sessions", response_model=SessionCreated, status_code=201)
 def create_session(payload: SessionRequest, request: Request, db: DB):
-    scope = request.app.state.settings.catalogue_scope
+    settings = request.app.state.settings
+    scope = settings.consumer_catalogue_scope if payload.role == "consumer" else settings.catalogue_scope
     return SessionCreated(role=payload.role, token=plans.start_session(db, payload.role, scope),
-                          dataset_scope=scope, is_sample=scope == "demo")
+                          dataset_scope=settings.catalogue_scope, is_sample=scope == "demo", is_prototype=scope == "preview")
 
 
 def coverage_for(request, area):
@@ -99,15 +101,16 @@ def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
             default_radius=min(settings.geo_default_radius_km, settings.geo_max_radius_km),
             sample_regions=sample_regions,
             estimated_ceiling=estimate.amount_crc if estimate else None,
-            scope=scope,
+            scope=settings.consumer_catalogue_scope,
             coverage=coverage,
         ),
         query,
-        scope=scope,
+        scope=settings.consumer_catalogue_scope,
     )
     return Catalog(
         dataset_scope=scope,
         is_sample=sample,
+        is_prototype=settings.consumer_catalogue_scope == "preview",
         regions=records(db, "region", Region) if sample else [],
         listings=listings,
         next_cursor=cursor,
@@ -195,9 +198,26 @@ async def chat(payload: ChatRequest, request: Request):
 @router.post("/guide", response_model=GuideResponse)
 async def guide(payload: GuideRequest, request: Request):
     state = request.app.state
-    return await answer(
+    result = await answer(
         payload, language(request), state.provider, state.ai_limit, state.settings.ai_timeout_seconds
     )
+    scope = state.settings.consumer_catalogue_scope
+    if scope == "preview" and state.session_factory and payload.country and select_topic(payload)[2] != "health":
+        def examples():
+            with state.session_factory() as db:
+                rows = catalogue_listings(
+                    db, utcnow(), state.settings.stale_days,
+                    ProductQuery(country=payload.country, category=result.product_context), scope=scope,
+                )
+                products = {}
+                for item in sorted(rows, key=lambda item: item.id):
+                    products.setdefault(item.canonical_product_id or item.product_id, item)
+                return list(products.values())[:3]
+        try:
+            result.catalogue_examples = await run_in_threadpool(examples)
+        except SQLAlchemyError:
+            pass
+    return result
 
 
 def match(
@@ -210,7 +230,7 @@ def match(
     listings = catalogue_listings(
         db, now, stale_days, ProductQuery(country=coverage.country) if coverage else None,
         sample_regions=coverage.sample_regions if sample and coverage else None,
-        scope=scope, coverage=coverage,
+        scope=request.app.state.settings.consumer_catalogue_scope, coverage=coverage,
     ) if sample or coverage else []
     result = recommend(
         listings,
@@ -222,6 +242,7 @@ def match(
         discovery.display_price(preferences.display_currency) if sample else None,
         scope=scope,
     )
+    result.is_prototype = request.app.state.settings.consumer_catalogue_scope == "preview"
     result.discovery_outcome = classify(result)
     return result
 
@@ -245,7 +266,7 @@ async def recommendations(payload: Preferences, request: Request, db: DB):
 @router.post("/plans", response_model=ConsumerPlanCreated, status_code=201)
 def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: Token):
     scope = request.app.state.settings.catalogue_scope
-    actor = plans.require_role(db, token, "consumer", scope)
+    actor = plans.require_role(db, token, "consumer", request.app.state.settings.consumer_catalogue_scope)
     coverage = coverage_for(request, payload.preferences.access_area)
     if scope == "live" and not coverage:
         raise ApiError("invalid_input", 422)
@@ -259,6 +280,7 @@ def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: T
     def snapshot():
         return {
             "is_sample": scope == "demo",
+            "is_prototype": request.app.state.settings.consumer_catalogue_scope == "preview",
             "dataset_scope": scope,
             "preferences": preferences.model_dump(mode="json"),
             "result": match(db, preferences, request, coverage).model_dump(mode="json"),
@@ -270,7 +292,7 @@ def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: T
 
 @router.get("/plans/{plan_id}", response_model=ConsumerPlan)
 def get_plan(plan_id: UUID, request: Request, db: DB, token: Token):
-    row = plans.authorized_plan(db, plan_id, token, "consumer", request.app.state.settings.catalogue_scope)
+    row = plans.authorized_plan(db, plan_id, token, "consumer", request.app.state.settings.consumer_catalogue_scope)
     receipt = demand.receipt_for_plan(db, row)
     data = plans.plan_data(row)
     now = utcnow()

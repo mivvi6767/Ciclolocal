@@ -16,7 +16,7 @@ const mapKind = {
 export function CommunityOptions({ coverage, language }: {
   coverage?: API["SearchCoverage"] | null; language: Language;
 }) {
-  const { country, programs, branches, mapped, retailers, pending, error, lookupNearby, load } = useCommunityLookup(coverage, language);
+  const { country, programs, suggestions, branches, mapped, retailers, pending, error, lookupNearby, load } = useCommunityLookup(coverage, language);
   const en = language === "en";
 
   if (!country) return null;
@@ -58,6 +58,18 @@ export function CommunityOptions({ coverage, language }: {
         </Button>}
       </View>
     </View>)}
+    {!!suggestions.length && <View style={styles.field}>
+      <Heading>{en ? "Community leads to check" : "Programas comunitarios por confirmar"}</Heading>
+      {suggestions.map((program) => <View key={program.id} style={styles.field}>
+        <Body>{program.name}</Body>
+        <Body muted>{[program.organization, program.published_locality,
+          program.historical ? (en ? "Past programme" : "Programa anterior")
+            : (en ? "Availability unconfirmed" : "Disponibilidad sin confirmar")].filter(Boolean).join(" · ")}</Body>
+        <Button secondary onPress={() => void Linking.openURL(program.source_url)}>
+          {en ? "Check programme source" : "Consultar la fuente del programa"}
+        </Button>
+      </View>)}
+    </View>}
     {programs && <Button secondary onPress={() => void Linking.openURL(siteLink(language) + "partners/")}>
       {en ? "Report a program update" : "Informar de un cambio en un programa"}
     </Button>}

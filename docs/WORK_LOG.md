@@ -303,3 +303,37 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - WHY: Make local discovery useful without Google Cloud billing or a live retailer feed. Preserve the source and unknown status of every mapped place, with independently verified products and aid in their existing pipelines.
 - Verification: `python -m ruff check app alembic tests` and `python -m pytest -q` passed with a disposable local PostgreSQL migration target and disabled live collection. `npm run api:types`, `npm run typecheck` and `npm run build` passed. Chromium checked the two language layouts on port 8081.
 - Handoff: The [OpenStreetMap runbook](OPENSTREETMAP.md) names the config, commands, licensing, data limitations and the path to activate the monthly service. The current [local preview](http://localhost:8081/?lang=en) uses port 8302 for the live geography API.
+
+### 2026-11-28T17:07:02-05:00 — Codex — Firecrawl collector diagnosis
+
+- Status: DONE. Read-only diagnosis from main at 58ec865. No spec deviations.
+- WHAT: Checked the effective collector settings, requested an offline plan, and inspected live source and run counts.
+- HOW: The local environment resolves to demo and has ingestion enabled. It defines `FIRECRAWLER_API_KEY` while the collector reads `FIRECRAWL_API_KEY`. The default `python -m app.ingestion.run --dry-run` returned `blocked`. With only `DATASET_SCOPE=live` set in the diagnostic process, the command returned `no_eligible_sources` with zero pages and zero credits. `python -m app.ingestion.run --history` returned an empty run list. Supabase has seven OpenStreetMap sources and zero reviewed Firecrawl sources.
+- WHY: The collector needs a live operator process, a correctly named Firecrawl key and a reviewed, enabled retailer source. The diagnosis used no Firecrawl requests or catalogue writes. See [live operations](LIVE_OPERATIONS.md) for the first authorized source and network dry-run.
+
+### 2026-11-28T17:10:26-05:00 — Codex — Restart local API
+
+- Status: DONE. Replaced the CicloLocal API process on port 8302 with the existing live preview settings. Verified readiness, the browser origin preflight and a live recommendation response from the port 8081 origin. No spec deviations.
+
+### 2026-11-28T17:15:32-05:00 — Codex — Firecrawl key retest
+
+- Status: DONE for diagnosis. Live retailer acquisition still requires a reviewed source. No spec deviations.
+- WHAT: Rechecked the corrected `FIRECRAWL_API_KEY`. The configured key authenticated successfully and the account has available credits.
+- HOW: Called the official read-only Firecrawl credit-usage endpoint. Repeated the collector offline dry run with `DATASET_SCOPE=live`, which returned `no_eligible_sources` and zero pages. Supabase has zero Firecrawl source records and zero collector runs. The two existing collector tests passed against a local fixture using `python -m pytest -q tests/test_live_catalogue.py -k 'collector or firecrawl'`.
+- WHY: Live intake needs an exact retailer page with documented reuse permission and an enabled source review. No live scrape or catalogue write was performed. See [source setup](LIVE_OPERATIONS.md).
+
+### 2026-11-28T17:37:31-05:00 — Codex — Prototype Firecrawl collection
+
+- Status: IN PROGRESS. Started on main at 58ec865. Preserve the existing Git ignore, editor settings, and diagnostic log edits.
+- WHAT: Add prototype discovery and bounded public collection for all seven countries, with a separate catalogue preview, review flags, durable jobs, and held NGO leads. Preserve the reviewed production collector.
+- HOW: Reuse Firecrawl structured extraction and the scoped catalogue writer. Track discovered pages, source access evidence, commercial reuse status, credit usage and outcomes. Keep prototype rows under a separate preview scope. Verify site policy and access before scraping. Exercise discovery, Supabase migration, hosted reads and the consumer UI.
+- WHY: Start from zero candidate retailer pages while protecting source rights, licensed OpenStreetMap data, and production publication. See DEV-013.
+
+#### Migration, first acquisition and verification
+
+- Status: PARTIAL for hosted scheduling and wider approved evidence coverage. The prototype collector, migration, live imports and local consumer proof are complete. See DEV-013.
+- WHAT: Applied and verified 0007 in Supabase. Ran 11 funded discovery searches in the seven supported countries, retained eight candidate sources and collected two factual Costa Rican products with 16 variants and price and orderability observations. The verified commercial catalogue and community directory remain isolated.
+- HOW: Used Firecrawl Search and bounded Scrape, public policy checks, a shared SQL credit lease, a private page queue and the existing normalized catalogue writer. The first run exposed an HTTPX response closing error in origin checks. Fixed it and resumed from saved results. Added extraction for explicit Shopify variant prices. Of four Firecrawl-fetched pages, two yielded products and two lacked structured programme evidence. Verified the audit counted 26 reported and 30 reserved credits in the configured cap.
+- WHY: Let the prototype demonstrate current real source-attributed offers while commercial publication and verified assistance keep their prior evidence requirements. Product guidance uses the prototype data only for sourced catalogue examples. The separate OpenStreetMap layer still supplies geography.
+- Validation: Ran Alembic upgrade, current and check, Ruff, all 72 backend tests, API type generation, workspace typecheck and production builds. Verified English and Spanish browser layouts, the actual FastAPI guide and recommendation responses, and production isolation against Supabase. Reproduction commands and exact counts are in [test evidence](TEST_RESULTS.md).
+- Handoff: The [prototype app](http://localhost:8081/?lang=en) uses API port 8303. The [runbook](PROTOTYPE_INGESTION.md) documents source discovery, operator jobs and configuration. Railway credentials and service linkage are unavailable. The code includes separate cron definitions. Further country coverage depends on additional eligible sources and the configured credit cap. The current assistant uses deterministic built-in guidance because no remote model provider is configured.

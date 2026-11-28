@@ -30,7 +30,7 @@ class Source(Scoped, Base):
     __tablename__ = "catalogue_sources"
     __table_args__ = (
         Index("ix_catalogue_source_due", "dataset_scope", "enabled", "next_due_at"),
-        CheckConstraint("dataset_scope IN ('demo', 'research', 'live')", name="ck_catalogue_source_scope"),
+        CheckConstraint("dataset_scope IN ('demo','research','live','preview')", name="ck_catalogue_source_scope"),
         CheckConstraint(
             "permission_status IN ('approved', 'pending', 'rejected')", name="ck_catalogue_permission"
         ),
@@ -39,6 +39,11 @@ class Source(Scoped, Base):
             name="ck_catalogue_acquisition",
         ),
         CheckConstraint("(acquisition_method = 'openstreetmap') = (id LIKE 'osm-%')", name="ck_osm_source_namespace"),
+        CheckConstraint(
+            "(dataset_scope = 'preview') = (id LIKE 'preview-%') AND "
+            "(dataset_scope <> 'preview' OR acquisition_method = 'firecrawl')",
+            name="ck_preview_source_namespace",
+        ),
     )
 
     name: Mapped[str] = mapped_column(String(200))
@@ -59,12 +64,16 @@ class Source(Scoped, Base):
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     license_url: Mapped[str | None] = mapped_column(String(1000))
     geography_snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    collection_status: Mapped[str | None] = mapped_column(String(16))
+    commercial_reuse_status: Mapped[str | None] = mapped_column(String(16))
+    collection_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    collection_evidence: Mapped[dict | None] = mapped_column(JSON)
 
 
 class Product(Scoped, Base):
     __tablename__ = "catalogue_products"
     __table_args__ = (
-        CheckConstraint("dataset_scope IN ('demo', 'research', 'live')", name="ck_catalogue_product_scope"),
+        CheckConstraint("dataset_scope IN ('demo','research','live','preview')", name="ck_catalogue_product_scope"),
         UniqueConstraint("dataset_scope", "identity"),
         Index("ix_catalogue_product_category", "dataset_scope", "category"),
     )
@@ -137,12 +146,13 @@ class RetailListing(Scoped, Base):
         Index("ix_catalogue_listing_variant", "dataset_scope", "variant_id"),
         Index("ix_catalogue_listing_source", "dataset_scope", "source_id"),
         CheckConstraint(
-            "country_code IN ('BZ','GT','HN','SV','NI','CR','PA') AND (dataset_scope = 'live' OR country_code = 'CR')",
+            "country_code IN ('BZ','GT','HN','SV','NI','CR','PA') AND (dataset_scope IN ('live','preview') OR country_code = 'CR')",
             name="ck_catalogue_country",
         ),
         Index("ix_catalogue_listing_public", "dataset_scope", "country_code", "publication_status"),
         Index("ix_listing_retailer_location", "dataset_scope", "retailer_location_id"),
         CheckConstraint("source_id NOT LIKE 'osm-%'", name="ck_listing_no_osm_source"),
+        CheckConstraint("dataset_scope <> 'preview' OR publication_status <> 'published'", name="ck_preview_listing_staged"),
         ForeignKeyConstraint(
             ["dataset_scope", "retailer_location_id", "retailer_id", "country_code"],
             ["catalogue_retailer_locations.dataset_scope", "catalogue_retailer_locations.id",
@@ -198,7 +208,7 @@ class PriceObservation(Scoped, Base):
         Index("ix_catalogue_observation_date", "dataset_scope", "listing_id", "observed_at"),
         CheckConstraint(
             "currency IN ('BZD','GTQ','HNL','USD','NIO','CRC','PAB','MXN','CAD','EUR') "
-            "AND (dataset_scope = 'live' OR currency = 'CRC')",
+            "AND (dataset_scope IN ('live','preview') OR currency = 'CRC')",
             name="ck_catalogue_currency",
         ),
         CheckConstraint(
@@ -309,6 +319,7 @@ class IngestionRun(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     source_id: Mapped[str | None] = mapped_column(String(64))
+    operation: Mapped[str] = mapped_column(String(24), server_default="production")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(24))
@@ -316,6 +327,29 @@ class IngestionRun(Base):
     reported_credits: Mapped[int | None]
     counts: Mapped[dict] = mapped_column(JSON)
     items: Mapped[list[dict]] = mapped_column(JSON)
+
+
+class PrototypePage(Base):
+    __tablename__ = "catalogue_prototype_pages"
+    __table_args__ = (
+        ForeignKeyConstraint(["dataset_scope", "source_id"], ["catalogue_sources.dataset_scope", "catalogue_sources.id"]),
+        UniqueConstraint("source_id", "url", "kind", name="uq_prototype_source_url_kind"),
+        CheckConstraint("dataset_scope = 'preview' AND kind IN ('product','community')", name="ck_prototype_page_scope"),
+        Index("ix_prototype_page_work", "kind", "collected_at", "checked_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    dataset_scope: Mapped[str] = mapped_column(String(8))
+    source_id: Mapped[str] = mapped_column(String(64))
+    url: Mapped[str] = mapped_column(String(1000))
+    kind: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(32))
+    discovered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    collected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    price_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    stock_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    facts: Mapped[dict | None] = mapped_column(JSON)
 
 
 class CommunityProgram(Scoped, Base):

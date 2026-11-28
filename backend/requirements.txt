@@ -49,6 +49,8 @@ psycopg==3.3.3
     # via -r backend/requirements.in
 psycopg-binary==3.3.3 ; implementation_name != 'pypy'
     # via psycopg
+protego==0.7.0
+    # via -r backend/requirements.in
 pydantic==2.14.4
     # via
     #   fastapi

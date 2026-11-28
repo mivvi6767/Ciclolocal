@@ -13,13 +13,24 @@ from app.catalogue.query import ProductQuery, catalogue_listings
 from app.config import Settings
 from app.database import make_engine
 from app.ingestion.collector import run_collection
-from app.ingestion.registry import ReviewedSource, register_candidates, review_source, valid_config
+from app.ingestion.prototype import JOBS, run_prototype
+from app.ingestion.registry import (
+    COUNTRY_CURRENCIES,
+    ReviewedSource,
+    register_candidates,
+    review_source,
+    valid_config,
+)
 from app.models import utcnow
 
 
 def args_for(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source")
+    parser.add_argument("--job", choices=JOBS)
+    parser.add_argument("--country", choices=COUNTRY_CURRENCIES)
+    parser.add_argument("--max-queries", type=int, choices=range(1, 21), metavar="1..20")
+    parser.add_argument("--max-credits", type=int, choices=range(1, 1001), metavar="1..1000")
     parser.add_argument("--max-pages", type=int, choices=range(1, 101), metavar="1..100")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true")
@@ -49,7 +60,8 @@ def operate(db, settings, args):
             raise ValueError("Review file exceeds its size limit")
         review_source(db, ReviewedSource.model_validate_json(payload), now)
     elif args.enable or args.disable or args.revoke:
-        source = db.get(Source, ("live", args.source), with_for_update=True)
+        scope = "preview" if args.revoke and args.source.startswith("preview-") else "live"
+        source = db.get(Source, (scope, args.source), with_for_update=True)
         if not source or (args.enable and not valid_config(source)):
             raise ValueError("Source is missing a reviewed acquisition configuration")
         source.enabled = args.enable
@@ -61,13 +73,17 @@ def operate(db, settings, args):
                 raise ValueError("Source page cap exceeds the scheduled global cap")
             source.next_due_at = now
     elif args.sources:
-        rows = db.scalars(select(Source).where(Source.dataset_scope == "live").order_by(Source.id)).all()
+        rows = db.scalars(select(Source).where(Source.dataset_scope.in_(("live", "preview"))).order_by(Source.id)).all()
         return {
             "status": "ok",
             "sources": [
                 {
                     "id": row.id,
                     "country": row.country_code,
+                    "scope": row.dataset_scope,
+                    "acquisition_method": row.acquisition_method,
+                    "collection_status": row.collection_status,
+                    "commercial_reuse_status": row.commercial_reuse_status,
                     "permission": row.permission_status,
                     "enabled": row.enabled,
                     "last_success_at": row.last_success_at,
@@ -85,6 +101,7 @@ def operate(db, settings, args):
                 {
                     "id": row.id,
                     "status": row.status,
+                    "operation": row.operation,
                     "counts": row.counts,
                     "started_at": row.started_at,
                     "finished_at": row.finished_at,
@@ -106,6 +123,14 @@ def operate(db, settings, args):
             ][:100],
         }
     else:
+        if settings.ingestion_mode == "prototype":
+            if args.network_dry_run or args.source:
+                raise ValueError("Use dry-run or a bounded prototype job. Use production mode for reviewed-source commands.")
+            return run_prototype(db, settings, job=args.job or "all", country=args.country,
+                                 max_queries=args.max_queries, max_pages=args.max_pages,
+                                 max_credits=args.max_credits, offline=args.dry_run)
+        if args.job or args.country or args.max_queries or args.max_credits:
+            raise ValueError("Prototype job controls require prototype mode")
         mode = "offline" if args.dry_run else "network" if args.network_dry_run else "apply"
         return run_collection(db, settings, source_id=args.source, max_pages=args.max_pages, mode=mode)
     db.commit()
@@ -121,7 +146,7 @@ def main(argv=None):
         with Session(engine, expire_on_commit=False) as db:
             result = operate(db, settings, args)
         print(json.dumps(result, ensure_ascii=False, default=str))
-        return int(result["status"] not in {"ok", "planned", "complete", "no_eligible_sources"})
+        return int(result["status"] not in {"ok", "planned", "complete", "no_eligible_sources", "no_work"})
     except (OSError, ValueError, SQLAlchemyError):
         print(
             json.dumps(

@@ -180,3 +180,25 @@ The three live-mode browser checks passed again after the final display adjustme
 - Actual Nominatim submission for Liberia, Costa Rica, returned the canonical locality 3623076 with OpenStreetMap attribution. The repeat returned the cached match. The PostGIS API found 69 mapped places within 3 km, sorted by distance from 0.046 to 2.684 km. The community-only filter found five. The Belize GeoJSON response contained 1,526 attributed ODbL points. The Google endpoint returned disabled. Hosted products, listings, price and stock observations, community programmes, distribution sites and demand counts remained at zero.
 - A read-only bounded Overpass check within 0.3 km of 9.9325, -84.0800 returned six pharmacies, one supermarket and six convenience stores using the published VK Maps instance. The default instance returned HTTP 502 and Private.coffee timed out. No separate Overpass import was applied.
 - Ruff, 69 backend tests, workspace TypeScript checks and Expo web and Next.js production exports passed. Backend tests use SQLite and an isolated local PostgreSQL migration fixture. Playwright Chromium verified the hosted-data preview at 390 px in English and 1,280 px in Spanish, including the recommendation and map results, with a submitted catalogue lookup also checked in English. The English website returned HTTP 200. Hosted cron activation requires hosting access.
+
+### Prototype Firecrawl ingestion, November 28, 2026
+
+- Executed Alembic `0006 → 0007` on the configured Supabase connection. `alembic current` reported `0007 (head)` and `alembic check` detected no pending operations. The prototype queue enables RLS and denies the anon Data API role. The 20,850 mapped OpenStreetMap places remain active.
+- Ran `python -m app.ingestion.run --job all --max-queries 9 --max-pages 6 --max-credits 30`. Nine searches completed and were audited across all seven countries. Collection stopped on an HTTPX response lifetime error. Corrected the shared origin preflight and resumed from the existing queue with `--job collect --max-pages 6 --max-credits 12`.
+- Ran targeted recovery with `--job discover --country CR --max-queries 2 --max-credits 4` and `--job collect --country CR --max-pages 2 --max-credits 4`. Across the four runs, Firecrawl reported 26 credits, with 30 reserved. No additional paid requests were made after reaching the configured reservation cap.
+
+| Metric | Observed result |
+| --- | --- |
+| Firecrawl discovery queries | 11 across all seven countries |
+| Retailer leads | 4 candidate domains, including 2 identified Costa Rican stores |
+| Assistance leads | 4 indexed results in Belize and Guatemala |
+| Countries with retained leads | Belize, Guatemala, Costa Rica |
+| Eligible sources | 3 passed collection access checks |
+| Sources held before scraping | 4: 2 inaccessible policy homepages, 1 unavailable terms page, 1 terms restriction |
+| Queued lead left for a future run | 1 Costa Rican retailer page |
+| Firecrawl pages scraped | 4, including 2 product pages and 2 unverified assistance pages |
+| Validated and imported | 2 Foemi products for Costa Rica, 16 variant listings, 16 price observations and 16 online orderability observations |
+| Assistance programmes validated | 0 |
+
+- Verified the actual preview API returned 16 listings with source, price, review status, no branch stock, and 14 orderable and two unavailable-to-order variants. Recommendations returned all 16 as verify-first. The product guide returned a real imported example for a menstrual-disc question in its built-in guidance mode. The current workspace has no configured remote AI provider or verified Spur integration. A production-mode API connected to the same Supabase database exposed zero prototype rows.
+- Verified the English 390 px browser layout with an actual catalogue and guide example, and the Spanish 1,280 px layout with the imported listings, source controls and online orderability. Ruff, 72 backend tests with local SQLite and PostgreSQL migration fixtures, workspace TypeScript checks, and Expo/Next.js builds passed. No production publication or hosted cron activation occurred.

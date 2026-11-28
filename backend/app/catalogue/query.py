@@ -13,6 +13,7 @@ from app.catalogue.models import (
     PackVariant,
     PriceObservation,
     Product,
+    PrototypePage,
     Retailer,
     RetailerLocation,
     RetailListing,
@@ -91,6 +92,14 @@ class ProductQuery(GeoFilters):
 
 
 def published(scope: str = DEMO) -> tuple:
+    if scope == "preview":
+        return (
+            RetailListing.dataset_scope == "preview",
+            RetailListing.publication_status == "staged",
+            Source.permission_status != "rejected",
+            Source.collection_status == "permitted",
+            Source.country_code == RetailListing.country_code,
+        )
     permissions = (
         (Source.acquisition_method == "fictional",)
         if scope == DEMO else
@@ -132,6 +141,13 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
         )
         .where(*published(scope))
     )
+    if scope == "preview":
+        statement = statement.join(PrototypePage,
+            (PrototypePage.dataset_scope == RetailListing.dataset_scope)
+            & (PrototypePage.source_id == RetailListing.source_id)
+            & (PrototypePage.url == RetailListing.source_url)
+            & (PrototypePage.kind == "product")
+            & (PrototypePage.status == "collected"))
     for column, value in (
         (RetailListing.region_id, query.region_id),
         (Product.category, query.category),
@@ -141,7 +157,7 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
     ):
         if value is not None:
             statement = statement.where(column == value)
-    if scope == "live" and query.country:
+    if scope in ("live", "preview") and query.country:
         statement = statement.where(RetailListing.country_code == query.country)
     if query.categories:
         statement = statement.where(Product.category.in_(query.categories))
@@ -150,7 +166,7 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
     )
 
 
-def project(row, observation, now: datetime, stale_days: int) -> Listing:
+def project(row, observation, now: datetime, stale_days: int, prototype_page=None) -> Listing:
     listing, variant, product, store, source = row[:5]
     branch = row[5] if len(row) > 5 else None
     distance = row[6] if len(row) > 6 else None
@@ -165,6 +181,11 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
         if type(policy) is int and 1 <= policy <= 180:
             stale_days = policy
     stock_age = age_status(stock_date, now, stale_days)
+    orderable = None
+    orderability_date = as_utc(prototype_page.stock_checked_at) if prototype_page else None
+    if prototype_page and age_status(orderability_date, now, stale_days) is None:
+        variant_facts = (prototype_page.facts or {}).get("variants", {}).get(listing.external_id, {})
+        orderable = variant_facts.get("published_orderable")
     conditions = [
         value
         for value in (
@@ -175,7 +196,12 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
     ]
     return Listing(
         is_sample=listing.dataset_scope == DEMO,
-        dataset_scope=listing.dataset_scope,
+        dataset_scope="live" if listing.dataset_scope == "preview" else listing.dataset_scope,
+        is_prototype=listing.dataset_scope == "preview",
+        requires_review=listing.dataset_scope == "preview",
+        commercial_reuse_status=source.commercial_reuse_status if listing.dataset_scope == "preview" else None,
+        published_online_availability=listing.availability if listing.dataset_scope == "preview" and stock_age is None else None,
+        published_online_orderable=orderable if type(orderable) is bool else None,
         id=listing.id,
         currency=observation.currency if observation else "CRC" if listing.dataset_scope == DEMO else None,
         price_amount=amount,
@@ -214,7 +240,7 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
         stock_observation_status={"outdated": "stale", "verification_unknown": "unverified"}.get(
             stock_age, "current"
         ),
-        availability_observed_at=stock_date,
+        availability_observed_at=stock_date or (orderability_date if type(orderable) is bool else None),
         price_observed_at=observed,
         price_status=price_status(observation, now, stale_days),
         delivery=listing.delivery,
@@ -276,7 +302,7 @@ def catalogue_listings(
 ) -> list[Listing]:
     query = query or ProductQuery()
     statement = listing_rows(query, sample_regions, scope=scope)
-    if scope == "live":
+    if scope in ("live", "preview"):
         statement = statement.outerjoin_from(RetailListing, RetailerLocation,
             (RetailListing.dataset_scope == RetailerLocation.dataset_scope)
             & (RetailListing.retailer_location_id == RetailerLocation.id)).add_columns(RetailerLocation)
@@ -297,14 +323,17 @@ def catalogue_listings(
         if within is not None:
             statement = statement.where(within if explicit_center else or_(within, RetailerLocation.latitude.is_(None)))
     observations = selected_observations(db, statement, now, scope)
+    if scope == "preview":
+        statement = statement.add_columns(PrototypePage)
     rows = [
-        project(row, observations.get(row[0].id), now, stale_days)
+        project(row[:-1], observations.get(row[0].id), now, stale_days, row[-1])
+        if scope == "preview" else project(row, observations.get(row[0].id), now, stale_days)
         for row in db.execute(statement)
         if scope in row[4].allowed_uses
     ]
-    if scope == "live" and query.availability:
+    if scope in ("live", "preview") and query.availability:
         rows = [row for row in rows if known_availability(row) == query.availability]
-    if scope == "live" and query.center_latitude is None and coverage and coverage.status != "country":
+    if scope in ("live", "preview") and query.center_latitude is None and coverage and coverage.status != "country":
         rows = [row for row in rows if in_area(row, coverage)]
     words = normalized(query.q).split()
     if words:
@@ -328,7 +357,7 @@ def catalogue_listings(
 
         rows = [row for row in rows if matches(row)]
     ceiling = estimated_ceiling if estimated_ceiling is not None else query.max_price_crc
-    if scope == "live":
+    if scope in ("live", "preview"):
         amount = query.budget_amount if query.budget_amount is not None else query.max_price_crc
         currency = query.budget_currency or ("CRC" if query.max_price_crc is not None else None)
         if query.free_only or amount is not None:

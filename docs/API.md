@@ -1,8 +1,10 @@
-# CicloLocal API v1 · contract 1.7.0
+# CicloLocal API v1 · contract 1.8.0
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. The operator configures the dataset. The demo preserves the 1.4 workflows. Live provides reviewed catalogue, community and market evidence, private plans and partnership inquiries.
 
 ## Endpoints
+
+Contract 1.8 adds an opt-in consumer prototype projection. `is_prototype` identifies a preview response or listing. Listing evidence can expose `requires_review`, `commercial_reuse_status` and dated `published_online_availability` plus `published_online_orderable` where a publisher supplies a separate purchase-availability flag. The guide accepts optional `country` and returns catalogue examples from the preview dataset. The community response adds unconfirmed `suggested_programs`. The existing public dataset scope values and commercial routes are preserved. [Prototype scope and provenance](PROTOTYPE_INGESTION.md)
 
 Contract 1.7 adds submitted locality resolution and an independently licensed OpenStreetMap geographic layer. It preserves the existing product, price and branch fields. [OpenStreetMap operations](OPENSTREETMAP.md)
 

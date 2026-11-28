@@ -34,7 +34,7 @@ def acquire(db, owner, now):
     return acquired
 
 
-def debit(db, run, settings, now) -> bool:
+def debit(db, run, settings, now, *, cost_per_call=None) -> bool:
     reported = func.coalesce(IngestionRun.reported_credits, 0)
     cost = case((reported > IngestionRun.estimated_credits, reported), else_=IngestionRun.estimated_credits)
     start_day = datetime(now.year, now.month, now.day, tzinfo=UTC)
@@ -44,7 +44,7 @@ def debit(db, run, settings, now) -> bool:
     if not lease or lease.owner != run.id or lease.expires_at.replace(tzinfo=UTC) <= now:
         return False
     start_month = start_day.replace(day=1)
-    per_call = settings.ingestion_credits_per_call
+    per_call = cost_per_call or settings.ingestion_credits_per_call
     for start, cap in (
         (start_day, settings.ingestion_daily_credits),
         (start_month, settings.ingestion_monthly_credits),

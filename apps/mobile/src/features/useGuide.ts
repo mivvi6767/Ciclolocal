@@ -5,7 +5,7 @@ import { copy } from "../i18n/copy";
 
 type Turn = { question: string; answer?: API["GuideResponse"]; error?: string };
 
-export function useGuide(language: Language) {
+export function useGuide(language: Language, country: API["GuideRequest"]["country"]) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -20,7 +20,7 @@ export function useGuide(language: Language) {
     setBusy(true);
     setTurns((previous) => [...(retry ? previous.slice(0, -1) : previous), { question: message }]);
     try {
-      const answer = await apiFor(language).guide({ message, product_context: context.current });
+      const answer = await apiFor(language).guide({ message, country, product_context: context.current });
       if (id !== generation.current) return;
       context.current = answer.product_context;
       setTurns((previous) => [...previous.slice(0, -1), { question: message, answer }]);

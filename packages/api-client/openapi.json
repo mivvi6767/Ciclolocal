@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.7.0"
+    "version": "1.8.0"
   },
   "paths": {
     "/health": {
@@ -2514,6 +2514,11 @@
             "title": "Dataset Scope",
             "default": "demo"
           },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
+          },
           "regions": {
             "items": {
               "$ref": "#/components/schemas/Region"
@@ -2892,6 +2897,11 @@
             "title": "Dataset Scope",
             "default": "demo"
           },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -2951,6 +2961,11 @@
             ],
             "title": "Dataset Scope",
             "default": "demo"
+          },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
           },
           "id": {
             "type": "string",
@@ -3250,6 +3265,13 @@
           "is_sample": {
             "type": "boolean",
             "title": "Is Sample"
+          },
+          "suggested_programs": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedProgram"
+            },
+            "type": "array",
+            "title": "Suggested Programs"
           }
         },
         "additionalProperties": false,
@@ -3828,6 +3850,26 @@
             "minLength": 1,
             "title": "Message"
           },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BZ",
+                  "GT",
+                  "HN",
+                  "SV",
+                  "NI",
+                  "CR",
+                  "PA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
           "product_context": {
             "anyOf": [
               {
@@ -3866,6 +3908,13 @@
             },
             "type": "array",
             "title": "Cards"
+          },
+          "catalogue_examples": {
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            },
+            "type": "array",
+            "title": "Catalogue Examples"
           },
           "product_context": {
             "anyOf": [
@@ -3954,9 +4003,62 @@
             "title": "Dataset Scope",
             "default": "demo"
           },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
+          },
           "id": {
             "type": "string",
             "title": "Id"
+          },
+          "requires_review": {
+            "type": "boolean",
+            "title": "Requires Review",
+            "default": false
+          },
+          "commercial_reuse_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unreviewed",
+                  "verified",
+                  "restricted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commercial Reuse Status"
+          },
+          "published_online_availability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "in_stock",
+                  "out_of_stock",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Online Availability"
+          },
+          "published_online_orderable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Online Orderable"
           },
           "product_id": {
             "type": "string",
@@ -6806,6 +6908,11 @@
             "title": "Dataset Scope",
             "default": "demo"
           },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
+          },
           "listing": {
             "$ref": "#/components/schemas/Listing"
           },
@@ -7203,6 +7310,11 @@
             ],
             "title": "Dataset Scope",
             "default": "demo"
+          },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
           },
           "matches": {
             "items": {
@@ -7844,6 +7956,11 @@
             "title": "Dataset Scope",
             "default": "demo"
           },
+          "is_prototype": {
+            "type": "boolean",
+            "title": "Is Prototype",
+            "default": false
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -8094,6 +8211,100 @@
           "provider"
         ],
         "title": "SubmittedLocality"
+      },
+      "SuggestedProgram": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "organization": {
+            "type": "string",
+            "title": "Organization"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "published_locality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Locality"
+          },
+          "historical": {
+            "type": "boolean",
+            "title": "Historical",
+            "default": false
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "contact_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "organization",
+          "country",
+          "source_url"
+        ],
+        "title": "SuggestedProgram"
       },
       "Supplier": {
         "properties": {

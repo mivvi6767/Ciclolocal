@@ -78,8 +78,9 @@ export function CatalogueView({ model, language, onPlan, onGuide, live }: {
       <PriceNotes language={language} budget={data.budget_estimate} display={data.display_price}
         unavailable={data.budget_conversion_unavailable} />
       {!data.listings.length && !busy && data.is_sample && (!data.coverage || !!data.coverage.sample_regions?.length) && <Status>{text.empty}</Status>}
-      {!data.is_sample && !data.listings.length && <Status>{language === "en" ? "No verified offers match these filters."
-        : "No hay ofertas verificadas que coincidan con estos filtros."}</Status>}
+      {!data.is_sample && !data.listings.length && <Status>{data.is_prototype
+        ? language === "en" ? "No prototype observations match these filters." : "No hay observaciones piloto para estos filtros."
+        : language === "en" ? "No verified offers match these filters." : "No hay ofertas verificadas que coincidan con estos filtros."}</Status>}
       {data.listings.map((item) => <ListingCard key={item.id} item={item} language={language} display={data.display_price}>
         <View style={styles.row}>
           <Button secondary onPress={() => onPlan(item)} disabled={busy}>{text.use}</Button>

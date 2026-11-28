@@ -25,7 +25,7 @@ from app.schemas import (
     UnitKind,
 )
 
-Scope = Literal["demo", "research", "live"]
+Scope = Literal["demo", "research", "live", "preview"]
 REGIONS = set(RegionID.__args__)
 MAX_BYTES = 2_000_000
 MAX_ROWS = 2000
@@ -211,7 +211,7 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
         ("mandatory_fee_crc", "mandatory_fee_amount"),
         ("delivery_fee_crc", "delivery_fee_amount"),
     )
-    if scope == "live":
+    if scope in ("live", "preview"):
         from app.services.discovery import gazetteer
 
         if not row.source_url or not text.get("country_code") or row.region_id:

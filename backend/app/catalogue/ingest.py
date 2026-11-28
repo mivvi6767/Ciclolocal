@@ -135,7 +135,7 @@ class Batch:
             self.change(RetailerLocation, branch, patch)
 
     def record_branch(self, source, evidence: BranchEvidence) -> bool:
-        retailer_id = key("retailer", self.source, normalized(source.name))
+        retailer_id = key("preview-retailer", self.source) if self.scope == "preview" else key("retailer", self.source, normalized(source.name))
         retailer = self.values[Retailer].get(retailer_id) or {
             "id": retailer_id, "source_id": self.source, "display_name": source.name,
             "website": source.homepage, "channel": "online",
@@ -196,7 +196,7 @@ class Batch:
             raise ValueError("Pack has a different registered GTIN and requires review")
 
         channel = row.channel or ("retail" if row.access_type == "retail" else "ngo")
-        retailer_id = key("retailer", self.source, normalized(row.retailer))
+        retailer_id = key("preview-retailer", self.source) if self.scope == "preview" else key("retailer", self.source, normalized(row.retailer))
         retailer = self.values[Retailer].get(retailer_id) or {
             "id": retailer_id,
             "source_id": self.source,
@@ -259,7 +259,7 @@ class Batch:
                 "External listing ID already refers to a different pack, location or access channel"
             )
 
-        price = columns(row, PRICE_FIELDS if self.scope == "live" else PRICE_FIELDS[:-3])
+        price = columns(row, PRICE_FIELDS if self.scope in ("live", "preview") else PRICE_FIELDS[:-3])
         identity = row.external_observation_id or key(
             "dated-content", price, row.row_identity if not row.observed_at else None
         )
@@ -301,7 +301,7 @@ class Batch:
         if any(date and date > self.now for date in (row.observed_at, new_stock_date)):
             raise ValueError("Observation dates cannot be in the future")
         history = None
-        if self.scope == "live" and new_stock_date:
+        if self.scope in ("live", "preview") and new_stock_date:
             id_ = key("availability", listing["id"], new_stock_date)
             availability = {"availability": row.availability, "stock_units": row.stock_units}
             stored_availability = self.values[AvailabilityObservation].get(id_)
@@ -333,7 +333,7 @@ class Batch:
         if branch and listing["retailer_location_id"] != branch["id"]:
             patch["retailer_location_id"] = branch["id"]
         if new_stock_date and (stock_date is None or new_stock_date > stock_date) and (
-            self.scope != "live" or row.availability != "unknown"
+            self.scope not in ("live", "preview") or row.availability != "unknown"
         ):
             patch.update(columns(row, STOCK_FIELDS))
         if patch:

@@ -4,6 +4,7 @@ import { apiFor } from "../api/demo";
 
 export function useCommunityLookup(coverage: API["SearchCoverage"] | null | undefined, language: Language) {
   const [programs, setPrograms] = useState<API["Resource"][] | null>(null);
+  const [suggestions, setSuggestions] = useState<API["SuggestedProgram"][]>([]);
   const [branches, setBranches] = useState<API["RetailerBranch"][] | null>(null);
   const [mapped, setMapped] = useState<API["BranchSearchResult"] | null>(null);
   const [retailers, setRetailers] = useState<API["NearbyRetailer"][] | null>(null);
@@ -17,6 +18,7 @@ export function useCommunityLookup(coverage: API["SearchCoverage"] | null | unde
   useEffect(() => {
     generation.current += 1;
     setPrograms(null);
+    setSuggestions([]);
     setRetailers(null);
     setBranches(null);
     setMapped(null);
@@ -50,7 +52,10 @@ export function useCommunityLookup(coverage: API["SearchCoverage"] | null | unde
         if (verified.status === "rejected" && (suggestions.status === "rejected" || !suggestions.value?.length)) setError(true);
       } else {
         const result = await api.community(country, locality, coverage?.radius_km ?? undefined);
-        if (id === generation.current) setPrograms(result.programs);
+        if (id === generation.current) {
+          setPrograms(result.programs);
+          setSuggestions(result.suggested_programs ?? []);
+        }
       }
     } catch {
       if (id === generation.current) setError(true);
@@ -59,5 +64,5 @@ export function useCommunityLookup(coverage: API["SearchCoverage"] | null | unde
     }
   }
 
-  return { country, programs, branches, mapped, retailers, pending, error, lookupNearby: !!locality, load };
+  return { country, programs, suggestions, branches, mapped, retailers, pending, error, lookupNearby: !!locality, load };
 }

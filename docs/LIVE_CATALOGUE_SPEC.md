@@ -19,6 +19,8 @@ The user has already configured Supabase and will add Firecrawl credentials. Reu
 5. Integrate existing Expo mobile app, Next.js public/business website and FastAPI services; preserve the working save/retrieve flows and existing API compatibility where practicable. Do not spend time rebuilding a working frontend or changing branding unnecessarily.
 6. Maintain `docs/WORK_LOG.md` during work; log deviations separately, including rationale, impact, approval status, verification and rollback. Run actual tests, check diffs for secrets, and make focused local commits where possible. Report actual schema revision, migration results, imports, tests, deployment and blockers, not imagined outcomes.
 
+The [prototype ingestion addendum](PROTOTYPE_INGESTION.md) supersedes individual source approval for the separate hackathon preview. The production review and publication requirements below continue to apply.
+
 ## 1. Product vision and boundaries
 
 The consumer app is a free AI-assisted menstrual accessibility service. It helps people find appropriate, affordable menstrual products nearby or online and discover verified free/subsidized programs. The business website combines observed supply with voluntarily contributed, privacy-preserving consumer demand signals to identify potential distribution, pricing and product assortment opportunities. Material sourcing is a secondary, separate business module. Sponsors and NGOs can support access and distribution through a partnership page.

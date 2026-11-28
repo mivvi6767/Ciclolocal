@@ -1,0 +1,455 @@
+"""Discover, verify and collect bounded prototype evidence using Firecrawl."""
+
+import json
+from collections import Counter
+from datetime import timedelta
+from time import monotonic
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
+from uuid import uuid4
+
+import httpx
+from sqlalchemy import delete, or_, select
+from sqlalchemy.exc import IntegrityError
+
+from app.catalogue.csv_rows import decode_row
+from app.catalogue.ingest import Batch
+from app.catalogue.models import (
+    AvailabilityObservation,
+    CollectorLease,
+    CommunityProgram,
+    IngestionRun,
+    PriceObservation,
+    PrototypePage,
+    Retailer,
+    RetailerLocation,
+    RetailListing,
+    Source,
+)
+from app.catalogue.normalize import key, normalized
+from app.geography import BranchEvidence
+from app.ingestion.collector import DEADLINE, LOCK, acquire, audit, debit
+from app.ingestion.firecrawl import MAX_RESPONSE, FetchError, approved_url, scrape
+from app.ingestion.prototype_access import eligible_page, inspect_site
+from app.ingestion.prototype_facts import COUNTRY_INFO, category, community_facts, extract_products, label
+from app.models import utcnow
+from app.services.plans import insert_once
+
+SEARCH_URL = "https://api.firecrawl.dev/v2/search"
+JOBS = ("all", "discover", "collect", "products", "prices", "availability", "community")
+SEARCH_COST = 2
+EXCLUDE_DOMAINS = ["amazon.com", "facebook.com", "instagram.com", "tiktok.com", "youtube.com", "pinterest.com", "academia.edu"]
+RETAILER_HINTS = {
+    "CR": ("site:foemicr.com/products toallas de tela", "site:ciclicaoficial.com/products copa menstrual"),
+    "PA": ("site:titan.com.pa/products toallas sanitarias",),
+    "GT": ("site:walmart.com.gt toallas sanitarias precio",),
+}
+
+
+def search_plan(job):
+    product = []
+    alternate = []
+    community = []
+    for code, (en, es, city) in COUNTRY_INFO.items():
+        spanish = f'"toallas sanitarias" comprar precio {es}'
+        english = f'"sanitary pads" buy price {en}'
+        product.append((code, "product", english if code == "BZ" else spanish))
+        alternate.append((code, "product",
+            f"{es} {city} productos menstruales tampones tienda fabricante distribuidor mayorista"
+            if code == "BZ" else f"{en} {city} menstrual products shop brand manufacturer wholesaler buy pads price"))
+        community.append((code, "community", (
+            f"{en} menstrual products assistance charity nonprofit period kit programme"
+            if code == "BZ" else f"{es} programas entrega toallas sanitarias kits menstruales donación ONG fundación"
+        )))
+    if job == "discover":
+        return product + alternate
+    if job == "community":
+        return community
+    if job == "all":
+        return product + community + alternate
+    return []
+
+
+def query_firecrawl(client, secret, query, deadline, *, country=None):
+    try:
+        with client.stream(
+            "POST", SEARCH_URL, headers={"Authorization": f"Bearer {secret}"},
+            json={"query": query, "limit": 6, "sources": ["web"], "excludeDomains": EXCLUDE_DOMAINS,
+                  "timeout": 15000, **({"country": country} if country else {})},
+            follow_redirects=False,
+        ) as response:
+            if response.status_code in (401, 402, 403, 429):
+                raise FetchError(f"search_http_{response.status_code}")
+            if not response.is_success:
+                raise FetchError("search_unavailable")
+            content = bytearray()
+            for chunk in response.iter_bytes(8192):
+                content.extend(chunk)
+                if len(content) > MAX_RESPONSE or monotonic() >= deadline:
+                    raise FetchError("search_response_limit")
+        result = json.loads(content)
+        if result.get("success") is not True or not isinstance(result.get("data"), dict):
+            raise FetchError("search_invalid_response")
+        hits = result["data"].get("web")
+        if not isinstance(hits, list):
+            raise FetchError("search_invalid_response")
+        credits = result.get("creditsUsed")
+        return hits[:6], credits if type(credits) is int and 0 <= credits <= 1_000_000 else None
+    except (ValueError, AttributeError, httpx.HTTPError, RecursionError):
+        raise FetchError("search_invalid_response") from None
+
+
+def candidate_url(value):
+    if not isinstance(value, str):
+        raise ValueError("invalid_candidate_url")
+    parts = urlsplit(value)
+    # Strip tracking fields only. A product identified by a query parameter needs its own safe exact URL.
+    if parts.query and any(k not in {"gclid", "fbclid"} and not k.startswith("utm_")
+                           for k, _ in parse_qsl(parts.query, keep_blank_values=True)):
+        raise ValueError("unsupported_candidate_url")
+    return approved_url(urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")))
+
+
+def record_discovery(db, country, kind, hits, clock):
+    sources = set()
+    pages = 0
+    skipped = Counter()
+    for hit in hits:
+        if not isinstance(hit, dict):
+            continue
+        try:
+            url = candidate_url(hit.get("url"))
+        except ValueError:
+            skipped["unsupported_candidate_url"] += 1
+            continue
+        hostname = urlsplit(url).hostname
+        suffix = hostname.rsplit(".", 1)[-1].upper()
+        if suffix in COUNTRY_INFO and suffix != country:
+            skipped["country_conflict"] += 1
+            continue
+        title = label(hit.get("title"))
+        path = urlsplit(url).path
+        if kind == "product" and (
+            path.lower().endswith(".pdf") or any(segment in hostname.split(".") for segment in ("gov", "gob", "edu", "ac"))
+            or not category((title or "") + " " + path)
+        ):
+            skipped["not_product_page"] += 1
+            continue
+        if kind == "community" and not any(
+            term in ((title or "") + " " + url).lower() for term in ("menstr", "period", "sanitari", "kit")
+        ):
+            skipped["not_community_page"] += 1
+            continue
+        source_id = "preview-" + key("firecrawl-site", country, hostname)[:56]
+        origin = f"https://{hostname}/"
+        insert_once(db, Source, {
+            "id": source_id, "dataset_scope": "preview", "name": hostname, "country_code": country,
+            "homepage": origin, "attribution": hostname, "acquisition_method": "firecrawl",
+            "permission_status": "pending", "allowed_uses": ["preview"], "enabled": False,
+            "collection_status": "unknown", "commercial_reuse_status": "unreviewed",
+        }, ["dataset_scope", "id"])
+        if kind == "product":
+            insert_once(db, Retailer, {
+                "id": key("preview-retailer", source_id), "dataset_scope": "preview", "source_id": source_id,
+                "display_name": hostname, "website": origin, "channel": "online",
+            }, ["dataset_scope", "id"])
+        id_ = key("prototype-page", source_id, url, kind)
+        if db.get(PrototypePage, id_) is None:
+            db.add(PrototypePage(id=id_, dataset_scope="preview", source_id=source_id,
+                url=url, kind=kind, status="discovered", discovered_at=clock(),
+                facts={"indexed_title": title} if title else None))
+            db.flush()
+            pages += 1
+        sources.add(source_id)
+    return sources, pages, skipped
+
+
+def queue(db, job, settings, country, limit, now):
+    statement = select(PrototypePage, Source).join(Source, (Source.dataset_scope == PrototypePage.dataset_scope)
+        & (Source.id == PrototypePage.source_id)).where(PrototypePage.dataset_scope == "preview",
+                                                      Source.permission_status != "rejected")
+    if country:
+        statement = statement.where(Source.country_code == country)
+    cooldown = or_(PrototypePage.checked_at.is_(None), PrototypePage.checked_at <= now - timedelta(hours=12))
+    if job in ("all", "collect", "products", "community"):
+        statement = statement.where(PrototypePage.collected_at.is_(None), cooldown)
+        if job not in ("all", "collect"):
+            statement = statement.where(PrototypePage.kind == ("product" if job == "products" else "community"))
+    else:
+        field = PrototypePage.price_checked_at if job == "prices" else PrototypePage.stock_checked_at
+        statement = statement.where(PrototypePage.kind == "product", PrototypePage.collected_at.is_not(None),
+            cooldown, or_(field.is_(None), field <= now - timedelta(days=settings.prototype_refresh_days)))
+    rows = db.execute(statement.order_by(PrototypePage.checked_at.asc().nulls_first(),
+        PrototypePage.discovered_at, PrototypePage.id).limit(limit)).all()
+    groups = {}
+    for page, source in rows:
+        groups.setdefault((page.kind, source.country_code), []).append((page, source))
+    while any(groups.values()):
+        for values in groups.values():
+            if values:
+                yield values.pop(0)
+
+
+def verified_osm_link(db, facts, country):
+    address = facts["published_address"]
+    if not address.get("streetAddress") or not address.get("addressLocality"):
+        return None
+    for type_, id_ in facts["publisher_osm_refs"]:
+        mapped = db.scalar(select(RetailerLocation).where(
+            RetailerLocation.dataset_scope == "live", RetailerLocation.osm_active.is_(True),
+            RetailerLocation.country_code == country, RetailerLocation.osm_type == type_, RetailerLocation.osm_id == id_,
+        ))
+        if (mapped and normalized(mapped.street_address) == normalized(address["streetAddress"])
+            and normalized(mapped.locality) == normalized(address["addressLocality"])):
+            return mapped.id
+    return None
+
+
+def record_program(db, page, source, html, now):
+    values = community_facts(html, source, page.url, now)
+    id_ = key("preview-community", page.id)
+    current = db.get(CommunityProgram, ("preview", id_))
+    if current:
+        for name, value in values.items():
+            setattr(current, name, value)
+    else:
+        db.add(CommunityProgram(dataset_scope="preview", id=id_, source_id=source.id, **values))
+
+
+def preserve_independent_observations(db, page, source, job, raw):
+    if job == "prices":
+        raw.update(availability="unknown", availability_observed_at="")
+    if job == "availability":
+        listing = db.scalar(select(RetailListing).where(RetailListing.dataset_scope == "preview",
+            RetailListing.source_id == source.id, RetailListing.source_url == page.url,
+            RetailListing.external_id == raw["external_id"]))
+        observation = db.scalar(select(PriceObservation).where(
+            PriceObservation.dataset_scope == "preview", PriceObservation.source_id == source.id,
+            PriceObservation.listing_id == (listing.id if listing else None),
+        ).order_by(PriceObservation.observed_at.desc(), PriceObservation.id).limit(1))
+        if not observation or observation.observed_at is None:
+            raise ValueError("previous_price_missing")
+        for field in ("price_amount", "currency", "price_type", "observed_at"):
+            raw[field] = observation.original_values[field]
+    return decode_row(raw, source.id, "preview", None)
+
+
+def record_product(db, page, source, html, job, now):
+    offers = extract_products(html, source, page.url, now)
+    retailer_name = offers[0][0].retailer
+    source.name = retailer_name
+    source.attribution = retailer_name
+    retailer_id = key("preview-retailer", source.id)
+    if retailer := db.get(Retailer, ("preview", retailer_id)):
+        retailer.display_name = retailer_name
+    batch = Batch(db, source.id, "preview", now)
+    inserted = 0
+    variants = {}
+    for row, raw, facts in offers:
+        if job in ("prices", "availability"):
+            row = preserve_independent_observations(db, page, source, job, raw)
+        orderable = facts["published_orderable"]
+        if job == "availability" and row.availability == "unknown" and orderable is None:
+            continue
+        inserted += int(batch.record(row, raw))
+        if orderable is not None and job != "prices":
+            listing_id = key("listing", source.id, retailer_id, row.external_id)
+            batch.add(AvailabilityObservation, {
+                "id": key("orderability", listing_id, now), "listing_id": listing_id, "source_id": source.id,
+                "observed_at": now, "ingestion_at": now, "stock_units": None,
+                "availability": "orderable" if orderable else "not_orderable",
+            })
+        if job == "prices":
+            orderable = (page.facts or {}).get("variants", {}).get(row.external_id, {}).get("published_orderable")
+        variants[row.external_id] = {"sku": facts["sku"], "published_orderable": orderable}
+    if not variants:
+        raise ValueError("online_availability_unpublished")
+    facts = offers[0][2]
+    if match := verified_osm_link(db, facts, source.country_code):
+        facts["osm_match_location_id"] = match
+    page.facts = {**(page.facts or {}), **facts, "variants": variants}
+    address = facts["published_address"]
+    if facts["physical_seller"] and address.get("streetAddress") and address.get("addressLocality"):
+        evidence = BranchEvidence(
+            country_code=source.country_code,
+            branch_name=retailer_name,
+            external_location_id=key("publisher-address", source.id, normalized(address["streetAddress"]),
+                                     normalized(address["addressLocality"])),
+            administrative_area_1=address.get("addressRegion"),
+            street_address=address["streetAddress"],
+            locality=address["addressLocality"],
+            postal_code=(address.get("postalCode") or "")[:32] or None,
+            location_source_url=page.url,
+            location_verified_at=now,
+        )
+        batch.record_branch(source, evidence)
+    batch.write(db)
+    return inserted
+
+
+def collect(
+    db, run, settings, client, job, pages, clock, deadline, credit_limit, country,
+    counters, skipped_sources, *, policy_check, page_check, fetch,
+):
+    policies = {}
+    attempted = 0
+    per_host = Counter()
+    countries = set()
+    origin_blocked = set()
+    for page, source in queue(db, job, settings, country, min(160, max(32, pages * 12)), clock()):
+        if attempted >= pages or monotonic() >= deadline or max(run.estimated_credits, run.reported_credits or 0) >= credit_limit:
+            break
+        host = urlsplit(page.url).hostname
+        if host in origin_blocked or per_host[host] >= 2:
+            continue
+        if host not in policies:
+            policies[host] = policy_check(client, page.url)
+        policy = policies[host]
+        now = clock()
+        source.collection_checked_at = now
+        source.collection_evidence = policy.evidence()
+        source.commercial_reuse_status = policy.reuse
+        source.terms_url = policy.terms_urls[0] if policy.terms_urls else None
+        page.checked_at = now
+        credits = None
+        sent = False
+        try:
+            page_check(client, page.url, policy)
+            source.collection_status = "permitted"
+            counters["eligible_sources"].add(source.id)
+            if max(run.estimated_credits, run.reported_credits or 0) + settings.ingestion_credits_per_call > credit_limit:
+                break
+            if not debit(db, run, settings, clock()):
+                break
+            per_host[host] += 1
+            attempted += 1
+            counters["scrape_requests"] += 1
+            sent = True
+            result = fetch(client, settings.firecrawl_api_key.get_secret_value(), page.url, {page.url},
+                deadline=deadline, basic_proxy=True)
+            credits = result.credits
+            counters["pages_scraped"] += 1
+            observed = clock()
+            with db.begin_nested():
+                if page.kind == "community":
+                    record_program(db, page, source, result.html, observed)
+                    counters["community_records"] += 1
+                else:
+                    inserted = record_product(db, page, source, result.html, job, observed)
+                    counters["products_extracted"] += 1
+                    counters["products_imported"] += int(inserted > 0 and page.collected_at is None)
+                    counters["listings_imported"] += inserted if page.collected_at is None else 0
+                    counters["observations_imported"] += inserted
+                    if job != "availability":
+                        page.price_checked_at = observed
+                    if job != "prices":
+                        page.stock_checked_at = observed
+                page.collected_at = page.collected_at or observed
+                page.status = "collected"
+                source.last_success_at = observed
+            countries.add(source.country_code)
+            outcome = "collected"
+        except FetchError as error:
+            outcome = str(error)
+            if not sent:
+                skipped_sources.setdefault(source.id, set()).add(outcome)
+                if policy.reason or outcome in ("origin_access_restricted", "access_challenge"):
+                    origin_blocked.add(host)
+                    source.collection_status = "restricted" if policy.reuse == "restricted" else "held"
+            if not sent or outcome in ("source_unavailable", "provider_redirect", "provider_rejected"):
+                page.status = "held"
+        except (IntegrityError, ValueError, RecursionError) as error:
+            outcome = str(error) if isinstance(error, ValueError) and str(error).replace("_", "").isalnum() else "record_requires_review"
+            page.status = "held"
+        if outcome != "collected":
+            page.facts = {**(page.facts or {}), "last_reason": outcome}
+        audit(db, run, {"url": page.url, "source": source.id, "kind": page.kind}, outcome, credits)
+        if sent and outcome in ("rate_limited", "provider_authentication_failed", "provider_credits_exhausted"):
+            break
+    return countries
+
+
+def run_prototype(
+    db, settings, *, job="all", country=None, max_queries=None, max_pages=None, max_credits=None, offline=False,
+    http=None, search=query_firecrawl, policy_check=inspect_site, page_check=eligible_page, fetch=scrape, clock=utcnow,
+):
+    if settings.catalogue_scope != "live":
+        return {"status": "live_scope_required"}
+    queries = min(max_queries or settings.prototype_max_queries, settings.prototype_max_queries)
+    pages = min(max_pages or settings.prototype_max_pages, settings.prototype_max_pages, settings.ingestion_max_pages)
+    credit_limit = min(max_credits or settings.ingestion_daily_credits, settings.ingestion_daily_credits, settings.ingestion_monthly_credits)
+    plan = [(code, kind, query) for code, kind, query in search_plan(job) if not country or code == country]
+    if job == "discover" and country:
+        plan = [(country, "product", query) for query in RETAILER_HINTS.get(country, ())] + plan
+    if job in ("all", "community"):
+        # Leave at least one scrape reservation for combined discovery and collection jobs.
+        queries = min(queries, max(0, (credit_limit - settings.ingestion_credits_per_call) // SEARCH_COST))
+    if offline:
+        queued = sum(1 for _ in queue(db, job, settings, country, pages, clock())) if job != "discover" else 0
+        return {"status": "planned", "discovery_queries": min(queries, len(plan)), "queued_pages": queued,
+                "maximum_pages": pages, "estimated_credits": 0}
+    if not settings.ingestion_enabled:
+        return {"status": "disabled"}
+    if not settings.firecrawl_api_key.get_secret_value().strip():
+        return {"status": "missing_firecrawl_key"}
+    owner, now = str(uuid4()), clock()
+    if not acquire(db, owner, now):
+        return {"status": "overlap"}
+    client = http or httpx.Client(timeout=httpx.Timeout(18, connect=5), trust_env=False)
+    deadline = monotonic() + DEADLINE
+    run = IngestionRun(id=owner, operation="prototype-" + job, started_at=now, status="running",
+                       estimated_credits=0, counts={}, items=[])
+    db.add(run)
+    db.commit()
+    stats = {"retailers_discovered": set(), "eligible_sources": set(), "discovery_queries": 0,
+             "pages_discovered": 0, "ngo_resources_discovered": 0, "scrape_requests": 0, "pages_scraped": 0,
+             "products_extracted": 0, "products_imported": 0, "listings_imported": 0, "community_records": 0, "observations_imported": 0}
+    skipped = {}
+    discarded = Counter()
+    discovered_countries = set()
+    try:
+        for code, kind, query in plan[:queries]:
+            if (monotonic() >= deadline or max(run.estimated_credits, run.reported_credits or 0) + SEARCH_COST > credit_limit
+                or not debit(db, run, settings, clock(), cost_per_call=SEARCH_COST)):
+                break
+            stats["discovery_queries"] += 1
+            try:
+                hits, credits = search(client, settings.firecrawl_api_key.get_secret_value(), query, deadline, country=code)
+            except FetchError as error:
+                audit(db, run, {"country": code, "kind": kind}, str(error))
+                if str(error) in ("search_http_401", "search_http_402", "search_http_403", "search_http_429"):
+                    break
+                continue
+            found, new, reasons = record_discovery(db, code, kind, hits, clock)
+            discarded.update(reasons)
+            if found:
+                discovered_countries.add(code)
+            if kind == "product":
+                stats["retailers_discovered"].update(found)
+                stats["pages_discovered"] += new
+            else:
+                stats["ngo_resources_discovered"] += new
+            audit(db, run, {"country": code, "kind": kind, "leads": new}, "search_complete", credits)
+        import_countries = collect(db, run, settings, client, job, pages, clock, deadline, credit_limit, country,
+            stats, skipped, policy_check=policy_check, page_check=page_check, fetch=fetch) if job != "discover" else set()
+        reasons = Counter(reason for outcomes in skipped.values() for reason in outcomes)
+        summary = {name: len(value) if isinstance(value, set) else value for name, value in stats.items()}
+        summary.update(countries_discovered=sorted(discovered_countries), countries_imported=sorted(import_countries),
+                       sources_skipped=len(skipped), source_skip_reasons=dict(reasons), discarded_hits=dict(discarded))
+        run.counts = {**run.counts, **summary}
+        run.status = "complete" if run.items else "no_work"
+        run.finished_at = clock()
+        db.commit()
+        return {"id": owner, "status": run.status, **summary,
+                "estimated_credits": run.estimated_credits, "reported_credits": run.reported_credits,
+                "outcomes": dict(Counter(item["status"] for item in run.items))}
+    except Exception:
+        db.rollback()
+        run.status = "aborted"
+        run.finished_at = clock()
+        db.commit()
+        raise
+    finally:
+        if http is None:
+            client.close()
+        db.execute(delete(CollectorLease).where(CollectorLease.id == LOCK, CollectorLease.owner == owner))
+        db.commit()

@@ -34,4 +34,6 @@ The consumer budget uses a browser range input, a separate exact value and curre
 
 Submitted locality searches can use Nominatim, with visible attribution and an independent GeoNames locality ID. Live results present OpenStreetMap places with a category, straight-line distance, map date and object source. Mapped locations have unconfirmed stock and services. Independently documented stores and verified distribution programmes retain their own supporting evidence.
 
+The prototype catalogue marks source-attributed observations and distinguishes publisher-reported online orderability from branch stock. The product guide displays stored product examples with a retailer link. Pending or historical community suggestions remain visually distinct from verified programs. [Prototype operations](PROTOTYPE_INGESTION.md)
+
 The public partnership page uses the shared SiteFrame, English/Spanish routes and an accessible consent form. The live and demo builds point at separate API origins. The live catalogue and provider controls show missing evidence without using demo data.

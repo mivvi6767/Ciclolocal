@@ -108,7 +108,7 @@ Set `AI_ENABLED=true`, `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` in the backend
 
 ## Independent deployment
 
-Public deployment uses the configured Supabase project, authorized hosting accounts and separate web, app and API origins. The collector is a separate private job.
+Public deployment uses the configured Supabase project, authorized hosting accounts and separate web, app and API origins. The collector runs as a separate private job. The [prototype collector](docs/PROTOTYPE_INGESTION.md) can start with an empty retailer registry. Set `INGESTION_MODE=production` for the commercial reviewed-source workflow.
 
 1. Confirm the configured Supabase project's direct or session PostgreSQL connection. Set `DATABASE_URL` as a backend secret and review the [migration preflight](docs/DATABASE_SCHEMA.md).
 2. Deploy the repository root as a Docker build using [backend/Dockerfile](backend/Dockerfile). For Railway, set `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`. Set `APP_ENV=production`, `DATASET_SCOPE=live`, and the exact Expo and Next.js HTTPS origins in `ALLOWED_ORIGINS`. Apply and verify Alembic before serving traffic. Seed only the separate `DATASET_SCOPE=demo` endpoint. Configure `/ready` as the health-check path. The image binds to `0.0.0.0` and the hosting `PORT`.

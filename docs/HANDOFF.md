@@ -1,6 +1,6 @@
 # Implementation handoff
 
-Revision 0006 and API contract 1.7 add an attributed OpenStreetMap geography layer to the branch and distribution geography in revision 0005. Submitted Nominatim searches, Geofabrik imports and the separate geography worker are described in [OpenStreetMap operations](OPENSTREETMAP.md). The latest directive is [the November 28 specification](LIVE_CATALOGUE_SPEC.md). See the final [work log](WORK_LOG.md) and [test evidence](TEST_RESULTS.md) for results.
+Revision 0007 and API contract 1.8 add bounded Firecrawl discovery and an isolated prototype catalogue. Revision 0006 remains the attributed OpenStreetMap layer. See [prototype operation and source review](PROTOTYPE_INGESTION.md). Submitted Nominatim searches, Geofabrik imports and the separate geography worker are described in [OpenStreetMap operations](OPENSTREETMAP.md). The latest directive is [the November 28 specification](LIVE_CATALOGUE_SPEC.md). See the final [work log](WORK_LOG.md) and [test evidence](TEST_RESULTS.md) for results.
 
 ## Local previews
 
@@ -15,17 +15,21 @@ Revision 0006 and API contract 1.7 add an attributed OpenStreetMap geography lay
 
 These are local processes backed by isolated test schemas. Use fictional form inputs in these previews. The isolated live-mode preview includes a fictional branch and offer for the geography test. The configured hosted database contains zero published listings and programs. The demo contains 40 fictional listings. For a fresh local checkout, see [README](../README.md) and the configured scopes in [operations](LIVE_OPERATIONS.md).
 
+### Current prototype app
+
+The [prototype browser app](http://localhost:8081/?lang=en) points to the prototype API on port 8303. Open **Catalogue** with Costa Rica selected to see the imported Foemi variants. The product guide uses the same catalogue for same-country examples. The previous API on port 8302 still serves reviewed live catalogue endpoints and the independently licensed OpenStreetMap layer.
+
 ### OpenStreetMap local preview
 
-The [browser app on port 8081](http://localhost:8081/?lang=en) calls the local API on port 8302 in the current preview. The API reads the configured Supabase geography layer. Enter **Liberia** in Costa Rica, submit the search, then open **Look up nearby stores**. The map results display source attribution, map date and unconfirmed availability. Keep the live geography preview for real map lookups. The table above identifies the separate fixture previews.
+The [browser app on port 8081](http://localhost:8081/?lang=en) also reads OpenStreetMap geography through its selected preview API. Enter **Liberia** in Costa Rica, submit the search, then open **Look up nearby stores**. The map results display source attribution, map date and unconfirmed availability. Keep the live geography preview for real map lookups. The table above identifies the separate fixture previews.
 
 ### Fix a local browser connection error
 
-Check the API URL used by the Expo build. The live fixture preview points to port 8201 and the OpenStreetMap preview points to port 8302. Include `http://localhost:8081` alongside the other origins in `ALLOWED_ORIGINS` for the API selected by the build. Restart the API and refresh the web app. The origin includes the scheme, hostname and port.
+Check the API URL used by the Expo build. The live fixture preview points to port 8201 and the prototype browser app points to port 8303. Include `http://localhost:8081` alongside the other origins in `ALLOWED_ORIGINS` for the API selected by the build. Restart the API and refresh the web app. The origin includes the scheme, hostname and port.
 
 ## Hosted work in order
 
-1. The configured Supabase database is at revision 0006 with PostGIS and an OpenStreetMap geography layer. Use the project DSN from ignored environment or hosting secrets and verify it with the PowerShell command in the [database runbook](DATABASE_SCHEMA.md). That runbook also covers a first upgrade of a separately authorized target.
-2. Obtain one documented Costa Rican retailer permission and a capped Firecrawl key. Review and enable the source, run the offline plan and capped network dry-run, apply, then verify the actual scope, source dates, counts and consumer view. Use the [collector commands](LIVE_OPERATIONS.md).
+1. The configured Supabase database is at revision 0007 with PostGIS, an OpenStreetMap geography layer and a separate prototype catalogue. Use the project DSN from ignored environment or hosting secrets and verify it with the PowerShell command in the [database runbook](DATABASE_SCHEMA.md). That runbook also covers a first upgrade of a separately authorized target.
+2. For the commercial collector, obtain one documented Costa Rican retailer permission and use the configured capped Firecrawl key. Prototype collection is available through the separate worker commands. Review and enable the source, run the offline plan and capped network dry-run, apply, then verify the actual scope, source dates, counts and consumer view. Use the [collector commands](LIVE_OPERATIONS.md).
 3. Connect the API, Expo and site origins, verify separate judging entry, and schedule the Railway collector once after observed authorized acquisition. Verify the stack from a fresh phone outside the team network.
 4. Configure the separate monthly OpenStreetMap worker and a permitted Nominatim endpoint if needed. Google remains optional and disabled by default. Enable it only after key restrictions, billing, attribution and privacy notices are approved. Review an active NGO program for the public directory. Agree on inquiry access and retention and publish governing notices before broad launch. Real consumer demand collection remains disabled.

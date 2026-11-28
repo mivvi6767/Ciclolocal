@@ -4,6 +4,7 @@ import ipaddress
 import json
 import re
 import socket
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -61,7 +62,7 @@ def check_origin(client: httpx.Client, url: str) -> None:
             headers={"Host": host},
             extensions={"sni_hostname": host},
         )
-        with client.send(request, stream=True, follow_redirects=False) as result:
+        with closing(client.send(request, stream=True, follow_redirects=False)) as result:
             if 300 <= result.status_code < 400:
                 raise FetchError("origin_redirect")
             if result.status_code != 200:
@@ -77,7 +78,7 @@ class ScrapedPage:
 
 
 def scrape(
-    client: httpx.Client, secret: str, url: str, allowed: set[str], *, deadline=float("inf")
+    client: httpx.Client, secret: str, url: str, allowed: set[str], *, deadline=float("inf"), basic_proxy=False
 ) -> ScrapedPage:
     if approved_url(url) not in allowed:
         raise FetchError("url_not_approved")
@@ -86,7 +87,8 @@ def scrape(
             "POST",
             ENDPOINT,
             headers={"Authorization": f"Bearer {secret}"},
-            json={"url": url, "formats": ["rawHtml"], "timeout": 15000, "maxAge": 0, "storeInCache": False},
+            json={"url": url, "formats": ["rawHtml"], "timeout": 15000, "maxAge": 0, "storeInCache": False,
+                  **({"proxy": "basic"} if basic_proxy else {})},
             follow_redirects=False,
         ) as response:
             if response.status_code == 429:
@@ -95,6 +97,8 @@ def scrape(
                 raise FetchError("rate_limited", retry=True, wait=wait)
             if response.status_code >= 500:
                 raise FetchError("provider_unavailable", retry=True)
+            if basic_proxy and response.status_code in (401, 402):
+                raise FetchError("provider_authentication_failed" if response.status_code == 401 else "provider_credits_exhausted")
             if response.status_code != 200:
                 raise FetchError("provider_rejected")
             body = bytearray()
@@ -168,7 +172,8 @@ def is_type(value, target):
     if not isinstance(value, dict):
         return False
     types = value.get("@type")
-    return target in types if isinstance(types, list) else types == target
+    return any(isinstance(item, str) and item in (target, "https://schema.org/" + target, "http://schema.org/" + target)
+               for item in (types if isinstance(types, list) else [types]))
 
 
 def raw_offer(html: str, source, page, url: str, observed_at: datetime) -> dict:

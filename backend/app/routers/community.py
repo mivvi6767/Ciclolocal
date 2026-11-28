@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -7,7 +7,13 @@ from pydantic import AwareDatetime, Field, StringConstraints, model_validator
 from sqlalchemy import or_, select
 
 from app.catalogue.csv_rows import verify_url
-from app.catalogue.models import CommunityProgram, DistributionLocation, PartnershipInquiry, Source
+from app.catalogue.models import (
+    CommunityProgram,
+    DistributionLocation,
+    PartnershipInquiry,
+    PrototypePage,
+    Source,
+)
 from app.catalogue.normalize import as_utc
 from app.dependencies import DB
 from app.errors import ApiError
@@ -82,9 +88,45 @@ class CommunityQuery(GeoRadiusSearch):
     access_type: Literal["donated", "subsidized"] | None = None
 
 
+class SuggestedProgram(Contract):
+    id: str
+    name: str
+    organization: str
+    country: CentralCountry
+    source_url: str
+    published_locality: str | None = None
+    historical: bool = False
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+    contact_url: str | None = None
+
+
 class Directory(Contract):
     programs: list[Resource]
     is_sample: bool
+    suggested_programs: list[SuggestedProgram] = Field(default_factory=list)
+
+
+def prototype_programs(db, query, now):
+    statement = (
+        select(CommunityProgram)
+        .join(Source, (Source.dataset_scope == CommunityProgram.dataset_scope) & (Source.id == CommunityProgram.source_id))
+        .join(PrototypePage, (PrototypePage.dataset_scope == CommunityProgram.dataset_scope)
+              & (PrototypePage.source_id == CommunityProgram.source_id)
+              & (PrototypePage.url == CommunityProgram.source_url) & (PrototypePage.kind == "community"))
+        .where(CommunityProgram.dataset_scope == "preview", CommunityProgram.country == query.country,
+               CommunityProgram.status == "pending", Source.collection_status == "permitted",
+               Source.permission_status != "rejected", PrototypePage.status == "collected")
+        .order_by(PrototypePage.collected_at.desc(), CommunityProgram.id)
+        .limit(query.limit)
+    )
+    if query.locality_id:
+        statement = statement.where(CommunityProgram.locality_id == query.locality_id)
+    return [SuggestedProgram(id=row.id, name=row.name, organization=row.organization,
+        country=row.country, source_url=row.source_url, contact_url=row.contact_url,
+        published_locality=row.details.get("published_locality"),
+        historical=bool(row.details.get("historical") or (row.ends_at and as_utc(row.ends_at) < now)),
+        starts_at=as_utc(row.starts_at), ends_at=as_utc(row.ends_at)) for row in db.scalars(statement)]
 
 
 @router.get("/community-resources", response_model=Directory)
@@ -162,7 +204,10 @@ def directory(
         programs.append(Resource.model_validate({**fields, "distribution_sites": sites.get(program.id, [])}))
     if spatial:
         programs.sort(key=lambda program: program.distribution_sites[0].distance_km)
-    return Directory(programs=programs[:query.limit], is_sample=False)
+    suggestions = prototype_programs(db, query, now) if (
+        settings.consumer_catalogue_scope == "preview" and not query.access_type and query.center_latitude is None
+    ) else []
+    return Directory(programs=programs[:query.limit], is_sample=False, suggested_programs=suggestions)
 
 
 @router.post("/partnership-inquiries", response_model=PartnershipReceipt, status_code=201)

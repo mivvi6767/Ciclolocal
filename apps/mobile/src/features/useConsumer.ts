@@ -29,7 +29,7 @@ export function useConsumer() {
   const sessionKey = useRef<string | null>(null);
   const active = useRef(false);
   const api = useMemo(() => apiFor(language), [language]);
-  const guide = useGuide(language);
+  const guide = useGuide(language, draft.area.country);
   const text = copy(language);
 
   async function fetchCatalog(locale: Language) {

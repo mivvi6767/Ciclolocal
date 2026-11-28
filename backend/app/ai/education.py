@@ -9,12 +9,13 @@ from pydantic import Field, ValidationError
 from app.ai.assistant import RateLimit
 from app.ai.provider import AIProvider, ProviderError
 from app.catalogue.normalize import normalized
-from app.schemas import Category, Contract, Language
+from app.schemas import Category, CentralCountry, Contract, Language, Listing
 from app.services.discovery import REFERENCE
 
 
 class GuideRequest(Contract):
     message: str = Field(min_length=1, max_length=600)
+    country: CentralCountry | None = None
     product_context: Category | None = None
 
 
@@ -31,6 +32,7 @@ class GuideCard(Contract):
 
 class GuideResponse(Contract):
     cards: list[GuideCard]
+    catalogue_examples: list[Listing] = Field(default_factory=list)
     product_context: Category | None = None
     mode: Literal["guidance", "assisted"]
 

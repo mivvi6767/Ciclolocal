@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "backend/Dockerfile"
+
+[deploy]
+cronSchedule = "0 12 * * 2,4"
+startCommand = "python -m app.ingestion.run --job products"
+restartPolicyType = "NEVER"
