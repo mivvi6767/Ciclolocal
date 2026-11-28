@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "backend/Dockerfile.osm"
+
+[deploy]
+cronSchedule = "0 7 2 * *"
+startCommand = "python -m app.osm --scheduled"
+restartPolicyType = "NEVER"

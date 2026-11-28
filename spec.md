@@ -3,7 +3,7 @@
 > The [November 28 live-catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs live catalogue, ingestion and community access. The baseline below also defines compatible demo, sourcing and recovery behavior.
 
 - **Working name** CicloLocal (provisional)
-- **Version** 0.5, verified branch and distribution geography
+- **Version** 0.6, OpenStreetMap geography and provider choice
 - **Date** 2026-11-28
 - **Proposed pilot** Guanacaste, Costa Rica. Target localities still need validation.
 - **Primary SDG** 6 — Clean Water and Sanitation, Target 6.2
@@ -135,7 +135,9 @@ The default market overview presents date, country, region, category and mode fi
 - Use WGS 84 PostGIS geography and spatial indexes for configurable radius and kilometre searches. Provide country, administrative division, locality and neighborhood filters and distance sorting. Display location provenance and distinguish measured branch results from coarse or online coverage.
 - Store independently published and verified retailer or distribution addresses and coordinates. Google Places may supply transient suggestions and an allowed Place ID. Use explicitly approved publisher pages and record conflicts for review rather than creating assumed branches.
 - Aggregate demand only from previously released threshold-safe cohorts. Report observed supply and retailer coverage by country, first-level administrative area and locality. No consumer addresses or coordinates enter the coverage reports.
-- Verify migration 0005 against the configured database and test geographic discovery, missing evidence, provider compatibility and existing clients. [Geography contracts and intake](docs/GEOGRAPHY.md)
+- Verify migrations 0005 and 0006 against the configured database and test geographic discovery, missing evidence, provider compatibility and existing clients. [Geography contracts and intake](docs/GEOGRAPHY.md)
+- Keep the bundled locality index for autocomplete and retain provider-independent locality identifiers. Use configurable policy-compliant Nominatim for submitted live searches. Google Places remains optional and is disabled by default.
+- Use bounded Overpass operator queries and a separately scheduled regional extract worker for OSM in all seven Central American countries. Store stable OSM IDs, dates, provenance and location precision. Attribute and expose the separable ODbL layer. Product and price data, documented aid and verified branch coverage retain their independent evidence. A mapped place never establishes inventory or services. [OpenStreetMap operations and licensing](docs/OPENSTREETMAP.md)
 
 ### Consumer matching
 

@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/localities/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Locality */
+        post: operations["submit_locality_api_v1_localities_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/localities/reverse": {
         parameters: {
             query?: never;
@@ -413,6 +430,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/retailer-locations/osm-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Geography */
+        get: operations["export_geography_api_v1_retailer_locations_osm_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/demand": {
         parameters: {
             query?: never;
@@ -541,6 +575,9 @@ export interface components {
             radius_km?: number | null;
             /** Is Sample */
             is_sample: boolean;
+            /** Mapped Places */
+            mapped_places?: components["schemas"]["MappedPlace"][];
+            osm_attribution?: components["schemas"]["OSMAttribution"] | null;
         };
         /** BudgetCount */
         BudgetCount: {
@@ -933,6 +970,8 @@ export interface components {
              * @default 50
              */
             limit: number;
+            /** Mapped Kind */
+            mapped_kind?: ("pharmacy" | "supermarket" | "convenience" | "community") | null;
         };
         /** GeographicCoverage */
         GeographicCoverage: {
@@ -1197,6 +1236,57 @@ export interface components {
             country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
             /** Query */
             query: string;
+        };
+        /** MappedPlace */
+        MappedPlace: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+            /**
+             * Country Code
+             * @enum {string}
+             */
+            country_code: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pharmacy" | "supermarket" | "convenience" | "community";
+            /**
+             * Osm Type
+             * @enum {string}
+             */
+            osm_type: "node" | "way" | "relation";
+            /** Osm Id */
+            osm_id: number;
+            /**
+             * Position Precision
+             * @enum {string}
+             */
+            position_precision: "node" | "mapped_center";
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Address */
+            address: string | null;
+            /** Locality */
+            locality: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /**
+             * Snapshot At
+             * Format: date-time
+             */
+            snapshot_at: string;
         };
         /** MarketAnswer */
         MarketAnswer: {
@@ -1585,6 +1675,24 @@ export interface components {
             availability: "unknown";
             /** Retailer Location Id */
             retailer_location_id?: string | null;
+        };
+        /** OSMAttribution */
+        OSMAttribution: {
+            /**
+             * Text
+             * @default © OpenStreetMap contributors
+             */
+            text: string;
+            /**
+             * Url
+             * @default https://www.openstreetmap.org/copyright
+             */
+            url: string;
+            /**
+             * License Url
+             * @default https://opendatacommons.org/licenses/odbl/1-0/
+             */
+            license_url: string;
         };
         /** Opportunity */
         Opportunity: {
@@ -2037,6 +2145,8 @@ export interface components {
             anchor_region?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
             /** Distance Available */
             distance_available?: boolean | null;
+            /** Location Provider */
+            location_provider?: "osm" | null;
         };
         /** SessionCreated */
         SessionCreated: {
@@ -2117,6 +2227,24 @@ export interface components {
             verify_first: components["schemas"]["MaterialOption"][];
             /** Excluded */
             excluded: components["schemas"]["MaterialOption"][];
+        };
+        /** SubmittedLocality */
+        SubmittedLocality: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "resolved" | "unverified" | "ambiguous";
+            locality?: components["schemas"]["PublicLocality"] | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "local" | "osm";
+            /** Attribution */
+            attribution?: string | null;
+            /** Attribution Url */
+            attribution_url?: string | null;
         };
         /** Supplier */
         Supplier: {
@@ -2412,6 +2540,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicLocality"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_locality_api_v1_localities_submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalitySearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmittedLocality"];
                 };
             };
             /** @description Validation Error */
@@ -3032,6 +3193,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BranchSearchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_geography_api_v1_retailer_locations_osm_export_get: {
+        parameters: {
+            query: {
+                country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/geo+json": Record<string, never>;
                 };
             };
             /** @description Validation Error */

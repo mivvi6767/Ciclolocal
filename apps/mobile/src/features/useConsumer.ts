@@ -146,6 +146,10 @@ export function useConsumer() {
     }),
     save: () => run("save", async () => {
       const input = preferences(draft);
+      const locality = matches?.coverage?.locality;
+      if (input.access_area && locality && matches?.coverage?.location_provider === "osm") {
+        input.access_area = { ...input.access_area, locality_id: locality.id, query: null };
+      }
       requestId.current ??= randomUUID();
       sessionKey.current ??= await consumerSession(api);
       const saved = await api.save({ client_request_id: requestId.current, preferences: input }, sessionKey.current);

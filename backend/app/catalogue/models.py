@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -34,9 +35,10 @@ class Source(Scoped, Base):
             "permission_status IN ('approved', 'pending', 'rejected')", name="ck_catalogue_permission"
         ),
         CheckConstraint(
-            "acquisition_method IN ('manual_csv', 'authorized_api', 'licensed_file', 'fictional', 'firecrawl')",
+            "acquisition_method IN ('manual_csv', 'authorized_api', 'licensed_file', 'fictional', 'firecrawl', 'openstreetmap')",
             name="ck_catalogue_acquisition",
         ),
+        CheckConstraint("(acquisition_method = 'openstreetmap') = (id LIKE 'osm-%')", name="ck_osm_source_namespace"),
     )
 
     name: Mapped[str] = mapped_column(String(200))
@@ -55,6 +57,8 @@ class Source(Scoped, Base):
     collector_config: Mapped[dict | None] = mapped_column(JSON)
     next_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    license_url: Mapped[str | None] = mapped_column(String(1000))
+    geography_snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Product(Scoped, Base):
@@ -138,6 +142,7 @@ class RetailListing(Scoped, Base):
         ),
         Index("ix_catalogue_listing_public", "dataset_scope", "country_code", "publication_status"),
         Index("ix_listing_retailer_location", "dataset_scope", "retailer_location_id"),
+        CheckConstraint("source_id NOT LIKE 'osm-%'", name="ck_listing_no_osm_source"),
         ForeignKeyConstraint(
             ["dataset_scope", "retailer_location_id", "retailer_id", "country_code"],
             ["catalogue_retailer_locations.dataset_scope", "catalogue_retailer_locations.id",
@@ -366,6 +371,14 @@ class GeographicLocation(Scoped):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
+OSM_IDENTITY = (
+    "(osm_type IS NULL AND osm_id IS NULL AND osm_kind IS NULL AND osm_snapshot_at IS NULL AND osm_position IS NULL) OR "
+    "(dataset_scope = 'live' AND osm_type IS NOT NULL AND osm_type IN ('node','way','relation') AND osm_id IS NOT NULL "
+    "AND osm_id > 0 AND osm_kind IS NOT NULL AND osm_kind IN ('pharmacy','supermarket','convenience','community') "
+    "AND osm_snapshot_at IS NOT NULL AND osm_position IS NOT NULL AND osm_position IN ('node','mapped_center'))"
+)
+
+
 class RetailerLocation(GeographicLocation, Base):
     __tablename__ = "catalogue_retailer_locations"
     __table_args__ = (
@@ -375,11 +388,20 @@ class RetailerLocation(GeographicLocation, Base):
         UniqueConstraint("dataset_scope", "retailer_id", "google_place_id", name="uq_retailer_location_google"),
         CheckConstraint(COUNTRY_CHECK, name="ck_retailer_location_country"),
         CheckConstraint(COORDINATE_CHECK, name="ck_retailer_location_coordinates"),
+        CheckConstraint(OSM_IDENTITY, name="ck_osm_location_identity"),
+        UniqueConstraint("dataset_scope", "osm_type", "osm_id", name="uq_osm_location_identity"),
+        Index("ix_osm_location_export", "dataset_scope", "country_code", "osm_active", "osm_type", "osm_id"),
         Index("ix_catalogue_retailer_locations_area", "dataset_scope", "country_code", "administrative_area_1", "locality_id"),
     )
 
     retailer_id: Mapped[str] = mapped_column(String(64))
     branch_name: Mapped[str | None] = mapped_column(String(200))
+    osm_type: Mapped[str | None] = mapped_column(String(8))
+    osm_id: Mapped[int | None] = mapped_column(BigInteger)
+    osm_kind: Mapped[str | None] = mapped_column(String(16))
+    osm_position: Mapped[str | None] = mapped_column(String(16))
+    osm_snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    osm_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
 class DistributionLocation(GeographicLocation, Base):
@@ -397,6 +419,15 @@ class DistributionLocation(GeographicLocation, Base):
 
     program_id: Mapped[str] = mapped_column(String(64))
     site_name: Mapped[str | None] = mapped_column(String(200))
+
+
+class OSMGeocodingCache(Base):
+    __tablename__ = "osm_geocoding_cache"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    result: Mapped[dict | None] = mapped_column(JSON)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=False)
+    __table_args__ = (Index("ix_osm_geocoding_cache_expiry", "expires_at"),)
 
 
 class PartnershipInquiry(Base):

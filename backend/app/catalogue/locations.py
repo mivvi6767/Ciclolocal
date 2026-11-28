@@ -25,7 +25,7 @@ def branch_rows(scope, country):
             Source.reviewed_at.is_not(None),
             Source.attribution.is_not(None),
             Source.country_code == country,
-            Source.acquisition_method != "fictional",
+            Source.acquisition_method.not_in(("fictional", "openstreetmap")),
         )
     else:
         statement = statement.where(Source.acquisition_method == "fictional")
@@ -63,7 +63,7 @@ def approved_google_matches(db, country, ids):
             Source.permission_status == "approved",
             Source.reviewed_at.is_not(None),
             Source.attribution.is_not(None),
-            Source.acquisition_method != "fictional",
+            Source.acquisition_method.not_in(("fictional", "openstreetmap")),
         )
     )
     matches = {}

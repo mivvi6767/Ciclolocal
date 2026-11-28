@@ -66,6 +66,7 @@ export function client(origin: string, language: Language) {
     assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),
     localities: (body: API["LocalitySearch"], signal?: AbortSignal) =>
       request<API["PublicLocality"][]>("/localities/search", { method: "POST", body, signal }),
+    submitLocality: (body: API["LocalitySearch"]) => post<API["SubmittedLocality"]>("/localities/submit", body),
     googleLocalities: (body: API["GoogleSearch"], signal: AbortSignal) =>
       request<API["GoogleSuggestions"]>("/localities/google", { method: "POST", body, signal }),
     googleResolve: (body: API["GoogleChoice"], signal: AbortSignal) =>

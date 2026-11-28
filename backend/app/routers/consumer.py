@@ -3,6 +3,7 @@ from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 
 from app.ai.assistant import assist
 from app.ai.education import GuideRequest, GuideResponse, answer
@@ -47,6 +48,7 @@ from app.services.google_places import (
     places_for,
 )
 from app.services.matching import recommend, snapshot_stale
+from app.services.openstreetmap import SubmittedLocality, submitted_locality
 from app.services.search_evidence import classify
 
 router = APIRouter()
@@ -119,6 +121,11 @@ def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
 @router.post("/localities/search", response_model=list[PublicLocality])
 def search_localities(payload: LocalitySearch, request: Request):
     return request.app.state.location_provider.autocomplete(payload.country, payload.query)
+
+
+@router.post("/localities/submit", response_model=SubmittedLocality)
+async def submit_locality(payload: LocalitySearch, request: Request, db: DB):
+    return await submitted_locality(request, db, payload, language(request))
 
 
 @router.post("/localities/reverse", response_model=PublicLocality | None)
@@ -220,10 +227,19 @@ def match(
 
 
 @router.post("/recommendations", response_model=Recommendations)
-def recommendations(payload: Preferences, request: Request, db: DB):
-    return match(
-        db, payload, request, coverage_for(request, payload.access_area)
-    )
+async def recommendations(payload: Preferences, request: Request, db: DB):
+    area = payload.access_area
+    coverage = coverage_for(request, area)
+    if area and not area.locality_id and area.query and request.app.state.osm_places is not None:
+        resolved = await submitted_locality(
+            request, db, LocalitySearch(country=area.country, query=area.query), language(request),
+        )
+        if resolved.provider == "osm" and resolved.locality:
+            area = area.model_copy(update={"locality_id": resolved.locality.id, "query": None})
+            payload = payload.model_copy(update={"access_area": area})
+            coverage = coverage_for(request, area)
+            coverage.location_provider = "osm"
+    return await run_in_threadpool(match, db, payload, request, coverage)
 
 
 @router.post("/plans", response_model=ConsumerPlanCreated, status_code=201)

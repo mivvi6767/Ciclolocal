@@ -160,3 +160,23 @@ Ruff and all 61 backend tests passed using a local PostgreSQL migration fixture.
 - Reproduce: from backend run the repository virtual-environment Python with `-m ruff check app alembic tests`, `-m pytest -q`, `-m alembic current` and `-m alembic check`. Set CICLOLOCAL_MIGRATION_TEST_URL to an isolated local PostgreSQL installation to include the PostgreSQL migration case. From root run `npm run api:types`, `npm run typecheck`, `npm run build` and `npm run test:e2e`. For the browser branch test set PLAYWRIGHT_GEO_FIXTURE=1 only on isolated local services populated with the synthetic branch fixture described by the test.
 
 The three live-mode browser checks passed again after the final display adjustments. A final read-only hosted check verified the complete requested retailer column set, both identifier uniqueness constraints per location type, and zero approved live sources. Both hosted location tables were empty.
+
+### OpenStreetMap, November 28, 2026
+
+- Applied Alembic 0006 to the configured Supabase project using the existing session connection. `alembic current` reported `0006 (head)`. Repeated `alembic upgrade head` and `alembic check` found no pending operations. PostGIS 3.3.7 and the branch geography GiST index were verified. EXPLAIN used that index for a 3 km radius. The locality cache had RLS and denied the anon Data API role.
+- Seven Geofabrik country extracts passed their advertised checksums. The source snapshot is 2026-11-27T21:21:21Z. The final importer also downloaded and parsed Belize from the canonical dated redirect in a dry-run. Reapplying Belize and Guatemala retained one row per scoped OSM identity.
+
+| Country | Pharmacies | Supermarkets | Convenience stores | Community | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BZ | 79 | 274 | 1,131 | 42 | 1,526 |
+| GT | 1,047 | 556 | 1,780 | 171 | 3,554 |
+| HN | 424 | 348 | 520 | 131 | 1,423 |
+| SV | 684 | 351 | 813 | 175 | 2,023 |
+| NI | 1,130 | 286 | 1,892 | 224 | 3,532 |
+| CR | 714 | 1,322 | 2,416 | 1,066 | 5,518 |
+| PA | 447 | 656 | 2,064 | 107 | 3,274 |
+| Total | 4,525 | 3,793 | 10,616 | 1,916 | 20,850 |
+
+- Actual Nominatim submission for Liberia, Costa Rica, returned the canonical locality 3623076 with OpenStreetMap attribution. The repeat returned the cached match. The PostGIS API found 69 mapped places within 3 km, sorted by distance from 0.046 to 2.684 km. The community-only filter found five. The Belize GeoJSON response contained 1,526 attributed ODbL points. The Google endpoint returned disabled. Hosted products, listings, price and stock observations, community programmes, distribution sites and demand counts remained at zero.
+- A read-only bounded Overpass check within 0.3 km of 9.9325, -84.0800 returned six pharmacies, one supermarket and six convenience stores using the published VK Maps instance. The default instance returned HTTP 502 and Private.coffee timed out. No separate Overpass import was applied.
+- Ruff, 69 backend tests, workspace TypeScript checks and Expo web and Next.js production exports passed. Backend tests use SQLite and an isolated local PostgreSQL migration fixture. Playwright Chromium verified the hosted-data preview at 390 px in English and 1,280 px in Spanish, including the recommendation and map results, with a submitted catalogue lookup also checked in English. The English website returned HTTP 200. Hosted cron activation requires hosting access.

@@ -94,7 +94,7 @@ def published(scope: str = DEMO) -> tuple:
     permissions = (
         (Source.acquisition_method == "fictional",)
         if scope == DEMO else
-        (Source.acquisition_method != "fictional", Source.reviewed_at.is_not(None), Source.attribution.is_not(None),
+        (Source.acquisition_method.not_in(("fictional", "openstreetmap")), Source.reviewed_at.is_not(None), Source.attribution.is_not(None),
          Source.country_code == RetailListing.country_code)
     )
     return (

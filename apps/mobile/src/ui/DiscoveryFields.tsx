@@ -1,4 +1,4 @@
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { Linking, StyleSheet, View, useWindowDimensions } from "react-native";
 import { dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import {
   budgetPresets, budgetRange, countries, countryCurrencies, countryName, formatMoney, localityName, radii,
@@ -144,6 +144,11 @@ export function CoverageNote({ value, language, live = false }: { value?: API["S
       {value.radius_km && value.distance_available !== false ? " · " + text.range + " " + value.radius_km + " km" : ""}
     </Body>
     {value.radius_km && value.distance_available === false && <Body muted>{text.noCoordinates}</Body>}
+    {value.location_provider === "osm" && <Button secondary
+      onPress={() => void Linking.openURL("https://www.openstreetmap.org/copyright")}>
+      {language === "en" ? "Location search · © OpenStreetMap contributors"
+        : "Búsqueda de ubicación · © OpenStreetMap contributors"}
+    </Button>}
     {!live && !value.sample_regions?.length && <Status>{text.outside}</Status>}
   </>;
 }

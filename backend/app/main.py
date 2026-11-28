@@ -14,6 +14,7 @@ from app.ai.provider import AIProvider
 from app.catalogue.models import (
     CommunityProgram,
     DistributionLocation,
+    OSMGeocodingCache,
     PartnershipInquiry,
     PriceObservation,
     RetailerLocation,
@@ -28,6 +29,8 @@ from app.models import CatalogRecord, SavedPlan
 from app.routers import business, community, consumer, locations, market
 from app.services.discovery import LocalLocationProvider
 from app.services.google_places import GooglePlaces
+from app.services.openstreetmap import NominatimProvider
+from app.services.openstreetmap import configured as osm_configured
 
 
 class RequestLimits:
@@ -88,19 +91,23 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         active_provider = provider or (OpenAICompatible(settings) if settings.ai_configured else None)
         application.state.provider = active_provider
         key = settings.google_places_api_key.get_secret_value()
-        places_http = httpx.AsyncClient(timeout=5, trust_env=False) if key and settings.catalogue_scope == "live" else None
+        places_http = httpx.AsyncClient(timeout=5, trust_env=False) if settings.google_places_enabled and key and settings.catalogue_scope == "live" else None
         application.state.places = GooglePlaces(key, places_http) if places_http else None
+        osm_http = httpx.AsyncClient(timeout=6, headers={"User-Agent": settings.osm_user_agent}) if osm_configured(settings) else None
+        application.state.osm_places = NominatimProvider(settings.osm_nominatim_url, osm_http) if osm_http else None
         try:
             yield
         finally:
             if places_http:
                 await places_http.aclose()
+            if osm_http:
+                await osm_http.aclose()
             if active_provider:
                 await active_provider.close()
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal API", version="1.6.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal API", version="1.7.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = LocalLocationProvider()
     application.state.ai_limit = RateLimit()
@@ -139,7 +146,10 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         db.execute(select(RetailerLocation.id).limit(1))
         db.execute(select(DistributionLocation.id).limit(1))
         if settings.catalogue_scope == "live":
-            db.execute(select(Source.enabled).limit(1))
+            db.execute(select(Source.geography_snapshot_at).limit(1))
+            db.execute(select(RetailerLocation.osm_type).limit(1))
+            if osm_configured(settings):
+                db.execute(select(OSMGeocodingCache.id).limit(1))
             db.execute(select(PriceObservation.price_amount).limit(1))
             db.execute(select(CommunityProgram.id).limit(1))
             db.execute(select(PartnershipInquiry.id).limit(1))

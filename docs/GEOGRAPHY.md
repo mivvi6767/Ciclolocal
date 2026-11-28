@@ -33,6 +33,10 @@ The community review file can include a `locations` array. Each entry uses the s
 
 Google Places suggestions and their directions are transient, with Google Maps attribution. The optional Google Place ID can be retained and used to link a discovered suggestion to an already reviewed branch. Never copy Google addresses, coordinates, names or other restricted content into first-party branch records. [Google Places policies and attribution](https://developers.google.com/maps/documentation/places/web-service/policies)
 
+## OpenStreetMap discovery
+
+The map layer uses the same PostGIS geography and radius queries, and a separate public result group, `mapped_places`. Coverage uses OSM IDs, licence and snapshot provenance. These locations do not enter verified retail supply or community distribution metrics. The local index remains responsible for autocomplete. Optional submitted Nominatim search resolves to the same locality IDs. [OpenStreetMap operations](OPENSTREETMAP.md)
+
 ## Analytics
 
 The business dashboard groups approved coverage by country, first-level administrative area or locality. It compares published retailer branches and observed offers with previously released demand. Additional filters only slice released cohorts. Demand buckets keep their existing minimum threshold and carry no person or address records. These counts describe the participating evidence, and areas with missing evidence stay explicitly unknown.

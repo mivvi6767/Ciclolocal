@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   "paths": {
     "/health": {
@@ -682,6 +682,44 @@
                   },
                   "type": "array",
                   "title": "Response Search Localities Api V1 Localities Search Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/localities/submit": {
+      "post": {
+        "summary": "Submit Locality",
+        "operationId": "submit_locality_api_v1_localities_submit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalitySearch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedLocality"
                 }
               }
             }
@@ -1801,6 +1839,54 @@
         }
       }
     },
+    "/api/v1/retailer-locations/osm-export": {
+      "get": {
+        "summary": "Export Geography",
+        "operationId": "export_geography_api_v1_retailer_locations_osm_export_get",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "BZ",
+                "GT",
+                "HN",
+                "SV",
+                "NI",
+                "CR",
+                "PA"
+              ],
+              "type": "string",
+              "title": "Country"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics/demand": {
       "get": {
         "summary": "Analytics",
@@ -2191,6 +2277,23 @@
           "is_sample": {
             "type": "boolean",
             "title": "Is Sample"
+          },
+          "mapped_places": {
+            "items": {
+              "$ref": "#/components/schemas/MappedPlace"
+            },
+            "type": "array",
+            "title": "Mapped Places"
+          },
+          "osm_attribution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OSMAttribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3463,6 +3566,23 @@
             "minimum": 1.0,
             "title": "Limit",
             "default": 50
+          },
+          "mapped_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pharmacy",
+                  "supermarket",
+                  "convenience",
+                  "community"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapped Kind"
           }
         },
         "additionalProperties": false,
@@ -4571,6 +4691,144 @@
           "query"
         ],
         "title": "LocalitySearch"
+      },
+      "MappedPlace": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "country_code": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country Code"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pharmacy",
+              "supermarket",
+              "convenience",
+              "community"
+            ],
+            "title": "Kind"
+          },
+          "osm_type": {
+            "type": "string",
+            "enum": [
+              "node",
+              "way",
+              "relation"
+            ],
+            "title": "Osm Type"
+          },
+          "osm_id": {
+            "type": "integer",
+            "title": "Osm Id"
+          },
+          "position_precision": {
+            "type": "string",
+            "enum": [
+              "node",
+              "mapped_center"
+            ],
+            "title": "Position Precision"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Snapshot At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "country_code",
+          "kind",
+          "osm_type",
+          "osm_id",
+          "position_precision",
+          "latitude",
+          "longitude",
+          "address",
+          "locality",
+          "distance_km",
+          "source_url",
+          "checked_at",
+          "snapshot_at"
+        ],
+        "title": "MappedPlace"
       },
       "MarketAnswer": {
         "properties": {
@@ -5861,6 +6119,28 @@
           "directions_url"
         ],
         "title": "NearbyRetailer"
+      },
+      "OSMAttribution": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "default": "\u00a9 OpenStreetMap contributors"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": "https://www.openstreetmap.org/copyright"
+          },
+          "license_url": {
+            "type": "string",
+            "title": "License Url",
+            "default": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "OSMAttribution"
       },
       "Opportunity": {
         "properties": {
@@ -7526,6 +7806,18 @@
               }
             ],
             "title": "Distance Available"
+          },
+          "location_provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "osm"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Provider"
           }
         },
         "additionalProperties": false,
@@ -7742,6 +8034,66 @@
           "excluded"
         ],
         "title": "SourcingResult"
+      },
+      "SubmittedLocality": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unverified",
+              "ambiguous"
+            ],
+            "title": "Status"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicLocality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "osm"
+            ],
+            "title": "Provider"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "attribution_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "provider"
+        ],
+        "title": "SubmittedLocality"
       },
       "Supplier": {
         "properties": {

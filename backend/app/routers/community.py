@@ -11,7 +11,7 @@ from app.catalogue.models import CommunityProgram, DistributionLocation, Partner
 from app.catalogue.normalize import as_utc
 from app.dependencies import DB
 from app.errors import ApiError
-from app.geography import GeoSearch, location_value, name_filters, requested_center, spatial_expressions
+from app.geography import GeoRadiusSearch, location_value, name_filters, requested_center, spatial_expressions
 from app.models import utcnow
 from app.schemas import Category, CentralCountry, CommunitySite, Contract, LocalityID
 from app.services.discovery import gazetteer
@@ -77,7 +77,7 @@ class Resource(ProgramEvidence):
     distribution_sites: list[CommunitySite] = Field(default_factory=list)
 
 
-class CommunityQuery(GeoSearch):
+class CommunityQuery(GeoRadiusSearch):
     country: CentralCountry = "CR"
     access_type: Literal["donated", "subsidized"] | None = None
 

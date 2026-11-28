@@ -22,13 +22,17 @@ class Settings(BaseSettings):
     ingestion_monthly_credits: int = Field(150, ge=1, le=100000)
     ingestion_credits_per_call: int = Field(2, ge=1, le=100)
     google_places_api_key: SecretStr = SecretStr("")
+    google_places_enabled: bool = False
+    osm_nominatim_url: str = ""
+    osm_allow_public_nominatim: bool = False
+    osm_user_agent: str = ""
+    osm_overpass_url: str = "https://overpass-api.de/api/interpreter"
     catalogue_research_database_url: SecretStr | None = None
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
     geo_default_radius_km: int = Field(25, ge=1, le=500)
     geo_max_radius_km: int = Field(500, ge=1, le=500)
     stale_days: int = Field(30, ge=1, le=180)
-    # Keep both settings compatible. The Google lookup supplements the local fallback.
-    location_provider: Literal["local", "google"] = "local"
+    location_provider: Literal["local", "osm", "google"] = "osm"
     market_live_snapshot: Path | None = None
 
     ai_enabled: bool = False

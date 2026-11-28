@@ -279,3 +279,27 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 
 - Status: DONE. Added the exact port 8081 origin to the isolated port 8201 API and restarted it. Used Playwright to submit recommendations from ports 8081 and 8282. Both returned HTTP 200 and displayed results. The test used the existing local geo_live schema. No application code or database migration was needed.
 - Reproduce: Preserve the existing origins and include http://localhost:8081 in ALLOWED_ORIGINS for the API named by the app build's EXPO_PUBLIC_API_URL. Restart that API process and reload the app. See [the handoff](HANDOFF.md).
+
+### 2026-11-28T16:34:45-05:00 — Codex — OpenStreetMap location and geography pipeline
+
+- Status: IN PROGRESS. Main starts at a90604f with existing user edits to Git ignore and editor settings.
+- WHAT: Add a provider-independent OpenStreetMap lookup, a separately licensed mapped geographic layer, small Overpass discovery and country extract imports for all seven countries.
+- HOW: Keep autocomplete on the bundled locality index. Use submitted, optional Nominatim queries with an application-wide gate and cache. Use Geofabrik extracts for the large import and a separate scheduled worker. Reuse the PostGIS branch schema with source separation and public ODbL export. Make Google Places opt-in.
+- WHY: Offer geographical discovery without Google Cloud billing while preserving unknown inventory and independent Firecrawl evidence.
+- Preflight: The configured Supabase project is at 0005 with PostGIS. Existing product, listing and location tables are empty. Reviewed the Nominatim service policy, Overpass guidelines, and Geofabrik/ODbL source terms. See DEV-012.
+
+#### Provider and database milestone
+
+- WHAT: Added API contract 1.7, migration 0006, OSM source and identity fields, a shared public-locality cache, and a distinct geospatial API projection and ODbL export. Google now requires an explicit enable flag.
+- HOW: Rehearsed Alembic on the disposable PostgreSQL target, then applied 0006 to the configured Supabase project and confirmed it is the head. An actual submitted Liberia lookup returned a canonical locality with OSM attribution twice. The downloaded extracts passed provider checksums. Country shapes clip buffered extracts to limit cross-border attribution. Same-source upserts and the Nominatim lease use SQL RETURNING to work with the Supabase driver.
+- WHY: Keep geographical provenance and public licensing visible without changing evidence for product listings, documented branches, verified aid or the market dashboard. The map refresh is a separate monthly worker.
+- Operator notes: A first read-only Overpass request to the default instance returned HTTP 502. A subsequent request to the Private.coffee instance timed out. No Overpass-derived writes were attempted. Verified local bulk parsing and Supabase writes from the downloaded extracts are proceeding independently. See DEV-012.
+
+#### Hosted checks and handoff
+
+- Status: PARTIAL. The implementation, Supabase upgrade, all seven country imports, live lookups and local preview are verified. Automatic Railway activation and a public frontend rollout remain pending because the workspace has no Railway credentials or linked service. See DEV-012.
+- WHAT: Imported 20,850 active OpenStreetMap places from the dated November 27 UTC snapshot. Confirmed independently documented and live product, stock, price, community programme and demand stores were unaffected. Added policy-compliant submitted lookup, separate public GeoJSON, bilingual map results and a monthly standalone Railway worker definition.
+- HOW: Ran `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check` against the authorized connection. For each checksum-verified country extract ran `python -m app.osm --country <ISO2> --extract <file> --full-extract --apply`. Replayed two countries to verify stable intake and exercised `python -m app.osm --download --country BZ`. Confirmed live Nominatim and bounded Overpass behavior, PostGIS distance and index usage, RLS and the ODbL download. See [test evidence](TEST_RESULTS.md) for counts and the observed service responses.
+- WHY: Make local discovery useful without Google Cloud billing or a live retailer feed. Preserve the source and unknown status of every mapped place, with independently verified products and aid in their existing pipelines.
+- Verification: `python -m ruff check app alembic tests` and `python -m pytest -q` passed with a disposable local PostgreSQL migration target and disabled live collection. `npm run api:types`, `npm run typecheck` and `npm run build` passed. Chromium checked the two language layouts on port 8081.
+- Handoff: The [OpenStreetMap runbook](OPENSTREETMAP.md) names the config, commands, licensing, data limitations and the path to activate the monthly service. The current [local preview](http://localhost:8081/?lang=en) uses port 8302 for the live geography API.

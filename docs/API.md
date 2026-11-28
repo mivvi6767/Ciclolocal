@@ -1,8 +1,10 @@
-# CicloLocal API v1 · contract 1.6.0
+# CicloLocal API v1 · contract 1.7.0
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. The operator configures the dataset. The demo preserves the 1.4 workflows. Live provides reviewed catalogue, community and market evidence, private plans and partnership inquiries.
 
 ## Endpoints
+
+Contract 1.7 adds submitted locality resolution and an independently licensed OpenStreetMap geographic layer. It preserves the existing product, price and branch fields. [OpenStreetMap operations](OPENSTREETMAP.md)
 
 Contract 1.6 adds scoped branch links, geographic filters, distance in kilometres, approved distribution sites and coarse geographic coverage. For new requests and nullable fields, see [geography](GEOGRAPHY.md).
 
@@ -14,10 +16,12 @@ Contract 1.6 adds scoped branch links, geographic filters, distance in kilometre
 | POST /api/v1/sessions | role | public | Session for the server's dataset scope |
 | GET /api/v1/products | Catalogue, country, locality and budget filters below | public | Projected listings, scope and next cursor |
 | POST /api/v1/localities/search | country, query | public | Up to eight named public localities |
+| POST /api/v1/localities/submit | country, query | public | Canonical locality, status, provider and optional OSM attribution |
 | POST /api/v1/localities/reverse | country, latitude, longitude | public | Approximate public locality or null |
 | POST /api/v1/localities/google | country, query, session_token | public, live with configured provider | Transient Google suggestions or disabled/unavailable status |
 | POST /api/v1/localities/google/resolve | country, id, session_token | public, live with configured provider | Confirmed independently matched public locality or null |
-| POST /api/v1/retailer-locations/search | Country, optional area, center, radius and limit | public | Documented branches sorted by distance when measured |
+| POST /api/v1/retailer-locations/search | Country, optional area, center, radius and limit | public | Documented branches and separate OSM mapped places, distance-sorted when measured |
+| GET /api/v1/retailer-locations/osm-export | country | public in live mode | Active ODbL map layer as GeoJSON |
 | POST /api/v1/retailers/nearby | country, locality_id, radius_km | public, live with configured provider | Transient Google Maps store suggestions with unknown stock |
 | GET /api/v1/community-resources | country, locality_id | public | Approved, active and recently verified programs for the area |
 | POST /api/v1/partnership-inquiries | name, organization, email, country, partner_type, message, consent | public in live mode | Receipt only |
@@ -81,7 +85,9 @@ Demand periods use Costa Rica calendar months. The API returns exact disjoint re
 
 ## Consumer discovery in 1.3.0
 
-- POST `/localities/reverse` uses `LOCATION_PROVIDER=local`. It returns only names, a locality ID, and country for the nearest named place in the country within 15 km, or null. The client rounds a position before calling the endpoint and waits for the user to choose the suggested locality. The request body is transient. Locality IDs are application references. A future provider would map its own identifiers to the application catalogue and implement the same interface. Google Places is outside this release.
+- POST `/localities/reverse` uses the bundled gazetteer. It returns only names, a locality ID and country for the nearest named place in the country within 15 km, or null. The client rounds a position and waits for the user to confirm the locality. Locality IDs remain canonical across providers.
+- POST `/localities/submit` accepts an explicitly submitted public locality name. The configured Nominatim adapter returns an attributed canonical locality when independently matched. Local resolution is available with the geocoder disabled or unavailable. Recommendations can include `coverage.location_provider=osm` after a submitted lookup. The autocomplete endpoint uses the local index.
+- Branch search additionally projects `mapped_places` and `osm_attribution`. Set optional `mapped_kind` to filter map results by category. A mapped place carries an OSM object type and ID, country, category, optional address/locality, coordinates, precision, source and dates. When measured, distance is in kilometres. Map results have no stock or verified services. Independently documented branches remain in `branches`. The live-only GeoJSON export provides the complete active OSM layer per country under ODbL 1.0.
 - `coverage.distance_available` tells consumers whether locality coordinates are available. The client supplies its configurable default radius of 25 km for locality searches. Omitted `radius_km` retains the API's exact-locality behavior. Unresolved names use no invented distance or coverage. Country-only search remains available.
 - Recommendations and plan creation accept `categories`, an optional list of up to eight category codes, or the legacy `category`. Catalogue accepts `categories` as repeated query parameters. Results match any selected category. Preferences can also supply `reusability` for a reusable-only or disposable-only filter independent of category. Snapshot and retry canonicalization preserve existing clients. Consented multi-category plans contribute once to the broad `either` category.
 - `free_only` limits results to offers with a known applicable total of zero, including conditional offers clearly marked for verification. It accepts a zero or missing budget only. A blank or omitted budget leaves prices visible without an affordability decision. Catalogue budget ceilings otherwise continue to apply to current pack prices. Recommendations apply the budget to the payable total.

@@ -6,7 +6,7 @@ import { catalogueCopy } from "../i18n/catalogue";
 import { inputError } from "../i18n/discovery";
 import { CatalogueView } from "../ui/CatalogueView";
 
-function useCatalogue(language: Language) {
+function useCatalogue(language: Language, live: boolean) {
   const [filters, setFilters] = useState<Filters>(catalogueDefaults);
   const [activeQuery, setActiveQuery] = useState<CatalogueQuery | null>(null);
   const [data, setData] = useState<API["Catalog"] | null>(null);
@@ -15,18 +15,32 @@ function useCatalogue(language: Language) {
   const [error, setError] = useState("");
   const generation = useRef(0);
 
-  async function load(query: CatalogueQuery, append = false, fallback = false) {
+  async function load(query: CatalogueQuery, append = false, submitted?: Filters["area"]) {
     const id = ++generation.current;
     setBusy(true);
     setError("");
     try {
-      const response = await apiFor(language).catalog(query);
+      const api = apiFor(language);
+      let osm = false;
+      if (submitted && (live || data?.is_sample === false)) {
+        const resolution = await api.submitLocality({ country: submitted.country, query: submitted.town.trim() })
+          .catch(() => null);
+        if (id !== generation.current) return;
+        if (resolution?.locality) {
+          osm = resolution.provider === "osm";
+          query = { ...query, locality_id: resolution.locality.id, radius_km: submitted.radius ?? undefined };
+        }
+      }
+      const response = await api.catalog(query);
       if (id !== generation.current) return;
-      setData((previous) => append && previous
-        ? { ...response, listings: [...previous.listings, ...response.listings] }
-        : response);
+      setData((previous) => {
+        const coverage = response.coverage && (osm || (append && previous?.coverage?.location_provider === "osm"))
+          ? { ...response.coverage, location_provider: "osm" as const } : response.coverage;
+        return { ...response, coverage, listings: append && previous
+          ? [...previous.listings, ...response.listings] : response.listings };
+      });
       setActiveQuery(query);
-      if (!append) setCountryFallback(fallback);
+      if (!append) setCountryFallback(!!submitted && !query.locality_id);
     } catch (failure) {
       if (id === generation.current && failure instanceof Error) setError(failure.message);
     } finally {
@@ -43,7 +57,8 @@ function useCatalogue(language: Language) {
     filters, setFilters, data, busy, error, countryFallback,
     search() {
       try {
-        void load(toCatalogueQuery(filters), false, !!filters.area.town.trim() && !filters.area.locality);
+        const { area } = filters;
+        void load(toCatalogueQuery(filters), false, area.town.trim() && !area.locality ? area : undefined);
       } catch (failure) {
         setError(inputError(language, failure, catalogueCopy(language).badBudget));
       }
@@ -59,7 +74,7 @@ export type CatalogueModel = ReturnType<typeof useCatalogue>;
 export function CatalogueFeature({ language, onPlan, onGuide, live }: {
   language: Language; onPlan: (item: API["Listing"]) => void; onGuide: () => void; live: boolean;
 }) {
-  const model = useCatalogue(language);
+  const model = useCatalogue(language, live);
   return <CatalogueView language={language} model={model} live={live || model.data?.is_sample === false}
     onPlan={onPlan} onGuide={onGuide} />;
 }

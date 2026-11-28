@@ -204,6 +204,7 @@ class SearchCoverage(Contract):
     sample_regions: list[RegionID] = Field(default_factory=list)
     anchor_region: RegionID | None = None
     distance_available: bool | None = None
+    location_provider: Literal["osm"] | None = None
 
 
 class BudgetInput(Contract):

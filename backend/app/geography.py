@@ -45,11 +45,18 @@ class GeoFilters(Contract):
         }
 
 
-class GeoSearch(GeoFilters):
+class GeoRadiusSearch(GeoFilters):
     country: CentralCountry
     locality_id: LocalityID | None = None
     radius_km: int | None = Field(None, ge=1, le=500)
     limit: int = Field(50, ge=1, le=100)
+
+
+MappedPlaceKind = Literal["pharmacy", "supermarket", "convenience", "community"]
+
+
+class GeoSearch(GeoRadiusSearch):
+    mapped_kind: MappedPlaceKind | None = None
 
 
 class LocationEvidence(GeographicAddress):
@@ -227,7 +234,7 @@ def location_value(model, row, distance=None, **extra):
     return model(id=row.id, country_code=row.country_code, distance_km=distance, **fields, **extra)
 
 
-def requested_center(query: GeoSearch, settings):
+def requested_center(query: GeoRadiusSearch, settings):
     if query.radius_km is not None and query.radius_km > settings.geo_max_radius_km:
         raise ApiError("invalid_input", 422)
     center = search_center(query.country, query.locality_id, query.center_latitude, query.center_longitude)
