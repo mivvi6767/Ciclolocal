@@ -1,6 +1,6 @@
 # Database schema and migration
 
-The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. Its PostgreSQL revision and existing table counts remain pending until a confirmed DSN is available.
+The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. On November 28, 2026, the configured Supabase PostgreSQL 17 database was confirmed through its session pooler. Its public schema had no existing tables. Alembic applied revisions 0001 through 0004 and verified the head, schema and access controls. All 18 application tables are present. The hosted catalogue, saved plans, demand and inquiries were empty after migration.
 
 ## Revision 0004
 
@@ -36,5 +36,13 @@ python -m alembic upgrade head
 python -m alembic current
 python -m alembic check
 ```
+
+In PowerShell, run the command with the repository interpreter directly from `backend`.
+
+```powershell
+& '..\.venv\Scripts\python.exe' -m alembic current
+```
+
+If the Supabase pooler reports `password authentication failed`, check the project's PostgreSQL database password in the DSN, and URL-encode special characters before saving it. A Supabase HTTP API key is a separate credential.
 
 Before upgrade, record application table counts privately for any tables that already exist. After upgrade, compare counts, verify legacy scope, protected tables and price constraints, and require `/ready` to return 200. If the configured database contains tables without matching Alembic history, inspect and reconcile that schema first. Review SQL against the actual recorded revision. The specific offline range above is useful if the current revision is 0003.

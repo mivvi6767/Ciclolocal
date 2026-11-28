@@ -52,6 +52,7 @@ def test_upgrade_from_0001_keeps_existing_listing_and_plan_contract(migration_ur
     monkeypatch.delenv("MIGRATION_DATABASE_URL", raising=False)
     monkeypatch.setenv("DATABASE_URL", url)
     monkeypatch.setenv("APP_ENV", "test")
+    monkeypatch.setenv("LOCATION_PROVIDER", "google")
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     command.upgrade(config, "0001")
     engine = make_engine(url)

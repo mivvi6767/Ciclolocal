@@ -19,7 +19,7 @@ from app.dependencies import DB, demo_only
 from app.errors import ApiError, language, response
 from app.models import CatalogRecord, SavedPlan
 from app.routers import business, community, consumer, market
-from app.services.discovery import location_provider
+from app.services.discovery import LocalLocationProvider
 from app.services.google_places import GooglePlaces
 
 
@@ -95,7 +95,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
 
     application = FastAPI(title="CicloLocal API", version="1.5.0", lifespan=lifespan)
     application.state.settings = settings
-    application.state.location_provider = location_provider(settings.location_provider)
+    application.state.location_provider = LocalLocationProvider()
     application.state.ai_limit = RateLimit()
     application.state.market_question_limit = RateLimit(120)
     application.state.market_query_limit = RateLimit(240)

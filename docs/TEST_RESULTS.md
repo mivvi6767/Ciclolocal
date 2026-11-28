@@ -143,3 +143,9 @@ npm run test:e2e
 ~~~
 
 Set PLAYWRIGHT_WEB_URL and PLAYWRIGHT_MOBILE_URL for demo previews and PLAYWRIGHT_LIVE_WEB_URL and PLAYWRIGHT_LIVE_MOBILE_URL for the isolated live browser suite. Use the configured web and app ports in [the handoff](HANDOFF.md) or substitute local equivalents. Do not run the synthetic partnership test against a public service.
+
+### Supabase follow-up (2026-11-28)
+
+The repository's Python virtual environment ran Alembic 1.18.4 from PowerShell. A matching Supabase PostgreSQL 17 session connection authenticated after correcting the password's template delimiters and encoding in the ignored local DSN. PostgreSQL reported zero public tables before upgrade. Alembic upgraded revisions 0001 through 0004. The current revision was `0004 (head)`, the repeated upgrade succeeded, and `alembic check` detected no new operations. Verified all 18 managed tables and RLS plus role read restrictions for listings, plans, demand and inquiries. Those four tables each had zero rows. A local live-scope TestClient against Supabase received 200 from `/ready`, `/api/v1/products`, and `/api/v1/community-resources`. It returned zero approved listings and programs. No retailer collection, demo seeding or public API deployment was performed.
+
+Ruff and all 61 backend tests passed using a local PostgreSQL migration fixture. The legacy migration fixture now runs with `LOCATION_PROVIDER=google`.

@@ -128,10 +128,6 @@ class LocalLocationProvider:
         return nearest.public(country) if nearest else None
 
 
-def location_provider(name: Literal["local"]) -> LocationProvider:
-    return {"local": LocalLocationProvider}[name]()
-
-
 def resolve(area: AccessArea | None, provider: LocationProvider, *, sample: bool = True) -> SearchCoverage | None:
     if area is None:
         return None

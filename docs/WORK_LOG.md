@@ -229,3 +229,21 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - HOW: Ran pytest with the isolated local PostgreSQL DSN, Ruff, Alembic current/heads/upgrade/check, offline SQL review, typed contract export, builds and Playwright. Exercise hosted setup using the corresponding commands in the database and operations runbooks. Test outcomes are in [TEST_RESULTS.md](TEST_RESULTS.md).
 - WHY: Preserve original records and honest scope/coverage while providing a complete path to approve, ingest and surface traceable evidence.
 - Next: Supply a PostgreSQL DSN for the existing Supabase project, confirm backups and runtime role, apply revision 0004, then run a capped approved retailer smoke and set the Railway schedule only after observing a successful run. See [HANDOFF.md](HANDOFF.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [LIVE_OPERATIONS.md](LIVE_OPERATIONS.md).
+
+### 2026-11-28T14:56:51-05:00 — Codex — PowerShell Alembic startup and configured Supabase
+
+- Status: IN PROGRESS. Started on main at 3057689. The separate .gitignore edit remains untouched.
+- WHAT: Reproduce the system Python module failure, verify the configured migration command, and correct the backend settings validation for the Google Places selection.
+- HOW: Use the repository virtual environment, retain the bundled gazetteer and existing live-only Places policy, add a regression check to the migration fixture and document the PowerShell command.
+- WHY: The user's configured provider should pass startup validation and allow Alembic to reach PostgreSQL.
+- Preflight: The project venv contains Alembic. The actual configured matching Supabase session pooler at port 5432 returned password authentication failed after a per-process location setting override. No hosted schema or migration writes were performed. No spec deviation.
+
+#### Confirmed connection milestone
+
+- Corrected the template brackets and URL-encoding in the ignored dotenv entry after confirming authentication. The configured project, PostgreSQL database and public schema matched. The authenticated role can create tables. Read-only inspection found zero public tables and no Alembic revision, so there was no existing application data to preserve. The reviewed repository head is 0004. Proceeding with the previously authorized additive migration against this confirmed target.
+
+#### Verification and handoff
+
+- Status: DONE for the Alembic command and the previously authorized hosted schema upgrade. The configured Supabase target is redacted as `https://[redacted].supabase.co`. Revision 0004 is applied. The repeat upgrade and Alembic check succeeded.
+- WHAT and HOW: Enabled validation of the existing Google selector while retaining the independent local gazetteer and live/key requirements. Used the project interpreter from PowerShell. Corrected and verified the ignored DSN's login before migration. Verified 18 managed tables, protected reads and zero records in the sampled application tables. Ran Ruff and all 61 local backend tests and three read-only live-scope HTTP endpoint checks against the hosted database.
+- WHY: Keep Windows commands reproducible and preserve truthful empty states on a freshly migrated project. No demo seed, data collection or public deploy was performed. See the [database runbook](DATABASE_SCHEMA.md) and [test results](TEST_RESULTS.md).

@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     catalogue_research_database_url: SecretStr | None = None
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
     stale_days: int = Field(30, ge=1, le=180)
-    location_provider: Literal["local"] = "local"
+    # Keep both settings compatible. The Google lookup supplements the local fallback.
+    location_provider: Literal["local", "google"] = "local"
     market_live_snapshot: Path | None = None
 
     ai_enabled: bool = False

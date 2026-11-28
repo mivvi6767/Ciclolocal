@@ -103,6 +103,8 @@ The original baseline was `spec.md` v0.2. Approved revisions and deviations are 
 - Alternative and impact: Rehearse migrations and scoped ingestion locally, leave candidate feeds pending, and publish verified empty states until operator access is established. No public import or Supabase upgrade can be claimed.
 - Verification and mitigation: Document the exact connection, approval, dry-run and cron steps. Validate request contracts with mocks and require genuine source permission before network ingestion. Affected files include migration/runbook, source registry, environment sample and test results.
 
+- Follow-up on 2026-11-28: The hosted PostgreSQL prerequisite was resolved. Revision 0004 was applied and verified on the configured Supabase project. A Google Places key is configured, with real provider calls and public deployment unverified. Firecrawl access, source approval and Railway scheduling remain pending.
+
 ### DEV-010 — Conservative first-source and Places behavior
 
 - Date/time and agent: 2026-11-28T14:15:00-05:00, Codex. Status: TEMPORARY.
