@@ -7,5 +7,6 @@ COPY backend/app app
 COPY backend/alembic alembic
 COPY backend/alembic.ini .
 COPY data/seed /app/data/seed
+COPY data/reference /app/data/reference
 USER 65532:65532
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

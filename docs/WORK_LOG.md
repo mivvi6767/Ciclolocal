@@ -103,3 +103,25 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - WHY: Separates dated prices from stock and records the source while retaining access-plan history and storefront compatibility. Missing prices, eligibility, availability and costs remain visible. Demo use stays independent of external providers.
 - Observed: 27 pytest tests, 7 Playwright browser tests, both production exports and TypeScript checks, Ruff lint/format, and Alembic check passed. An isolated PostgreSQL database verified clean migrations, two seeds, zero writes for dry-run and exactly one new observation across two identical applies. The local API is serving revision 0002 data on port 8000. Details and limitations are in TEST_RESULTS.md.
 - Handoff: Refresh http://localhost:8081/ and open Catálogo. Use the example in README to compare prices and start a plan. CLI operators should use the fictional template for dry-run and apply. For public release, run a live Alembic upgrade and explicit seed, then deploy the rebuilt clients and verify the public API and off-network phone recovery. DEV-001 remains open. Candidate adapters and public history/export are P1.
+
+### 2026-11-28T00:14:54-05:00 — Codex — Regional product discovery and education
+
+- Status: IN PROGRESS. Start from clean main at 0b3b1da.
+- WHAT: Replace the consumer’s default quantity/disposable-first form with a Central American locality and optional travel radius, currency-aware budget, specific products and an educational chat.
+- HOW: Keep the v1 routes and saved-plan compatibility. Resolve public settlement names locally against an attributed gazetteer, estimate pack affordability from dated reference rates, and use the current fictional catalogue. Answer common education questions with bilingual source-reviewed content. If the AI provider is configured, give it only fixed topic and guidance IDs to choose from.
+- WHY: Let people describe where and how they can shop without promising stock outside the sample dataset, requiring them to know quantities, or sharing private messages. The formula-based recommendation and fallback remain available without an AI key.
+- Planned verification: Existing and new pytest cases, generated API types, build, local phone-sized browser flows, source links, no persistence of raw user-entered locality text or messages, and compatible plan recovery. Explicit changes to the prior consumer form and scope are tracked in DEV-003.
+
+#### Implementation milestone
+
+- WHAT: Added the local gazetteer, dated budget conversions, one-pack comparisons and reviewed educational Q&A. The consumer Search and Catalogue share locality and currency controls, and the Guide takes typed questions with product context for follow-ups.
+- HOW: Kept the existing PostgreSQL catalogue, recommendation routes and client state boundaries. Extended the OpenAPI schemas and used the backend to resolve locality aliases, apply straight-line distances, convert budgets and select source-linked guide cards.
+- WHY: Shared controls keep shopping criteria consistent. Saving canonical locality IDs and using reviewed cards keep location and health text out of persisted plans and provider prompts. The existing no-key workflow and API compatibility remain covered by regression tests.
+
+#### Verification and handoff — 2026-11-28T00:36:39-05:00
+
+- Status: DONE. DEV-003 implements the requested consumer changes on the existing API and app. The reference files and attribution are under `data/reference` and the contract, data dictionary, UI guide and README reflect the new workflow.
+- WHAT: Verified location lookup in every country, geographic filtering, a USD budget, pack costs and category matching. Confirmed a bilingual no-key guide and bounded mock provider selection. Plan reopen and migration compatibility passed.
+- HOW: Ran `python -m pytest -q` (39 passing), `ruff check app tests`, `ruff format --check app tests` and `python -m alembic check` from `backend`. Regenerated the OpenAPI client. Ran `npm run typecheck`, `npm run build` and `npm run test:e2e` (9 passing). Looked at phone and desktop renders and ran the Impeccable UI detector. See [TEST_RESULTS.md](TEST_RESULTS.md) for observations.
+- WHY: The combination exercises current shopping and guide flows using their normal entry points while keeping legacy plans and API behavior recoverable.
+- Handoff: Refresh http://localhost:8081/. Try Santa Cruz with a 30 km radius and a USD 4.50 budget, then open Product guide and ask a question about use or care. The local API on port 8000 uses the existing PostgreSQL schema and data. Live provider credentials and public hosting were not exercised. Public deployment and off-network device verification remain tracked under DEV-001.

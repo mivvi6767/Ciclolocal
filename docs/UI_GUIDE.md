@@ -6,6 +6,8 @@ The homepages at `/` and `/en/` share the same landing view and render the corre
 
 The consumer catalogue feature owns filters, results and pagination. `CatalogueView` renders that state and reuses `ListingCard` for source, date, price, stock and conditions. The controller transfers a listing's category and locality into the recommendation workflow. The API provides price comparisons and affordability calculations.
 
+Search and Catalogue share `DiscoveryFields` for the country, named locality, optional straight-line radius and budget currency. `useLocalitySearch` owns requests and discards superseded responses. `CoverageNote` and `BudgetNote` render server-provided geography and conversion context. A chat controller holds the temporary conversation, while `GuideView` handles the composer, reviewed answers and source links.
+
 | Concern | Mobile | Web |
 | --- | --- | --- |
 | Thin entry | apps/mobile/index.ts and app/App.tsx | apps/web/app |

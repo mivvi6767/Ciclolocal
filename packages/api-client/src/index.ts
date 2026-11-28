@@ -1,6 +1,7 @@
 import type { components, paths } from "./schema";
 
 export type API = components["schemas"] & {
+  Preferences: components["schemas"]["Preferences-Input"];
   SourcingRequest: paths["/api/v1/sourcing"]["post"]["requestBody"]["content"]["application/json"];
 };
 export type Language = "es" | "en";
@@ -58,6 +59,8 @@ export function client(origin: string, language: Language) {
     session: (role: API["SessionRequest"]["role"]) => post<API["SessionCreated"]>("/demo/session", { role }),
     recommend: (input: API["Preferences"]) => post<API["Recommendations"]>("/recommendations", input),
     assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),
+    localities: (input: API["LocalitySearch"]) => post<API["PublicLocality"][]>("/localities/search", input),
+    guide: (input: API["GuideRequest"]) => post<API["GuideResponse"]>("/guide", input),
     save: (input: API["ConsumerPlanRequest"], token: string) => post<API["ConsumerPlanCreated"]>("/plans", input, token),
     reopen: (key: AccessKey) => get<API["ConsumerPlan"]>("/plans" + byId(key.id), key.token.trim()),
     contribute: (key: AccessKey) => post<API["DemandReceipt"]>("/demand", { plan_id: key.id, consent: true }, key.token),

@@ -3,6 +3,7 @@ import type { API, CatalogueQuery, Language } from "@ciclolocal/api-client";
 import { apiFor } from "../api/demo";
 import { catalogueDefaults, toCatalogueQuery, type Filters } from "../domain/catalogue";
 import { catalogueCopy } from "../i18n/catalogue";
+import { inputError } from "../i18n/discovery";
 import { CatalogueView } from "../ui/CatalogueView";
 
 function useCatalogue(language: Language) {
@@ -41,8 +42,8 @@ function useCatalogue(language: Language) {
     search() {
       try {
         void load(toCatalogueQuery(filters));
-      } catch {
-        setError(catalogueCopy(language).badBudget);
+      } catch (failure) {
+        setError(inputError(language, failure, catalogueCopy(language).badBudget));
       }
     },
     more() {

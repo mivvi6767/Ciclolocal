@@ -19,7 +19,9 @@ CATEGORIES_IN_REPORT = (
     "reusable_pad",
     "tampon",
     "menstrual_cup",
+    "menstrual_disc",
     "period_underwear",
+    "pantyliner",
     "other",
     "either",
     "unsure",
@@ -28,6 +30,10 @@ CATEGORIES_IN_REPORT = (
 
 def contribute(db: Session, plan: SavedPlan, now: datetime) -> str:
     preferences = Preferences.model_validate(plan.data["preferences"])
+    coverage = plan.data["result"].get("coverage") or {}
+    region = coverage.get("anchor_region") if preferences.access_area else preferences.region_id
+    if region not in REGIONS:
+        raise ApiError("invalid_input", 422)
     category = preferences.category or CATEGORIES.get(
         preferences.product_preference, preferences.product_preference
     )
@@ -38,7 +44,7 @@ def contribute(db: Session, plan: SavedPlan, now: datetime) -> str:
         {
             "id": str(uuid4()),
             "plan_id": plan.id,
-            "region_id": preferences.region_id,
+            "region_id": region,
             "category": category,
             "quantity": preferences.quantity,
             "matched": None if outcome == "uncertain" else outcome == "matched",

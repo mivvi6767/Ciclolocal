@@ -1,0 +1,64 @@
+import { useState } from "react";
+import { Linking, StyleSheet, View } from "react-native";
+import type { Language } from "@ciclolocal/api-client";
+import type { GuideModel } from "../features/useGuide";
+import { discoveryCopy } from "../i18n/discovery";
+import { tokens as t } from "../theme/tokens";
+import { Body, Button, Card, Heading, Input, Status, styles as common } from "./primitives";
+
+export function GuideView({ language, model }: { language: Language; model: GuideModel }) {
+  const { turns, send, busy, clear } = model;
+  const [question, setQuestion] = useState("");
+  const text = discoveryCopy(language);
+  return <>
+    <Heading primary>{text.guide}</Heading>
+    <Body>{text.guideIntro}</Body>
+    {!turns.length && <View style={common.row}>
+      {text.starters.map((starter) => <Button key={starter} secondary disabled={busy}
+        onPress={() => void send(starter)}>{starter}</Button>)}
+    </View>}
+    {turns.map((turn, index) => <View key={index} style={styles.turn}>
+      <View style={styles.question}>
+        <Body muted>{text.you}</Body>
+        <Body selectable>{turn.question}</Body>
+      </View>
+      {turn.answer && <Card>
+        <Body muted>{turn.answer.mode === "assisted" ? text.ai : text.reviewed}</Body>
+        {turn.answer.cards.map((card) => <View key={card.title} style={styles.answer}>
+          <Heading>{card.title}</Heading>
+          <Body selectable>{card.body}</Body>
+          <View style={common.row}>
+            <Button secondary onPress={() => void Linking.openURL(card.source.url)}>{text.source + " · " + card.source.title}</Button>
+          </View>
+        </View>)}
+      </Card>}
+      {turn.error && <>
+        <Status kind="error">{turn.error}</Status>
+        {index === turns.length - 1 && <View style={common.row}>
+          <Button secondary disabled={busy} onPress={() => void send(turn.question, true)}>{text.retry}</Button>
+        </View>}
+      </>}
+    </View>)}
+    {busy && <Status kind="busy">{text.thinking}</Status>}
+    <Card>
+      <Input label={text.ask} value={question} editable={!busy} multiline maxLength={600} onChangeText={setQuestion} />
+      <Body muted>{text.privacy}</Body>
+      <View style={common.row}>
+        <Button disabled={busy || !question.trim()} onPress={() => {
+          void send(question);
+          setQuestion("");
+        }}>{text.send}</Button>
+        {!!turns.length && <Button secondary onPress={() => { setQuestion(""); clear(); }}>{text.clear}</Button>}
+      </View>
+    </Card>
+  </>;
+}
+
+const styles = StyleSheet.create({
+  turn: { gap: t.space.sm },
+  question: {
+    alignSelf: "flex-end", padding: t.space.md, gap: t.space.tiny,
+    borderRadius: t.radius.control, backgroundColor: t.color.pale, maxWidth: "90%",
+  },
+  answer: { gap: t.space.xs },
+});

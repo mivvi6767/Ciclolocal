@@ -1,4 +1,4 @@
-# Demo API v1 · contract 1.1.0
+# Demo API v1 · contract 1.2.0
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. Marketplace writes and real accounts are outside this demo.
 
@@ -9,8 +9,10 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 | GET /health | — | public | Liveness |
 | GET /ready | — | public | Database, schema and fixture readiness |
 | POST /api/v1/demo/session | role | public in demo mode | Scoped demo session key |
-| GET /api/v1/products | q, category, region_id, max_price_crc, reusable, access_type, availability, sort, limit, cursor | public in demo mode | Fictional regions, projected listings and next cursor |
-| POST /api/v1/chat | message | public in demo mode | Extraction or manual fallback |
+| GET /api/v1/products | Catalogue filters and optional regional and budget filters below | public in demo mode | Fictional regions, projected listings and next cursor |
+| POST /api/v1/localities/search | country, query | public in demo mode | Up to eight named public localities |
+| POST /api/v1/chat | message | public in demo mode | Legacy fictional prompt extraction or manual fallback |
+| POST /api/v1/guide | message, optional product_context | public in demo mode | Localized guide cards, product context and mode |
 | POST /api/v1/recommendations | preferences | public in demo mode | Confirmed, over-budget, verify-first and community groups |
 | POST /api/v1/plans | client_request_id, preferences | consumer session | Saved snapshot and plan key |
 | GET /api/v1/plans/{plan_id} | — | consumer plan key | Saved snapshot and optional consent receipt ID |
@@ -25,7 +27,7 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 
 A header uses `Authorization: Bearer <key>`. Only the creation response contains a plan key. Authorization scopes consumer plans, proposals, demo roles and demand receipts. Keep successful responses containing keys private. The server records key hashes and uses the submitted owner session key to derive the same scoped plan key on an idempotent creation retry. Reuse the same `client_request_id` for the same body after an uncertain save. Changed inputs require a new ID.
 
-Error shape is `{"error":{"code":"invalid_input","message":"Revisa los datos ingresados."}}`. Common codes include `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `too_large` (413), `invalid_input` (422) and `unavailable` (503). Invalid plan keys and missing plans share a 404. Writes are limited to 16 KiB request bodies. AI has an in-process limit of 30 allowed sample prompts per minute and falls back to the manual form when the limit is reached. Configure edge rate limiting before broadly exposing write routes.
+Error shape is `{"error":{"code":"invalid_input","message":"Revisa los datos ingresados."}}`. Common codes include `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `too_large` (413), `invalid_input` (422) and `unavailable` (503). Invalid plan keys and missing plans share a 404. Writes are limited to 16 KiB request bodies. The two AI endpoints share an in-process allowance for 30 provider-assisted requests per minute. At the limit they return their ordinary no-key responses. Configure edge rate limiting before broadly exposing write routes.
 
 The API only serves sample routes when `DEMO_MODE=true`. Browser origins use an exact allowlist. Cross-origin requests never use cookies. Plan responses use `Cache-Control: no-store`.
 
@@ -43,9 +45,18 @@ Version 1.1.0 implements the [catalogue addendum](CATALOGUE_SPEC.md) on the exis
 
 The server selects demo scope and approved fictional sources. There is no public import route or research scope parameter. Import and source operations are documented in [README](../README.md). Item-level history and export are deferred to P1.
 
+## Regional discovery and education in 1.2.0
+
+- POST `/localities/search` accepts `country` (BZ, GT, HN, SV, NI, CR or PA) and a name `query` up to 100 characters. It returns an array of public `id`, `name`, `division` and `country` values. Search ignores accents and accepts a comma followed by a province or department. The gazetteer covers public named settlements. [Reference data](../data/reference/README.md)
+- Recommendations and plan creation accept `access_area` with `country`, one of optional `locality_id` or `query`, and optional whole-number `radius_km` of 1–500 when a locality is specified. Existing clients may continue sending `region_id`. Regional coverage reports `resolved`, `country`, `ambiguous` or `unverified`, the resolved locality, sample regions and an optional exact pilot anchor. An empty set of sample regions means that nobody recorded fictional offers in the requested area. A country-only Costa Rica search covers the pilot. Without a radius, a named locality matches its own demo region. Radius comparison uses straight-line distances between settlement centers.
+- The catalogue also accepts `country`, `locality_id` and `radius_km` and returns `coverage`. Use the locality POST for name lookup, then send the public ID to the catalogue GET. Recommendation and catalogue responses expose `budget_estimate` when a budget in the newer format was supplied. A catalogue `budget_amount` and `budget_currency` pair filters by priced packs. Recommendation `budget_input` takes a decimal `amount` with up to two decimal places and a `currency` of BZD, GTQ, HNL, USD, NIO, CRC, PAB, MXN, CAD or EUR. Legacy CRC-only budgets remain valid. Non-CRC conversions use a dated reference snapshot and return decimal CRC amounts plus the source date and URL. Listing and payable prices are in CRC.
+- A recommendation `cost_basis: "one_pack"` compares one retail pack including known required charges. It cannot be combined with `quantity`. Legacy requested-quantity comparisons are preserved. The catalogue, recommendations and demand contract add `menstrual_disc` and `pantyliner`. Variants may use `disc` and `liner` unit kinds.
+- Saved plans replace a successfully resolved name query with its public locality ID and retain the resulting coverage and budget snapshot. An unverified or ambiguous locality must be resolved before saving. Consent on a regional plan requires an exact pilot anchor. Demand receives the coarse pilot region only. Quantity is null for one-pack comparisons.
+- POST `/guide` accepts a question up to 600 characters and an optional category as `product_context`. It returns one or more `cards`, each with `title`, `body` and a `source` with title and URL. The returned context can be sent with a follow-up. `mode` is `guidance` without provider selection or `assisted` after a validated provider selection. Questions are handled transiently. A provider, if configured, sees only fixed topic and product values and reviewed guide IDs and titles. Localized guidance remains available when a provider is disabled, unavailable or returns invalid output.
+
 ## Decision boundaries
 
-Pack affordability uses the whole number of packs required. A current listing, known relevant constraints and a budget are necessary for a confirmed match. Reusable results require an explicit answer about care access. Missing or stale availability, unknown price, and unknown delivery or preference fit remain visible with reasons.
+Pack affordability uses one retail pack in the current app or the whole number of packs required for a legacy quantity request. A current listing, known relevant constraints and a budget are necessary for a confirmed match. Reusable results require an explicit answer about care access. Missing or stale availability, unknown price, and unknown delivery or preference fit remain visible with reasons.
 
 Material comparison uses compatible weight or area units. Estimates include the requested amount and recorded freight, handling and screening charges. Proposals with multiple selected lots split the requested quantity across the lots, with fixed charges per lot. An incomplete estimate remains `null`. A sourcing opportunity must reference a reported cohort.
 

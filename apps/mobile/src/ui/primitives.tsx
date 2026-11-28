@@ -4,13 +4,13 @@ import {
 } from "react-native";
 import { tokens as t } from "../theme/tokens";
 
-export function Button({ children, onPress, disabled = false, secondary = false, selected }: {
-  children: string; onPress: () => void; disabled?: boolean; secondary?: boolean; selected?: boolean;
+export function Button({ children, onPress, disabled = false, secondary = false, selected, expanded }: {
+  children: string; onPress: () => void; disabled?: boolean; secondary?: boolean; selected?: boolean; expanded?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ disabled, selected }} disabled={disabled}
+      accessibilityRole="button" accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
       onPress={onPress} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.button, (secondary || selected === false) && styles.secondary, disabled && styles.disabled,

@@ -9,7 +9,9 @@ CATEGORY_DETAILS = {
     "reusable_pad": (True, "pad"),
     "tampon": (False, "tampon"),
     "menstrual_cup": (True, "cup"),
+    "menstrual_disc": (None, "disc"),
     "period_underwear": (True, "garment"),
+    "pantyliner": (None, "liner"),
     "other": (None, "other"),
 }
 

@@ -110,7 +110,8 @@ export const regions: Record<string, string> = {
 
 export const terms: Record<string, string> = {
   disposable_pad: "Toallas desechables", reusable_pad: "Toallas reutilizables", other: "Otros productos",
-  tampon: "Tampones", menstrual_cup: "Copas menstruales", period_underwear: "Ropa interior menstrual",
+  tampon: "Tampones", menstrual_cup: "Copas menstruales", menstrual_disc: "Discos menstruales",
+  period_underwear: "Ropa interior menstrual", pantyliner: "Protectores diarios",
   either: "Cualquier tipo", unsure: "Sin preferencia definida",
   absorbent_core: "Núcleo absorbente", skin_contact: "Capa de contacto", barrier: "Barrera",
   pre_consumer_surplus: "Excedente preconsumo", new: "Nuevo", recycled: "Reciclado", unknown: "Por confirmar",

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal Demo API",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/health": {
@@ -122,7 +122,9 @@
                     "reusable_pad",
                     "tampon",
                     "menstrual_cup",
+                    "menstrual_disc",
                     "period_underwear",
+                    "pantyliner",
                     "other"
                   ],
                   "type": "string"
@@ -278,6 +280,115 @@
               ],
               "title": "Cursor"
             }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "BZ",
+                    "GT",
+                    "HN",
+                    "SV",
+                    "NI",
+                    "CR",
+                    "PA"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Country"
+            }
+          },
+          {
+            "name": "locality_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,12}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locality Id"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 500,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Radius Km"
+            }
+          },
+          {
+            "name": "budget_amount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 100000000.0,
+                  "minimum": 0.0
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budget Amount"
+            }
+          },
+          {
+            "name": "budget_currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "BZD",
+                    "GTQ",
+                    "HNL",
+                    "USD",
+                    "NIO",
+                    "CRC",
+                    "PAB",
+                    "MXN",
+                    "CAD",
+                    "EUR"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budget Currency"
+            }
           }
         ],
         "responses": {
@@ -287,6 +398,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/localities/search": {
+      "post": {
+        "summary": "Search Localities",
+        "operationId": "search_localities_api_v1_localities_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalitySearch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PublicLocality"
+                  },
+                  "type": "array",
+                  "title": "Response Search Localities Api V1 Localities Search Post"
                 }
               }
             }
@@ -342,6 +495,44 @@
         }
       }
     },
+    "/api/v1/guide": {
+      "post": {
+        "summary": "Guide",
+        "operationId": "guide_api_v1_guide_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/recommendations": {
       "post": {
         "summary": "Recommendations",
@@ -350,7 +541,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Preferences"
+                "$ref": "#/components/schemas/Preferences-Input"
               }
             }
           },
@@ -856,6 +1047,195 @@
   },
   "components": {
     "schemas": {
+      "AccessArea": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "locality_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Id"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius Km"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country"
+        ],
+        "title": "AccessArea"
+      },
+      "BudgetEstimate": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "amount_crc": {
+            "type": "string",
+            "title": "Amount Crc"
+          },
+          "reference_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Date"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "amount_crc"
+        ],
+        "title": "BudgetEstimate"
+      },
+      "BudgetInput-Input": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "BudgetInput"
+      },
+      "BudgetInput-Output": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "BudgetInput"
+      },
       "Catalog": {
         "properties": {
           "is_sample": {
@@ -888,6 +1268,26 @@
               }
             ],
             "title": "Next Cursor"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget_estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1002,7 +1402,7 @@
             "title": "Created At"
           },
           "preferences": {
-            "$ref": "#/components/schemas/Preferences"
+            "$ref": "#/components/schemas/Preferences-Output"
           },
           "result": {
             "$ref": "#/components/schemas/Recommendations"
@@ -1054,7 +1454,7 @@
             "title": "Created At"
           },
           "preferences": {
-            "$ref": "#/components/schemas/Preferences"
+            "$ref": "#/components/schemas/Preferences-Output"
           },
           "result": {
             "$ref": "#/components/schemas/Recommendations"
@@ -1100,7 +1500,7 @@
             "title": "Client Request Id"
           },
           "preferences": {
-            "$ref": "#/components/schemas/Preferences"
+            "$ref": "#/components/schemas/Preferences-Input"
           }
         },
         "additionalProperties": false,
@@ -1136,7 +1536,9 @@
               "reusable_pad",
               "tampon",
               "menstrual_cup",
+              "menstrual_disc",
               "period_underwear",
+              "pantyliner",
               "other",
               "either",
               "unsure"
@@ -1435,6 +1837,132 @@
         ],
         "title": "Extraction"
       },
+      "GuideCard": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "source": {
+            "$ref": "#/components/schemas/GuideSource"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "body",
+          "source"
+        ],
+        "title": "GuideCard"
+      },
+      "GuideRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "product_context": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable_pad",
+                  "reusable_pad",
+                  "tampon",
+                  "menstrual_cup",
+                  "menstrual_disc",
+                  "period_underwear",
+                  "pantyliner",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Context"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "GuideRequest"
+      },
+      "GuideResponse": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/GuideCard"
+            },
+            "type": "array",
+            "title": "Cards"
+          },
+          "product_context": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable_pad",
+                  "reusable_pad",
+                  "tampon",
+                  "menstrual_cup",
+                  "menstrual_disc",
+                  "period_underwear",
+                  "pantyliner",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Context"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "guidance",
+              "assisted"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cards",
+          "mode"
+        ],
+        "title": "GuideResponse"
+      },
+      "GuideSource": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "GuideSource"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1485,7 +2013,9 @@
               "reusable_pad",
               "tampon",
               "menstrual_cup",
+              "menstrual_disc",
               "period_underwear",
+              "pantyliner",
               "other"
             ],
             "title": "Category"
@@ -1678,7 +2208,9 @@
                   "pad",
                   "tampon",
                   "cup",
+                  "disc",
                   "garment",
+                  "liner",
                   "kit",
                   "other"
                 ]
@@ -1960,6 +2492,36 @@
           "en"
         ],
         "title": "LocalText"
+      },
+      "LocalitySearch": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country",
+          "query"
+        ],
+        "title": "LocalitySearch"
       },
       "Material": {
         "properties": {
@@ -2272,7 +2834,9 @@
               "reusable_pad",
               "tampon",
               "menstrual_cup",
+              "menstrual_disc",
               "period_underwear",
+              "pantyliner",
               "other"
             ],
             "title": "Category"
@@ -2299,15 +2863,22 @@
         ],
         "title": "Opportunity"
       },
-      "Preferences": {
+      "Preferences-Input": {
         "properties": {
           "region_id": {
-            "type": "string",
-            "enum": [
-              "sample-santa-cruz",
-              "sample-nicoya",
-              "sample-liberia",
-              "sample-tamarindo"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sample-santa-cruz",
+                  "sample-nicoya",
+                  "sample-liberia",
+                  "sample-tamarindo"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Region Id"
           },
@@ -2408,7 +2979,9 @@
                   "reusable_pad",
                   "tampon",
                   "menstrual_cup",
+                  "menstrual_disc",
                   "period_underwear",
+                  "pantyliner",
                   "other"
                 ]
               },
@@ -2417,13 +2990,207 @@
               }
             ],
             "title": "Category"
+          },
+          "access_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetInput-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "one_pack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Basis"
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "region_id"
-        ],
+        "title": "Preferences"
+      },
+      "Preferences-Output": {
+        "properties": {
+          "region_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sample-santa-cruz",
+                  "sample-nicoya",
+                  "sample-liberia",
+                  "sample-tamarindo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Id"
+          },
+          "product_preference": {
+            "type": "string",
+            "enum": [
+              "disposable",
+              "reusable",
+              "either",
+              "unsure"
+            ],
+            "title": "Product Preference",
+            "default": "unsure"
+          },
+          "budget_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Crc"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "care_access": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ],
+            "title": "Care Access",
+            "default": "unknown"
+          },
+          "absorbency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "moderate",
+                  "heavy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absorbency"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regular",
+                  "long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "pickup": {
+            "type": "string",
+            "enum": [
+              "local",
+              "nearby",
+              "delivery_only"
+            ],
+            "title": "Pickup",
+            "default": "local"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable_pad",
+                  "reusable_pad",
+                  "tampon",
+                  "menstrual_cup",
+                  "menstrual_disc",
+                  "period_underwear",
+                  "pantyliner",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "access_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetInput-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "one_pack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
         "title": "Preferences"
       },
       "ProductOption": {
@@ -2699,6 +3466,45 @@
         ],
         "title": "ProductionPlanRequest"
       },
+      "PublicLocality": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]{1,12}$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "division": {
+            "type": "string",
+            "title": "Division"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "division",
+          "country"
+        ],
+        "title": "PublicLocality"
+      },
       "Recommendations": {
         "properties": {
           "is_sample": {
@@ -2743,7 +3549,9 @@
                 "reusable_pad",
                 "tampon",
                 "menstrual_cup",
+                "menstrual_disc",
                 "period_underwear",
+                "pantyliner",
                 "other"
               ]
             },
@@ -2758,6 +3566,38 @@
               "uncertain"
             ],
             "title": "Outcome"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget_estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "one_pack"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Basis"
           }
         },
         "additionalProperties": false,
@@ -2802,6 +3642,93 @@
           "name"
         ],
         "title": "Region"
+      },
+      "SearchCoverage": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "country",
+              "unverified",
+              "ambiguous"
+            ],
+            "title": "Status"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicLocality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius Km"
+          },
+          "sample_regions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "sample-santa-cruz",
+                "sample-nicoya",
+                "sample-liberia",
+                "sample-tamarindo"
+              ]
+            },
+            "type": "array",
+            "title": "Sample Regions"
+          },
+          "anchor_region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sample-santa-cruz",
+                  "sample-nicoya",
+                  "sample-liberia",
+                  "sample-tamarindo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Region"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "country"
+        ],
+        "title": "SearchCoverage"
       },
       "SessionCreated": {
         "properties": {

@@ -57,3 +57,19 @@ Observed 2026-11-27 to 2026-11-28 in Toronto, on the existing Windows and Postgr
 Commands run from `backend`: `python -m alembic upgrade head`, `python -m app.seed`, `python -m alembic check`, `python -m pytest -q` (27 passed), `ruff check app alembic tests`, and `ruff format --check app alembic tests`. The isolated PostgreSQL CLI run used the documented template commands with `--dry-run`, `--apply`, then `--apply` again. Generated shared OpenAPI types with `python -m app.export_schema ../packages/api-client/openapi.json` and root `npm run api:types`. Root `npm run typecheck`, `npm run build` and `npm run test:e2e` passed (7 browser tests). Starlette still emits the HTTPX TestClient deprecation warning.
 
 The live local product API returned 40 fictional listings and 38 distinct variants. Public HTTPS and off-network physical-phone verification remain pending under DEV-001. Browser phone emulation was verified. The test data and imported observations were fictional. Catalogue source review is recorded in [CATALOGUE_SOURCES.md](CATALOGUE_SOURCES.md).
+
+## Regional discovery and product guide
+
+Observed November 28, 2026 in Toronto. Local PostgreSQL demo and API contract 1.2.0.
+
+| Check | Observed result |
+| --- | --- |
+| Localities and travel radius | Verified public search results in all seven Central American countries, accent-insensitive and duplicate names, unverified names, three demo areas within 30 km of Santa Cruz, and the clear empty state for Guatemala City. Radius requests lacking a locality return 422. |
+| Pack cost and currencies | Confirmed regional catalogue filtering, USD to CRC conversion with source date, specific category matching, one-pack totals and the existing legacy requested-quantity flow. |
+| Plans and demand | Verified canonical locality IDs in saved plans, equivalent idempotent retries, browser recovery in a fresh context, and consent limited to exact pilot anchors. Legacy snapshot and idempotency tests pass. |
+| Product guide | Tested typed Spanish and English questions, cleaning and use follow-ups, limited washing, health referral, local reset and source links. A mock provider received only classifications and guide choices. Invalid model output returned the reviewed no-key answer. |
+| Browser and visual checks | Phone-emulated guide and catalogue passed axe. Search and the existing site and business screens passed keyboard, overflow and axe at 390 and 1440 CSS pixels. Visually inspected the search and chat on phone and desktop viewports. Impeccable reported zero source findings for the mobile UI. |
+
+Commands run from `backend`: `python -m pytest -q` (39 passed), `ruff check app tests`, `ruff format --check app tests`, `python -m alembic check` (no upgrade operations) and `python -m app.export_schema ../packages/api-client/openapi.json`. From the root, `npm run api:types`, `npm run typecheck`, `npm run build` and `npm run test:e2e` (9 passed). The existing Starlette HTTPX TestClient deprecation warning remains.
+
+Provider-assisted behavior was tested with a mock. The local preview uses reviewed guidance without credentials. Native device builds and public deployment were outside this local verification. Catalogue inventory remains fictional and limited to the Guanacaste pilot.

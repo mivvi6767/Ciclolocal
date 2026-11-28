@@ -3,18 +3,19 @@ import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 import { type AccessKey, type API, type Language } from "@ciclolocal/api-client";
 import { apiFor, consumerSession, forgetDemo, initialLanguage, pinPlan, read, store } from "../api/demo";
-import { fillDraft, initialDraft, preferences, type Draft, type View } from "../domain/form";
+import { defaultArea } from "../domain/discovery";
+import { initialDraft, preferences, type Draft, type View } from "../domain/form";
 import { copy } from "../i18n/copy";
+import { inputError } from "../i18n/discovery";
+import { useGuide } from "./useGuide";
 
-type Task = "match" | "save" | "open" | "consent" | "assist" | "reset";
+type Task = "match" | "save" | "open" | "consent" | "reset";
 
 export function useConsumer() {
   const [language, setLanguage] = useState<Language>("es");
   const [view, setView] = useState<View>("search");
   const [draft, setDraft] = useState<Draft>(initialDraft);
   const [catalog, setCatalog] = useState<API["Catalog"] | null>(null);
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState(false);
   const [matches, setMatches] = useState<API["Recommendations"] | null>(null);
   const [plan, setPlan] = useState<API["ConsumerPlan"] | null>(null);
   const [planKey, setPlanKey] = useState<AccessKey | null>(null);
@@ -23,23 +24,19 @@ export function useConsumer() {
   const [busy, setBusy] = useState<Task | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [assistant, setAssistant] = useState<API["ChatResult"] | null>(null);
   const [resetting, setResetting] = useState(false);
   const requestId = useRef<string | null>(null);
   const sessionKey = useRef<string | null>(null);
   const active = useRef(false);
   const api = useMemo(() => apiFor(language), [language]);
+  const guide = useGuide(language);
   const text = copy(language);
 
   async function fetchCatalog(locale: Language) {
-    setCatalogLoading(true);
-    setCatalogError(false);
     try {
       setCatalog(await apiFor(locale).catalog({ limit: 1 }));
     } catch {
-      setCatalogError(true);
-    } finally {
-      setCatalogLoading(false);
+      // Existing plans can display the region ID until catalogue metadata is available.
     }
   }
 
@@ -91,8 +88,7 @@ export function useConsumer() {
     try {
       await action();
     } catch (failure) {
-      setError(failure instanceof Error && failure.message === "invalid_number"
-        ? text.invalid : failure instanceof Error ? failure.message : text.retry);
+      setError(inputError(language, failure, text.retry));
     } finally {
       active.current = false;
       setBusy(null);
@@ -108,11 +104,11 @@ export function useConsumer() {
   }
 
   return {
-    language, view, draft, catalog, catalogLoading, catalogError, matches,
-    plan, planKey, recovery, dismissed, busy, notice, error, assistant, resetting,
+    language, view, draft, catalog, matches, guide,
+    plan, planKey, recovery, dismissed, busy, notice, error, resetting,
     setLanguage(next: Language) {
       setLanguage(next);
-      setAssistant(null);
+      guide.clear();
       setError("");
       setNotice("");
       void store("language", next);
@@ -124,9 +120,10 @@ export function useConsumer() {
     },
     updateDraft,
     planForListing(item: API["Listing"]) {
+      const region = catalog?.regions.find((entry) => entry.id === item.region_id);
       updateDraft({
         ...draft,
-        region_id: item.region_id ?? draft.region_id,
+        area: region ? { ...defaultArea, town: region.name + ", Guanacaste" } : draft.area,
         category: item.category,
         product_preference: "either",
         absorbency: null,
@@ -137,7 +134,6 @@ export function useConsumer() {
     },
     setRecovery,
     setResetting,
-    retryCatalog: () => fetchCatalog(language),
     match: () => run("match", async () => {
       setMatches(await api.recommend(preferences(draft)));
     }),
@@ -158,13 +154,6 @@ export function useConsumer() {
       showPlan(key, saved);
       if (!await pinPlan(key)) setNotice(text.savedDeviceError);
     }),
-    assist: (example: string) => run("assist", async () => {
-      setAssistant(await api.assist(example));
-    }),
-    applyAssistant() {
-      if (assistant?.preferences) updateDraft(fillDraft(draft, assistant.preferences));
-      setAssistant(null);
-    },
     decline() {
       setDismissed(true);
       setNotice(text.decline);
@@ -188,7 +177,7 @@ export function useConsumer() {
       setPlan(null);
       setPlanKey(null);
       setRecovery({ id: "", token: "" });
-      setAssistant(null);
+      guide.clear();
       updateDraft(initialDraft);
       setView("search");
     }),

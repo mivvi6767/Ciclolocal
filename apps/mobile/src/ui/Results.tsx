@@ -3,11 +3,13 @@ import { StyleSheet, View } from "react-native";
 import { currency, dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import { copy, label } from "../i18n/copy";
 import { catalogueCopy } from "../i18n/catalogue";
+import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
+import { BudgetNote, CoverageNote } from "./DiscoveryFields";
 import { Badge, Body, Card, Heading, Status } from "./primitives";
 
-export function ListingCard({ item, option, language, children }: {
-  item: API["Listing"]; option?: API["ProductOption"]; language: Language; children?: ReactNode;
+export function ListingCard({ item, option, onePack, language, children }: {
+  item: API["Listing"]; option?: API["ProductOption"]; onePack?: boolean; language: Language; children?: ReactNode;
 }) {
   const text = copy(language);
   const catalogue = catalogueCopy(language);
@@ -28,7 +30,7 @@ export function ListingCard({ item, option, language, children }: {
     [catalogue.stockDate, date(item.availability_observed_at ?? (item.observation_id ? null : item.verified_at))],
     [catalogue.source, item.source_label ?? item.source],
   ];
-  if (option) facts.unshift([text.total, money(option.total_crc)]);
+  if (option) facts.unshift([onePack ? discoveryCopy(language).packTotal : text.total, money(option.total_crc)]);
   if (option?.total_crc == null && option?.pack_subtotal_crc != null) {
     facts.push([catalogue.subtotal, money(option.pack_subtotal_crc)]);
   }
@@ -68,11 +70,16 @@ export function Results({ result, language }: { result: API["Recommendations"]; 
   return (
     <View style={styles.results}>
       <Heading>{text.results}</Heading>
-      {result.matches.length === 0 ? <Status>{text.empty}</Status> : <Body muted>{text.review}</Body>}
+      <CoverageNote value={result.coverage} language={language} />
+      <BudgetNote value={result.budget_estimate} language={language} />
+      {result.cost_basis === "one_pack" && <Body muted>{discoveryCopy(language).packBasis}</Body>}
+      {result.matches.length > 0 ? <Body muted>{text.review}</Body>
+        : (!result.coverage || !!result.coverage.sample_regions?.length) && <Status>{text.empty}</Status>}
       {groups.filter(([, options]) => options.length > 0).map(([title, options]) => (
         <View key={title} style={styles.group}>
           <Heading level={3}>{title}</Heading>
-          {options.map((option) => <ListingCard key={option.listing.id} item={option.listing} option={option} language={language} />)}
+          {options.map((option) => <ListingCard key={option.listing.id} item={option.listing} option={option}
+            onePack={result.cost_basis === "one_pack"} language={language} />)}
         </View>
       ))}
       {result.alternatives.length > 0 && result.matches.length === 0 &&

@@ -50,10 +50,12 @@ The API opens the database at runtime and checks schema and seed availability at
 
 ## Demo walkthrough
 
-1. In the phone app, choose Santa Cruz, disposable products, eight units and a budget of ₡300. Review the unavailable match and the fictional community contact option. Try ₡2,000 for the in-budget sample pack.
+1. In the phone app, enter Santa Cruz, Guanacaste, choose Disposable pads and set a CRC budget of ₡300. Review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.
 2. Save the plan, refresh, then use its ID and access key in a second browser session. Opt-in remains independent of saving. Contribute a sample request and withdraw it from either session using the saved plan.
 3. In the business panel, select the Santa Cruz disposable-products row. Inspect the requests and unmatched counts and compare 5 kg of absorbent core. Review the missing freight and excluded lots. Select cotton offcuts and save a proposal. Refresh or use the proposal ID and key in a different browser session.
 4. The current report shows a fixed fictional baseline. To prevent inference from live count changes, newly contributed sample signals can only appear in a sealed, closed calendar month with at least 10 signals in an exact locality and category. An operator runs `python -m app.publish_demand YYYY-MM` from `backend` once the month is closed. Withdrawal deletes the underlying contribution. Previously published aggregates remain fixed.
+
+Try a 30 km radius from Santa Cruz and a USD 4.50 budget to see several nearby sample areas and a dated CRC equivalent. Search and Catalogue accept all seven Central American countries. Type a city or town and use Find locality to choose ambiguous matches or select a catalogue filter. Distance is straight-line from the settlement center. Offers remain fictional and limited to the Guanacaste pilot. [Reference data and attribution](data/reference/README.md)
 
 In the consumer **Catalogue** tab, search for `toallas de dia` in Tamarindo and sort by unit price. Compare the fictional ₡1,560 20-pack at ₡78 per pad with the 10-pack. Use **Find options of this type** to carry the category and locality into recommendations.
 
@@ -92,9 +94,9 @@ Playwright expects the three local services to be running. The same tests can ex
 
 ## Optional AI
 
-Set `AI_ENABLED=true`, `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` in the backend environment. The base URL is the API root, such as a compatible provider's `/v1`. The common Chat Completions request sends `model`, `messages` and `max_tokens`. `AI_STRUCTURED_OUTPUT=prompt_json` works without native structured output. If explicitly selected, `json_object` or `json_schema` is attempted first and retried in prompt mode when the provider rejects the format. One repair attempt is allowed within the overall timeout. Disabled, unconfigured or unavailable providers return the manual form option. Native tool calls are disabled in this baseline.
+The consumer Product guide answers typed questions on choosing, using and caring for menstrual products. It works without a key and links to sources for each answer. Try “How do I clean a menstrual cup?” followed by “How do I use it?” in the same conversation. The app keeps the conversation in memory until it is cleared, the language changes or the app reloads.
 
-The assistant accepts only the supplied fictional prompts. Use a nonempty placeholder key only for a trusted unauthenticated loopback test endpoint. Hosted endpoints use HTTPS. Provider credentials stay on the backend.
+Set `AI_ENABLED=true`, `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` in the backend environment to enable optional AI selection among reviewed guides. The provider receives fixed topic and product labels and candidate guide IDs and titles. The server renders the selected, reviewed text. The older `/api/v1/chat` endpoint still accepts the supplied fictional prompts for legacy clients. Provider credentials stay on the backend. [API behavior](docs/API.md)
 
 ## Independent deployment
 

@@ -8,9 +8,22 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 Language = Literal["es", "en"]
 Role = Literal["consumer", "business"]
 RegionID = Literal["sample-santa-cruz", "sample-nicoya", "sample-liberia", "sample-tamarindo"]
-Category = Literal["disposable_pad", "reusable_pad", "tampon", "menstrual_cup", "period_underwear", "other"]
+Category = Literal[
+    "disposable_pad",
+    "reusable_pad",
+    "tampon",
+    "menstrual_cup",
+    "menstrual_disc",
+    "period_underwear",
+    "pantyliner",
+    "other",
+]
+CentralCountry = Literal["BZ", "GT", "HN", "SV", "NI", "CR", "PA"]
+BudgetCurrency = Literal["BZD", "GTQ", "HNL", "USD", "NIO", "CRC", "PAB", "MXN", "CAD", "EUR"]
+RadiusKm = Annotated[int, Field(strict=True, ge=1, le=500)]
+LocalityID = Annotated[str, Field(pattern=r"^[0-9]{1,12}$")]
 AccessType = Literal["retail", "subsidized", "donated"]
-UnitKind = Literal["pad", "tampon", "cup", "garment", "kit", "other"]
+UnitKind = Literal["pad", "tampon", "cup", "disc", "garment", "liner", "kit", "other"]
 Availability = Literal["in_stock", "out_of_stock", "unknown"]
 PriceStatus = Literal["current", "stale", "unverified", "unknown", "conditional", "expired"]
 PriceType = Literal["regular", "promo", "subsidized", "donated", "unknown"]
@@ -89,8 +102,55 @@ class Listing(Sample):
     delivery_fee_crc: Budget | None = None
 
 
+class AccessArea(Contract):
+    country: CentralCountry
+    locality_id: LocalityID | None = None
+    query: Annotated[str, Field(max_length=100)] | None = None
+    radius_km: RadiusKm | None = None
+
+    @model_validator(mode="after")
+    def validate_locality(self):
+        if self.locality_id and self.query and self.query.strip():
+            raise ValueError("Provide a locality ID or a query")
+        if self.radius_km and not (self.locality_id or (self.query and self.query.strip())):
+            raise ValueError("Provide a locality for the radius")
+        return self
+
+
+class PublicLocality(Contract):
+    id: LocalityID
+    name: str
+    division: str
+    country: CentralCountry
+
+
+class LocalitySearch(Contract):
+    country: CentralCountry
+    query: str = Field(min_length=1, max_length=100)
+
+
+class SearchCoverage(Contract):
+    status: Literal["resolved", "country", "unverified", "ambiguous"]
+    country: CentralCountry
+    locality: PublicLocality | None = None
+    radius_km: RadiusKm | None = None
+    sample_regions: list[RegionID] = Field(default_factory=list)
+    anchor_region: RegionID | None = None
+
+
+class BudgetInput(Contract):
+    amount: Annotated[Decimal, Field(ge=0, le=100_000_000, max_digits=12, decimal_places=2)]
+    currency: BudgetCurrency
+
+
+class BudgetEstimate(BudgetInput):
+    amount_crc: Decimal
+    reference_date: str | None = None
+    source_url: str | None = None
+
+
 class Preferences(Contract):
-    region_id: RegionID
+    region_id: RegionID | None = None
     product_preference: Preference = "unsure"
     budget_crc: Budget | None = None
     quantity: ProductQuantity | None = None
@@ -99,6 +159,19 @@ class Preferences(Contract):
     size: Size | None = None
     pickup: Literal["local", "nearby", "delivery_only"] = "local"
     category: Category | None = None
+    access_area: AccessArea | None = None
+    budget_input: BudgetInput | None = None
+    cost_basis: Literal["one_pack"] | None = None
+
+    @model_validator(mode="after")
+    def validate_input(self):
+        if self.region_id is None and self.access_area is None:
+            raise ValueError("Provide a sample region or an access area")
+        if self.budget_crc is not None and self.budget_input is not None:
+            raise ValueError("Provide one budget")
+        if self.cost_basis and self.quantity is not None:
+            raise ValueError("Choose one-pack comparison or a requested quantity")
+        return self
 
 
 class ProductOption(Sample):
@@ -117,6 +190,9 @@ class Recommendations(Sample):
     community: list[ProductOption]
     alternatives: list[Category]
     outcome: Literal["matched", "unmatched", "uncertain"]
+    coverage: SearchCoverage | None = None
+    budget_estimate: BudgetEstimate | None = None
+    cost_basis: Literal["one_pack"] | None = None
 
 
 class ConsumerPlanRequest(Contract):
@@ -167,7 +243,9 @@ DemandCategory = Literal[
     "reusable_pad",
     "tampon",
     "menstrual_cup",
+    "menstrual_disc",
     "period_underwear",
+    "pantyliner",
     "other",
     "either",
     "unsure",
@@ -289,6 +367,8 @@ class Catalog(Sample):
     regions: list[Region]
     listings: list[Listing]
     next_cursor: str | None = None
+    coverage: SearchCoverage | None = None
+    budget_estimate: BudgetEstimate | None = None
 
 
 class ChatRequest(Contract):

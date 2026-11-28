@@ -2,9 +2,10 @@ import base64
 import binascii
 from collections import defaultdict
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,19 @@ from app.catalogue.models import PackVariant, PriceObservation, Product, Retaile
 from app.catalogue.normalize import as_utc, key, normalized
 from app.catalogue.pricing import price_status, unit_price
 from app.errors import ApiError
-from app.schemas import AccessType, Availability, Category, Contract, Listing, LocalText, RegionID
+from app.schemas import (
+    AccessArea,
+    AccessType,
+    Availability,
+    BudgetCurrency,
+    Category,
+    CentralCountry,
+    Contract,
+    Listing,
+    LocalityID,
+    LocalText,
+    RegionID,
+)
 from app.services.catalog import age_status
 
 DEMO = "demo"
@@ -30,6 +43,28 @@ class ProductQuery(Contract):
     sort: Literal["id", "price_asc", "price_desc", "unit_price_asc", "newest"] = "id"
     limit: int = Field(default=100, ge=1, le=100)
     cursor: str | None = Field(default=None, min_length=1, max_length=256)
+    country: CentralCountry | None = None
+    locality_id: LocalityID | None = None
+    radius_km: int | None = Field(default=None, ge=1, le=500)
+    budget_amount: Decimal | None = Field(default=None, ge=0, le=100_000_000, decimal_places=2)
+    budget_currency: BudgetCurrency | None = None
+
+    @model_validator(mode="after")
+    def validate_discovery(self):
+        if self.country is None and (self.locality_id or self.radius_km):
+            raise ValueError("Specify a country for the locality or radius")
+        if self.radius_km and self.locality_id is None:
+            raise ValueError("Specify a locality for the radius")
+        if (self.budget_amount is None) != (self.budget_currency is None):
+            raise ValueError("Specify both a budget amount and currency")
+        if self.budget_amount is not None and self.max_price_crc is not None:
+            raise ValueError("Specify one price limit")
+        return self
+
+    def access_area(self) -> AccessArea | None:
+        if not self.country:
+            return None
+        return AccessArea(country=self.country, locality_id=self.locality_id, radius_km=self.radius_km)
 
 
 def published() -> tuple:
@@ -42,7 +77,7 @@ def published() -> tuple:
     )
 
 
-def listing_rows(query: ProductQuery):
+def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = None):
     statement = (
         select(RetailListing, PackVariant, Product, Retailer, Source)
         .join_from(
@@ -78,7 +113,9 @@ def listing_rows(query: ProductQuery):
     ):
         if value is not None:
             statement = statement.where(column == value)
-    return statement
+    return (
+        statement if sample_regions is None else statement.where(RetailListing.region_id.in_(sample_regions))
+    )
 
 
 def project(row, observation, now: datetime, stale_days: int) -> Listing:
@@ -168,10 +205,16 @@ def selected_observations(db: Session, statement, now: datetime) -> dict[str, Pr
 
 
 def demo_listings(
-    db: Session, now: datetime, stale_days: int, query: ProductQuery | None = None
+    db: Session,
+    now: datetime,
+    stale_days: int,
+    query: ProductQuery | None = None,
+    *,
+    sample_regions: list[RegionID] | None = None,
+    estimated_ceiling: Decimal | None = None,
 ) -> list[Listing]:
     query = query or ProductQuery()
-    statement = listing_rows(query)
+    statement = listing_rows(query, sample_regions)
     observations = selected_observations(db, statement, now)
     rows = [
         project(row, observations.get(row[0].id), now, stale_days)
@@ -199,13 +242,12 @@ def demo_listings(
             return all(word in haystack for word in words)
 
         rows = [row for row in rows if matches(row)]
-    if query.max_price_crc is not None:
+    ceiling = estimated_ceiling if estimated_ceiling is not None else query.max_price_crc
+    if ceiling is not None:
         rows = [
             row
             for row in rows
-            if row.price_status == "current"
-            and row.price_crc is not None
-            and row.price_crc <= query.max_price_crc
+            if row.price_status == "current" and row.price_crc is not None and row.price_crc <= ceiling
         ]
     return rows
 

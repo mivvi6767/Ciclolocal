@@ -1,0 +1,287 @@
+{
+  "overview": {
+    "category": null,
+    "title": {
+      "en": "Choosing a product",
+      "es": "Elegir un producto"
+    },
+    "body": {
+      "en": "Pads, liners and period underwear are worn externally. Tampons are absorbent and worn internally. Cups and discs collect fluid internally. Comfort, price, changing facilities and access to washing can all affect what works for you.",
+      "es": "Las toallas, los protectores y la ropa interior menstrual se usan por fuera. Los tampones absorben y se usan internamente. Las copas y los discos recogen el flujo internamente. Considera la comodidad, el costo y dónde puedes cambiar o lavar el producto."
+    },
+    "source": {
+      "title": "CDC · Menstrual hygiene",
+      "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+    }
+  },
+  "low-wash": {
+    "category": null,
+    "title": {
+      "en": "When washing is difficult",
+      "es": "Si resulta difícil lavar"
+    },
+    "body": {
+      "en": "Single-use pads can be a practical external option if you can obtain replacements and dispose of them privately. Reusable cloth products need clean water and a place to wash and dry them. You can choose different products for different days.",
+      "es": "Las toallas desechables pueden ser una opción externa si puedes conseguir repuestos y desecharlos con privacidad. Los productos reutilizables de tela requieren agua limpia y un lugar para lavarlos y secarlos. Puedes elegir productos distintos según el día."
+    },
+    "source": {
+      "title": "UNICEF · Menstrual hygiene products",
+      "url": "https://www.unicef.org/supply/menstrual-hygiene-products"
+    }
+  },
+  "external": {
+    "category": null,
+    "title": {
+      "en": "Options worn outside the body",
+      "es": "Opciones de uso externo"
+    },
+    "body": {
+      "en": "Pads and period underwear are worn in or as underwear. A liner is a thinner option for very light flow. Cloth pads and period underwear need washing according to their care labels.",
+      "es": "Las toallas se colocan en la ropa interior y la ropa interior menstrual se usa como una prenda. Un protector diario es más delgado para flujo muy leve. Lava las toallas de tela y la ropa interior menstrual según sus etiquetas."
+    },
+    "source": {
+      "title": "NHS inform · Choosing period products",
+      "url": "https://www.nhsinform.scot/healthy-living/womens-health/girls-and-young-women-puberty-to-around-25/periods-and-menstrual-health/choosing-period-products/"
+    }
+  },
+  "internal": {
+    "category": null,
+    "title": {
+      "en": "Internal options",
+      "es": "Opciones de uso interno"
+    },
+    "body": {
+      "en": "Tampons absorb fluid, while cups and discs collect it. Product instructions explain insertion, removal and maximum wear. For reusable options, consider when and where you can clean them.",
+      "es": "Los tampones absorben el flujo y las copas y discos lo recogen. Las instrucciones explican cómo colocarlos, retirarlos y el tiempo máximo de uso. Para opciones reutilizables, considera cuándo y dónde puedes limpiarlas."
+    },
+    "source": {
+      "title": "FDA · Period products and safe use",
+      "url": "https://www.fda.gov/medical-devices/products-and-medical-procedures/menstrual-product-options-facts-and-safe-use"
+    }
+  },
+  "disposable_pad-use": {
+    "category": "disposable_pad",
+    "title": {
+      "en": "Using a disposable pad",
+      "es": "Usar una toalla desechable"
+    },
+    "body": {
+      "en": "Place the absorbent side against your body and secure the adhesive side to your underwear. Fold wings around the sides if present. Change the pad regularly and sooner if it becomes soaked.",
+      "es": "Coloca el lado absorbente hacia el cuerpo y fija el adhesivo a tu ropa interior. Si tiene alas, dóblalas alrededor de los bordes. Cambia la toalla con regularidad y antes si se empapa."
+    },
+    "source": {
+      "title": "CDC · Menstrual hygiene",
+      "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+    }
+  },
+  "disposable_pad-care": {
+    "category": "disposable_pad",
+    "title": {
+      "en": "Changing and disposing of pads",
+      "es": "Cambiar y desechar toallas"
+    },
+    "body": {
+      "en": "Wash your hands before and after changing. Wrap used single-use pads and put them in a bin. Follow the instructions on the pack.",
+      "es": "Lávate las manos antes y después del cambio. Envuelve las toallas desechables usadas y deposítalas en un basurero. Sigue las instrucciones del empaque."
+    },
+    "source": {
+      "title": "CDC · Menstrual hygiene",
+      "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+    }
+  },
+  "reusable_pad-use": {
+    "category": "reusable_pad",
+    "title": {
+      "en": "Using cloth pads",
+      "es": "Usar toallas de tela"
+    },
+    "body": {
+      "en": "Place the pad in your underwear and fasten it according to its design, often with snaps. Keep a clean replacement available and follow the maker’s changing instructions.",
+      "es": "Coloca la toalla en la ropa interior y sujétala según su diseño, generalmente con broches. Ten un repuesto limpio y sigue las indicaciones de cambio del fabricante."
+    },
+    "source": {
+      "title": "UNICEF · Menstrual hygiene products",
+      "url": "https://www.unicef.org/supply/menstrual-hygiene-products"
+    }
+  },
+  "reusable_pad-care": {
+    "category": "reusable_pad",
+    "title": {
+      "en": "Washing cloth pads",
+      "es": "Lavar toallas de tela"
+    },
+    "body": {
+      "en": "Follow the care label. Wash with clean water and laundry soap, then let the pad dry fully in a clean, private place before storing or using it again.",
+      "es": "Sigue la etiqueta de cuidado. Lava con agua limpia y jabón para ropa. Deja secar la toalla por completo en un lugar limpio y privado antes de guardarla o usarla de nuevo."
+    },
+    "source": {
+      "title": "UNICEF · Menstrual hygiene products",
+      "url": "https://www.unicef.org/supply/menstrual-hygiene-products"
+    }
+  },
+  "tampon-use": {
+    "category": "tampon",
+    "title": {
+      "en": "Using a tampon",
+      "es": "Usar un tampón"
+    },
+    "body": {
+      "en": "Wash your hands, use the lowest absorbency you need and follow the package’s insertion directions. Change tampons every 4 to 8 hours and never wear one longer than 8 hours.",
+      "es": "Lávate las manos, usa la menor absorbencia que te funcione y sigue las instrucciones del empaque para colocarlo. Cambia el tampón cada 4 a 8 horas y nunca uses uno durante más de 8 horas."
+    },
+    "source": {
+      "title": "FDA · Tampon safety",
+      "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-tampon-safety"
+    }
+  },
+  "tampon-care": {
+    "category": "tampon",
+    "title": {
+      "en": "Changing and disposing of tampons",
+      "es": "Cambiar y desechar tampones"
+    },
+    "body": {
+      "en": "Use a fresh tampon each time. Wash your hands before and after changing, discard the used tampon in a bin and never wear a single tampon for more than 8 hours.",
+      "es": "Usa un tampón nuevo cada vez. Lávate las manos antes y después de cambiarlo, deséchalo en un basurero y nunca uses el mismo durante más de 8 horas."
+    },
+    "source": {
+      "title": "FDA · Tampon safety",
+      "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-tampon-safety"
+    }
+  },
+  "menstrual_cup-use": {
+    "category": "menstrual_cup",
+    "title": {
+      "en": "Using a menstrual cup",
+      "es": "Usar una copa menstrual"
+    },
+    "body": {
+      "en": "Start with clean hands and a clean cup. Follow its instructions for folding, inserting and taking it out. Empty it on the schedule specified for your cup. Follow the removal instructions to release its seal first.",
+      "es": "Empieza con las manos y la copa limpias. Sigue sus instrucciones para doblarla, colocarla y retirarla. Vacíala según el tiempo indicado para tu copa. Sigue las indicaciones para liberar el sello antes de retirarla."
+    },
+    "source": {
+      "title": "NHS inform · Choosing period products",
+      "url": "https://www.nhsinform.scot/healthy-living/womens-health/girls-and-young-women-puberty-to-around-25/periods-and-menstrual-health/choosing-period-products/"
+    }
+  },
+  "menstrual_cup-care": {
+    "category": "menstrual_cup",
+    "title": {
+      "en": "Cleaning a menstrual cup",
+      "es": "Limpiar una copa menstrual"
+    },
+    "body": {
+      "en": "Wash your hands and clean the cup as directed before reuse. Follow your specific cup’s instructions for sanitizing it between periods and for drying and storage.",
+      "es": "Lávate las manos y limpia la copa según sus instrucciones antes de volver a usarla. Sigue las indicaciones de tu copa para desinfectarla entre períodos, secarla y guardarla."
+    },
+    "source": {
+      "title": "NHS inform · Choosing period products",
+      "url": "https://www.nhsinform.scot/healthy-living/womens-health/girls-and-young-women-puberty-to-around-25/periods-and-menstrual-health/choosing-period-products/"
+    }
+  },
+  "menstrual_disc-use": {
+    "category": "menstrual_disc",
+    "title": {
+      "en": "Using a menstrual disc",
+      "es": "Usar un disco menstrual"
+    },
+    "body": {
+      "en": "Wash your hands and follow the package directions for placement, removal and the maximum wear time. Discs can be reusable or single-use, so check which kind you have.",
+      "es": "Lávate las manos y sigue las instrucciones del empaque sobre cómo colocarlo, retirarlo y cuánto tiempo usarlo. Hay discos reutilizables y desechables. Revisa cuál tienes."
+    },
+    "source": {
+      "title": "FDA · Period products and safe use",
+      "url": "https://www.fda.gov/medical-devices/products-and-medical-procedures/menstrual-product-options-facts-and-safe-use"
+    }
+  },
+  "menstrual_disc-care": {
+    "category": "menstrual_disc",
+    "title": {
+      "en": "Caring for a menstrual disc",
+      "es": "Cuidar un disco menstrual"
+    },
+    "body": {
+      "en": "For a reusable disc, follow its instructions for washing, sanitizing and storage. Use a new disc each time if the package identifies it as single-use.",
+      "es": "Si el disco es reutilizable, sigue las instrucciones de lavado, desinfección y almacenamiento. Usa un disco nuevo cada vez si el empaque lo identifica como desechable."
+    },
+    "source": {
+      "title": "FDA · Period products and safe use",
+      "url": "https://www.fda.gov/medical-devices/products-and-medical-procedures/menstrual-product-options-facts-and-safe-use"
+    }
+  },
+  "period_underwear-use": {
+    "category": "period_underwear",
+    "title": {
+      "en": "Using period underwear",
+      "es": "Usar ropa interior menstrual"
+    },
+    "body": {
+      "en": "Wear it like regular underwear and change it when it becomes saturated or as directed by its maker. Plan where you can change and carry the used pair if needed.",
+      "es": "Úsala como ropa interior normal y cámbiala cuando se sature o según las indicaciones del fabricante. Considera dónde puedes cambiarte y llevar la prenda usada si hace falta."
+    },
+    "source": {
+      "title": "CDC · Menstrual hygiene",
+      "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+    }
+  },
+  "period_underwear-care": {
+    "category": "period_underwear",
+    "title": {
+      "en": "Washing period underwear",
+      "es": "Lavar ropa interior menstrual"
+    },
+    "body": {
+      "en": "Follow its care label for rinsing, washing and drying. Let the garment dry fully before storing or wearing it again. Washing methods can vary by garment.",
+      "es": "Sigue la etiqueta para enjuagar, lavar y secar la prenda. Deja que se seque por completo antes de guardarla o volver a usarla. El lavado puede variar entre prendas."
+    },
+    "source": {
+      "title": "CDC · Menstrual hygiene",
+      "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+    }
+  },
+  "pantyliner-use": {
+    "category": "pantyliner",
+    "title": {
+      "en": "Using a pantyliner",
+      "es": "Usar un protector diario"
+    },
+    "body": {
+      "en": "Place it in the underwear as shown on its package. A liner is thinner than a pad and can suit very light flow. Change it regularly.",
+      "es": "Colócalo en la ropa interior según el empaque. Es más delgado que una toalla y puede servir para flujo muy leve. Cámbialo con regularidad."
+    },
+    "source": {
+      "title": "NHS inform · Choosing period products",
+      "url": "https://www.nhsinform.scot/healthy-living/womens-health/girls-and-young-women-puberty-to-around-25/periods-and-menstrual-health/choosing-period-products/"
+    }
+  },
+  "pantyliner-care": {
+    "category": "pantyliner",
+    "title": {
+      "en": "Caring for a liner",
+      "es": "Cuidar un protector diario"
+    },
+    "body": {
+      "en": "Dispose of single-use liners in a bin. If yours is washable, follow its care label for washing and drying before reuse.",
+      "es": "Desecha los protectores de un solo uso en un basurero. Si el tuyo es lavable, sigue la etiqueta de lavado y secado antes de reutilizarlo."
+    },
+    "source": {
+      "title": "CDC · Menstrual hygiene",
+      "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+    }
+  },
+  "health": {
+    "category": null,
+    "title": {
+      "en": "When to get health advice",
+      "es": "Cuándo consultar a un profesional"
+    },
+    "body": {
+      "en": "A health professional can help with concerns like unusual bleeding, significant pain or a product you cannot remove. Seek urgent care for severe symptoms or sudden fever and faintness while using a tampon.",
+      "es": "Consulta a un profesional si tienes sangrado inusual, dolor importante o no puedes retirar un producto. Busca atención urgente si aparecen síntomas graves o fiebre repentina y sensación de desmayo mientras usas un tampón."
+    },
+    "source": {
+      "title": "FDA · Tampon safety",
+      "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-tampon-safety"
+    }
+  }
+}

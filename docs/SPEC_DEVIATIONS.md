@@ -46,3 +46,13 @@ Baseline: `spec.md` v0.2. This is the separate, durable register required by `AG
 - Verification / rollback: Workflow tests cover opt-in, idempotent retry, thresholding, publication and revocation. Change publication only with a replacement that preserves privacy.
 - Files / tests: backend/app/services/demand.py, backend/app/publish_demand.py, backend/tests/test_workflows.py, README.md. Commit reference in work log or handoff.
 - Follow-up: Team validates reporting and retention rules before a real pilot.
+
+### DEV-003 — Regional discovery, budget selection and educational chat
+
+- Date/time and agent: 2026-11-28T00:14:54-05:00, Codex.
+- Status: APPROVED by the user’s current request for consumer app changes.
+- Spec: root v0.2 sections 5, 6.1, 9.2 and 12, and catalogue addendum 1.0 sections 4, 8–10. The original form centered on coarse sample regions, CRC, a requested quantity and reuse preference. The original demo chat used prewritten fictional examples.
+- Change: Add a Central American locality and optional straight-line travel radius, choice of budget currency, specific product categories, one-pack comparison and a free-typed educational guide. Inventory remains fictional and concentrated in Guanacaste. Catalogue ingestion remains CRC-only.
+- Reason and alternative: The user asked for broader discovery and guidance. A wider search area uses a local public gazetteer and existing sample offers instead of expanding inventory or adding an account-dependent geocoder. The guide uses sourced answers and optional provider selection of reviewed content.
+- Privacy and verification: Keep chat messages transient and exclude them from the provider input. Store only public locality IDs and radius in access preferences. Send only existing sample region IDs into opted-in demand records. Preserve legacy quantity-based API matching and idempotency. Verify both paths in backend and browser tests.
+- Affected files: discovery schemas and service, consumer preferences and catalogue view, guide service and view, public reference snapshots, tests, API and data dictionary. Commit reference in handoff.

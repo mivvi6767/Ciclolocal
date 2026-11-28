@@ -84,7 +84,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal Demo API", version="1.1.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal Demo API", version="1.2.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.ai_limit = RateLimit()
     application.add_middleware(RequestLimits)
