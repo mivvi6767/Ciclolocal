@@ -92,12 +92,12 @@ docker run --rm --env-file /secure/path/backend.env ciclolocal-api python -m app
 ~~~
 
 3. Import the monorepo in Vercel with `apps/web` as the project root. Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_MOBILE_URL` to the published HTTPS origins before building. Install from the monorepo lockfile and use the web workspace build. The static export is `apps/web/out` and can also be deployed to a static host.
-4. Build the independently hosted app with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` set to the HTTPS origins. From the repository root run `npm run build -w @ciclolocal/mobile`. Publish `apps/mobile/dist` independently. From `apps/mobile` using an authenticated EAS CLI, use `eas deploy --prod` for Expo Hosting or `eas build --platform android --profile preview` for the optional APK. Verify organizer acceptance of the phone delivery method.
+4. Build the independently hosted app with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` set to the HTTPS origins. From the repository root run `npm run build -w @ciclolocal/mobile`. Publish `apps/mobile/dist` independently. On Vercel, use a second project rooted at `apps/mobile`, the Other framework preset, `npm run build` as the build command and `dist` as the output directory. Include shared source files from the monorepo root. If using an Expo Hosting project, link the app to its Expo project before running `eas deploy --prod` from `apps/mobile`. The optional APK uses `eas build --platform android --profile preview`. Verify organizer acceptance of the phone delivery method.
 5. From a phone on cellular data or another network, open both public frontend URLs in a fresh browser. Check both plan flows and keys after reload. Record tested URLs and observed results in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
 This repository currently records local verification. Public account access and an off-network phone test are pending. The team should confirm hosting limits and APK feasibility using its accounts.
 
-[Expo web publishing](https://docs.expo.dev/guides/publishing-websites/) · [Next.js static export](https://nextjs.org/docs/app/guides/static-exports) · [Alembic migrations](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
+[Expo web publishing](https://docs.expo.dev/guides/publishing-websites/) · [Vercel monorepo deployment](https://vercel.com/docs/monorepos) · [Railway pre-deploy command](https://docs.railway.com/deployments/pre-deploy-command) · [Next.js static export](https://nextjs.org/docs/app/guides/static-exports) · [Alembic migrations](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
 
 ## Demo data and deletion
 

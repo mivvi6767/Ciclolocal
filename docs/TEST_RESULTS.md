@@ -28,3 +28,8 @@ Date: 2026-11-27, Toronto. Environment: Windows, Node.js 22.23.5, Python 3.13.18
 ## Deployment verification pending
 
 The checks used independent loopback URLs for the website, consumer app and API. Public HTTPS URLs, an off-network physical phone check, an Android distribution build and a live hosted AI provider are pending. The setup and verification sequence is in [README](../README.md).
+
+## Release rehearsal
+
+- On 2026-11-27, reran `npm run test:e2e` against the live local PostgreSQL API and both production exports. All 5 tests passed again, including the ₡300 no-match flow, sourcing comparison and saved-plan recovery.
+- A FastAPI TestClient run used `Settings(app_env="production", allowed_origins="https://mobile.ciclolocal.test,https://web.ciclolocal.test", ai_enabled=False)` against local PostgreSQL. Liveness and readiness passed, both HTTPS origins passed POST preflights, a loopback HTTP origin was rejected and the API returned `Cache-Control: no-store`. The `.test` names were test inputs to the origin allowlist.
