@@ -8,10 +8,11 @@ export type Draft = Omit<Preferences, "region_id" | "budget_crc" | "quantity" | 
 export type View = "search" | "catalogue" | "plan" | "guide";
 
 export const initialDraft: Draft = {
-  area: { ...defaultArea, town: "Santa Cruz, Guanacaste" },
+  area: defaultArea,
   product_preference: "either",
   care_access: "unknown",
-  budget: defaultBudget,
+  budget: defaultBudget(defaultArea.country),
+  display_currency: "CRC",
   cost_basis: "one_pack",
   pickup: "local",
   absorbency: null,
@@ -19,5 +20,9 @@ export const initialDraft: Draft = {
 };
 
 export function preferences({ area, budget, ...draft }: Draft): Preferences {
-  return { ...draft, access_area: areaInput(area), budget_input: budgetInput(budget) };
+  return {
+    ...draft, access_area: areaInput(area), budget_input: budgetInput(budget),
+    categories: draft.categories?.length ? draft.categories : undefined,
+    free_only: budget.mode === "free" ? true : undefined,
+  };
 }

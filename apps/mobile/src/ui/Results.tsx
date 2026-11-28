@@ -1,19 +1,28 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { currency, dateLabel, type API, type Language } from "@ciclolocal/api-client";
+import { dateLabel, type API, type Language } from "@ciclolocal/api-client";
+import { formatMoney } from "../domain/discovery";
 import { copy, label } from "../i18n/copy";
 import { catalogueCopy } from "../i18n/catalogue";
 import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
-import { BudgetNote, CoverageNote } from "./DiscoveryFields";
+import { CoverageNote, PriceNotes } from "./DiscoveryFields";
 import { Badge, Body, Card, Heading, Status } from "./primitives";
 
-export function ListingCard({ item, option, onePack, language, children }: {
-  item: API["Listing"]; option?: API["ProductOption"]; onePack?: boolean; language: Language; children?: ReactNode;
+export function ListingCard({ item, option, onePack, display, language, children }: {
+  item: API["Listing"]; option?: API["ProductOption"]; onePack?: boolean;
+  display?: API["DisplayPrice"] | null; language: Language; children?: ReactNode;
 }) {
   const text = copy(language);
   const catalogue = catalogueCopy(language);
-  const money = (value: string | number | null | undefined) => currency(value, language, text.unknown);
+  const discovery = discoveryCopy(language);
+  const money = (value: string | number | null | undefined) => {
+    if (value == null) return text.unknown;
+    const original = formatMoney(value, item.currency ?? "CRC", language);
+    if (!display?.rate_from_crc || display.currency === "CRC") return original;
+    const converted = formatMoney(Number(value) * Number(display.rate_from_crc), display.currency, language, true);
+    return "≈ " + converted + "\n" + discovery.original + " · " + original;
+  };
   const date = (value: string | null | undefined) => dateLabel(value, language, text.unknown);
   const stock = option ? label(language, option.stock_status)
     : item.stock_observation_status === "stale" ? label(language, "outdated")
@@ -30,7 +39,7 @@ export function ListingCard({ item, option, onePack, language, children }: {
     [catalogue.stockDate, date(item.availability_observed_at ?? (item.observation_id ? null : item.verified_at))],
     [catalogue.source, item.source_label ?? item.source],
   ];
-  if (option) facts.unshift([onePack ? discoveryCopy(language).packTotal : text.total, money(option.total_crc)]);
+  if (option) facts.unshift([onePack ? discovery.packTotal : text.total, money(option.total_crc)]);
   if (option?.total_crc == null && option?.pack_subtotal_crc != null) {
     facts.push([catalogue.subtotal, money(option.pack_subtotal_crc)]);
   }
@@ -63,6 +72,7 @@ export function ListingCard({ item, option, onePack, language, children }: {
 
 export function Results({ result, language }: { result: API["Recommendations"]; language: Language }) {
   const text = copy(language);
+  const discovery = discoveryCopy(language);
   const groups: [string, API["ProductOption"][]][] = [
     [text.matches, result.matches], [text.verify, result.verify_first], [text.over, result.over_budget],
     [text.community, result.community],
@@ -71,15 +81,17 @@ export function Results({ result, language }: { result: API["Recommendations"]; 
     <View style={styles.results}>
       <Heading>{text.results}</Heading>
       <CoverageNote value={result.coverage} language={language} />
-      <BudgetNote value={result.budget_estimate} language={language} />
-      {result.cost_basis === "one_pack" && <Body muted>{discoveryCopy(language).packBasis}</Body>}
+      <PriceNotes budget={result.budget_estimate} display={result.display_price} language={language}
+        unavailable={result.budget_conversion_unavailable} />
+      {result.cost_basis === "one_pack" && <Body muted>{discovery.packBasis}</Body>}
       {result.matches.length > 0 ? <Body muted>{text.review}</Body>
         : (!result.coverage || !!result.coverage.sample_regions?.length) && <Status>{text.empty}</Status>}
+      {!groups.some(([, options]) => options.length) && <Body muted>{result.free_only ? discovery.freeEmpty : discovery.tryWider}</Body>}
       {groups.filter(([, options]) => options.length > 0).map(([title, options]) => (
         <View key={title} style={styles.group}>
           <Heading level={3}>{title}</Heading>
           {options.map((option) => <ListingCard key={option.listing.id} item={option.listing} option={option}
-            onePack={result.cost_basis === "one_pack"} language={language} />)}
+            onePack={result.cost_basis === "one_pack"} display={result.display_price} language={language} />)}
         </View>
       ))}
       {result.alternatives.length > 0 && result.matches.length === 0 &&

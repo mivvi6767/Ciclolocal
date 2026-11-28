@@ -1,16 +1,16 @@
 # CicloLocal — Costa Rican Menstrual Product Catalogue
 
-Version 1.0 | 2026-11-27 | Implementation addendum to root `spec.md`
+Version 1.1 | 2026-11-28 | Implementation addendum to root `spec.md`
 
 ## 1. Instructions to Codex
 
-Implement this specification inside the existing CicloLocal repository. Read root `spec.md` (v0.2), `AGENTS.md`, `docs/WORK_LOG.md`, `docs/SPEC_DEVIATIONS.md`, README, existing migrations, API contracts and tests first. Save this document as `docs/CATALOGUE_SPEC.md`. Preserve existing work and API compatibility. If no Git repository exists, initialize one at the project root (`git init -b main`); never create a nested repo or push without authorization. Log WHAT, HOW and WHY before coding and at each milestone. Log all deviations from either specification separately in `docs/SPEC_DEVIATIONS.md`. Update the work log, data dictionary, API documentation, tests and handoff at completion. Do not claim data collection, deployment or successful tests that did not happen.
+Implement this specification inside the existing CicloLocal repository. Read the current root `spec.md`, `AGENTS.md`, `docs/WORK_LOG.md`, `docs/SPEC_DEVIATIONS.md`, README, existing migrations, API contracts and tests first. Save this document as `docs/CATALOGUE_SPEC.md`. Preserve existing work and API compatibility. If no Git repository exists, initialize one at the project root (`git init -b main`); never create a nested repo or push without authorization. Log WHAT, HOW and WHY before coding and at each milestone. Log all deviations from either specification separately in `docs/SPEC_DEVIATIONS.md`. Update the work log, data dictionary, API documentation, tests and handoff at completion. Do not claim data collection, deployment or successful tests that did not happen.
 
 This addendum extends the existing product/listing models and `/api/v1/products` endpoint; do not build another backend or replace the root spec. Where a new field or category extends the baseline, document the versioned contract change. Follow existing repo conventions; suggested paths below are not a reason to restructure working code.
 
 ## 2. Goal and scope
 
-Build a source-attributed, normalized catalogue of menstrual products and price observations relevant to Costa Rica. It must support affordable, preference-led product discovery, deterministic recommendations and eventually demand/supply analysis. The consumer experience remains free and independent of AI availability. Sustainability is optional, never a gate to access. The primary hackathon goal remains SDG 12 target 12.5; catalogue data supports access and appropriate reuse but does not prove waste reduction.
+Build a source-attributed, normalized catalogue of menstrual products and price observations relevant to Costa Rica. It must support affordable, preference-led product discovery, deterministic recommendations and eventually demand/supply analysis. The consumer experience remains free and independent of AI availability. Sustainability is optional. Menstrual hygiene access under SDG 6 Target 6.2 is primary. Suitable reuse and responsible sourcing support SDG 12 Target 12.5. The catalogue provides project-level discovery and workflow data. Official sanitation and handwashing measures and actual waste reductions require separate evidence. See DEV-004 and DEV-005.
 
 **P0:** source registry; canonical products and pack variants; retailer/access-channel listings; append-only price observations; CSV import with validation and dry-run; fictional demo seed; search, comparison and recommendation integration; source/date/unknown indicators; tests and deployment documentation.
 

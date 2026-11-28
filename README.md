@@ -2,6 +2,8 @@
 
 CicloLocal is a fictional demonstration of menstrual product access and circular material sourcing. The Next.js homepage, business dashboard and independently served Expo phone app support Spanish and English. The homepage opens the dashboard and the app in its current language. Both apps use a versioned FastAPI API and PostgreSQL.
 
+Menstrual hygiene access under SDG 6 Target 6.2 is the primary goal. Responsible sourcing and suitable reuse support SDG 12. The demo reports workflow and fictional request information. Official indicator 6.2.1 concerns safely managed sanitation and handwashing facilities with soap and water. [UN Goal 6](https://sdgs.un.org/goals/goal6) · [UN Goal 12](https://sdgs.un.org/goals/goal12)
+
 [Product specification](spec.md) · [Product context](PRODUCT.md) · [API](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [UI guide](docs/UI_GUIDE.md) · [Evidence](docs/EVIDENCE.md) · [Test results](docs/TEST_RESULTS.md)
 
 ## Local setup
@@ -51,14 +53,16 @@ The API opens the database at runtime and checks schema and seed availability at
 
 ## Demo walkthrough
 
-1. In the phone app, enter Santa Cruz, Guanacaste, choose Disposable pads and set a CRC budget of ₡300. Review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.
+1. In the phone app, type Santa Cruz and choose the Guanacaste suggestion. Pick Disposable pads, with any other types you want to compare. Enter ₡300 and review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.
 2. Save the plan, refresh, then use its ID and access key in a second browser session. Opt-in remains independent of saving. Contribute a sample request and withdraw it from either session using the saved plan.
 3. In the business panel, select the Santa Cruz disposable-products row. Inspect the requests and unmatched counts and compare 5 kg of absorbent core. Review the missing freight and excluded lots. Select cotton offcuts and save a proposal. Refresh or use the proposal ID and key in a different browser session.
 4. The current report shows a fixed fictional baseline. To prevent inference from live count changes, newly contributed sample signals can only appear in a sealed, closed calendar month with at least 10 signals in an exact locality and category. An operator runs `python -m app.publish_demand YYYY-MM` from `backend` once the month is closed. Withdrawal deletes the underlying contribution. Previously published aggregates remain fixed.
 
-Try a 30 km radius from Santa Cruz and a USD 4.50 budget to see several nearby sample areas and a dated CRC equivalent. Search and Catalogue accept all seven Central American countries. Type a city or town and use Find locality to choose ambiguous matches or select a catalogue filter. Distance is straight-line from the settlement center. Offers remain fictional and limited to the Guanacaste pilot. [Reference data and attribution](data/reference/README.md)
+Search and Catalogue accept all seven Central American countries. Type a city or town and choose from matching suggestions. **Use my location** requests one-time foreground access and offers a nearby locality for you to confirm. Manual entry works without granting access. Search distance defaults to 25 km between settlement centers and can be changed under **Personalize my recommendations**. Set `EXPO_PUBLIC_DEFAULT_SEARCH_RADIUS_KM` at build time to choose another default. A value of zero selects No preference. The backend uses `LOCATION_PROVIDER=local` and the bundled gazetteer. Location permission on the web requires HTTPS or loopback. Offers remain fictional and limited to the Guanacaste pilot. [Reference data and attribution](data/reference/README.md)
 
-In the consumer **Catalogue** tab, search for `toallas de dia` in Tamarindo and sort by unit price. Compare the fictional ₡1,560 20-pack at ₡78 per pad with the 10-pack. Use **Find options of this type** to carry the category and locality into recommendations.
+Budget and display currencies start with the selected country's default. Change the budget currency before entering an amount or choose **Show me free options** or **I don’t have a budget in mind**. Display currency is independent and shows an estimate alongside the original CRC price when a dated reference quote is available.
+
+In the consumer **Catalogue** tab, search for `toallas de dia` in Tamarindo and sort by unit price under **Personalize my recommendations**. Compare the fictional ₡1,560 20-pack at ₡78 per pad with the 10-pack. Use **Find options of this type** to carry the category and locality into recommendations.
 
 ## Catalogue operator import
 

@@ -2,7 +2,15 @@ from datetime import datetime
 from decimal import Decimal
 
 from app.catalogue.pricing import payable
-from app.schemas import BudgetEstimate, Listing, Preferences, ProductOption, Recommendations, SearchCoverage
+from app.schemas import (
+    BudgetEstimate,
+    DisplayPrice,
+    Listing,
+    Preferences,
+    ProductOption,
+    Recommendations,
+    SearchCoverage,
+)
 from app.services.catalog import age_status
 
 CATEGORIES = {"disposable": "disposable_pad", "reusable": "reusable_pad"}
@@ -17,7 +25,7 @@ def assess(
 ) -> ProductOption:
     reasons = []
     quantity = preferences.quantity
-    packs = 1 if preferences.cost_basis else None
+    packs = 1 if preferences.cost_basis or preferences.free_only else None
     if quantity is not None and listing.pack_quantity is not None:
         packs = (quantity + listing.pack_quantity - 1) // listing.pack_quantity
     delivery_requested = preferences.pickup == "delivery_only"
@@ -44,7 +52,7 @@ def assess(
         reasons.append(f"price_{listing.price_status or 'unverified'}")
     if subtotal is not None and total is None:
         reasons.append("cost_incomplete")
-    if listing.pack_quantity is None or (quantity is None and not preferences.cost_basis):
+    if listing.pack_quantity is None or (quantity is None and packs is None):
         reasons.append("quantity_unknown")
     if budget is None:
         reasons.append("budget_unknown")
@@ -85,12 +93,18 @@ def recommend(
     stale_days: int,
     coverage: SearchCoverage | None = None,
     budget_estimate: BudgetEstimate | None = None,
+    display_price: DisplayPrice | None = None,
 ) -> Recommendations:
     confirmed, over_budget, verify_first, community = [], [], [], []
     categories = set()
-    selected = preferences.category or CATEGORIES.get(preferences.product_preference)
-    requested_reuse = {"disposable": False, "reusable": True}.get(preferences.product_preference)
+    category = preferences.category or CATEGORIES.get(preferences.product_preference)
+    selected = set(preferences.categories or ([category] if category else []))
+    requested_reuse = {"disposable": False, "reusable": True}.get(
+        preferences.reusability or preferences.product_preference
+    )
     budget = budget_estimate.amount_crc if budget_estimate else preferences.budget_crc
+    if preferences.free_only:
+        budget = 0
     anchor = coverage.anchor_region if coverage else preferences.region_id
     for listing in listings:
         if coverage and listing.region_id not in coverage.sample_regions:
@@ -106,9 +120,13 @@ def recommend(
         if preferences.size and listing.size not in (None, preferences.size):
             continue
         option = assess(listing, preferences, now, stale_days, budget)
+        if preferences.free_only and (
+            option.total_crc != 0 or listing.price_status not in ("current", "conditional")
+        ):
+            continue
         if listing.access_type != "retail":
             community.append(option)
-        if (selected and listing.category != selected) or (
+        if (selected and listing.category not in selected) or (
             requested_reuse is not None and listing.reusable is not requested_reuse
         ):
             if (
@@ -157,6 +175,9 @@ def recommend(
         outcome=outcome,
         coverage=coverage,
         budget_estimate=budget_estimate,
+        budget_conversion_unavailable=preferences.budget_input is not None and budget_estimate is None,
+        display_price=display_price,
+        free_only=bool(preferences.free_only),
         cost_basis=preferences.cost_basis,
     )
 

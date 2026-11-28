@@ -1,35 +1,69 @@
-import type { API } from "@ciclolocal/api-client";
+import type { API, Language } from "@ciclolocal/api-client";
 
-export type AreaDraft = { country: API["AccessArea"]["country"]; town: string; locality?: API["PublicLocality"]; radius: string };
-export type BudgetDraft = { amount: string; currency: API["BudgetEstimate"]["currency"] };
+export type Country = API["AccessArea"]["country"];
+export type Currency = API["BudgetEstimate"]["currency"];
+export type Locality = API["PublicLocality"];
+export type AreaDraft = { country: Country; town: string; locality?: Locality; radius: number | null };
+export type BudgetDraft = { amount: string; currency: Currency; mode: "amount" | "free" | "open" };
 
-export const defaultArea: AreaDraft = { country: "CR", town: "", radius: "" };
-export const defaultBudget: BudgetDraft = { amount: "", currency: "CRC" };
-export const countries = ["BZ", "GT", "HN", "SV", "NI", "CR", "PA"] as const;
-export const currencies = ["BZD", "GTQ", "HNL", "USD", "NIO", "CRC", "PAB", "MXN", "CAD", "EUR"] as const;
+const configuredRadius = Number(process.env.EXPO_PUBLIC_DEFAULT_SEARCH_RADIUS_KM || "25");
+const defaultRadius = Number.isInteger(configuredRadius) && configuredRadius >= 0 && configuredRadius <= 500
+  ? configuredRadius || null : 25;
+export const defaultArea: AreaDraft = { country: "CR", town: "", radius: defaultRadius };
+export const radii = [...new Set([5, 10, 25, 50, ...(defaultRadius ? [defaultRadius] : [])])].sort((a, b) => a - b);
 
-export function localityName(place: API["PublicLocality"]) {
+export const countryData = {
+  BZ: { name: { en: "Belize", es: "Belice" }, currency: "BZD" },
+  GT: { name: { en: "Guatemala", es: "Guatemala" }, currency: "GTQ" },
+  HN: { name: { en: "Honduras", es: "Honduras" }, currency: "HNL" },
+  SV: { name: { en: "El Salvador", es: "El Salvador" }, currency: "USD" },
+  NI: { name: { en: "Nicaragua", es: "Nicaragua" }, currency: "NIO" },
+  CR: { name: { en: "Costa Rica", es: "Costa Rica" }, currency: "CRC" },
+  PA: { name: { en: "Panama", es: "Panamá" }, currency: "PAB" },
+} as const satisfies Record<Country, { name: Record<Language, string>; currency: Currency }>;
+
+const presets: Partial<Record<Currency, readonly number[]>> = {
+  BZD: [5, 10, 20, 40], GTQ: [10, 25, 50, 100], HNL: [25, 50, 100, 200],
+  USD: [3, 5, 10, 20], NIO: [50, 100, 200, 400], CRC: [1000, 2500, 5000, 10000], PAB: [3, 5, 10, 20],
+};
+
+export const countries = Object.keys(countryData) as Country[];
+export const countryName = (country: Country, language: Language) => countryData[country].name[language];
+export const countryCurrency = (country: Country): Currency => countryData[country].currency;
+export const budgetPresets = (currency: Currency) => presets[currency] ?? [];
+export const defaultBudget = (country: Country): BudgetDraft => ({
+  amount: "", currency: countryCurrency(country), mode: "amount",
+});
+
+export function countryCurrencies(country: Country): Currency[] {
+  return [...new Set<Currency>([countryCurrency(country), "USD"])];
+}
+
+export function localityName(place: Locality) {
   return [place.name, place.division].filter(Boolean).join(", ");
 }
 
 export function areaInput({ country, town, locality, radius }: AreaDraft): API["AccessArea"] {
-  const enteredRadius = radius.trim();
-  const range = Number(enteredRadius);
-  if (enteredRadius && (!/^\d+$/.test(enteredRadius) || range < 1 || range > 500)) {
-    throw new Error("radius");
-  }
-  if (enteredRadius && !town.trim() && !locality) throw new Error("radiusTown");
   return {
     country,
     locality_id: locality?.id,
     query: locality ? undefined : town.trim() || undefined,
-    radius_km: enteredRadius ? range : undefined,
+    radius_km: locality || town.trim() ? radius : undefined,
   };
 }
 
-export function budgetInput({ amount, currency }: BudgetDraft) {
-  const value = amount.trim().replace(",", ".");
+export function budgetInput({ amount, currency, mode }: BudgetDraft) {
+  if (mode === "free") return { amount: "0", currency };
+  if (mode === "open") return undefined;
+  const value = amount.trim().replace(",", ".").replace(/^\./, "0.");
   if (!value) return undefined;
   if (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) > 100_000_000) throw new Error("budgetError");
   return { amount: value, currency };
+}
+
+export function formatMoney(value: string | number, currency: Currency, language: Language, code = false) {
+  return new Intl.NumberFormat(language + "-CR", {
+    style: "currency", currency, currencyDisplay: code ? "code" : "symbol",
+    minimumFractionDigits: code ? undefined : 0, maximumFractionDigits: 2,
+  }).format(Number(value));
 }

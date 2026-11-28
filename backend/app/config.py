@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     catalogue_research_database_url: SecretStr | None = None
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
     stale_days: int = Field(30, ge=1, le=180)
+    location_provider: Literal["local"] = "local"
 
     ai_enabled: bool = False
     ai_base_url: str = ""

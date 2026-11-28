@@ -11,13 +11,18 @@
   "dependencies": {
     "@ciclolocal/api-client": "0.1.0",
     "@expo/metro-runtime": "~55.0.10",
+    "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-picker/picker": "2.11.4",
     "expo": "55.0.22",
     "expo-crypto": "~55.0.14",
+    "expo-location": "~55.1.15",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-native": "0.83.6",
     "react-native-web": "0.21.4"
   },
-  "devDependencies": { "@types/react": "19.2.14" }
+  "devDependencies": {
+    "@types/react": "19.2.14"
+  }
 }

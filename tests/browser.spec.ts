@@ -8,9 +8,10 @@ const englishHome = new URL("en/", web).href;
 const englishDashboard = new URL("en/business/", web).href;
 
 async function findDisposable(page: Page, budget: string) {
-  await page.getByRole("button", { name: "Toallas desechables", exact: true }).click();
-  await page.getByRole("textbox", { name: "Presupuesto (opcional)", exact: true }).fill(budget);
-  await page.getByRole("button", { name: "Ver opciones", exact: true }).click();
+  await page.getByRole("combobox", { name: "Ciudad o localidad", exact: true }).fill("Santa Cruz, Guanacaste");
+  await page.getByRole("checkbox", { name: "Toallas desechables", exact: true }).click();
+  await page.getByRole("textbox", { name: "Máximo (opcional)", exact: true }).fill(budget);
+  await page.getByRole("button", { name: "Encontrar productos", exact: true }).click();
 }
 
 test("phone consumer workflow, persistence, voluntary consent and fresh-device recovery", async ({ browser }) => {
@@ -56,7 +57,7 @@ test("no match and a failed save retains the draft", async ({ page }) => {
   await page.route("**/api/v1/plans", (route) => route.abort("failed"), { times: 1 });
   await page.getByRole("button", { name: "Guardar plan", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("No pudimos conectar");
-  await expect(page.getByRole("textbox", { name: "Presupuesto (opcional)", exact: true })).toHaveValue("300");
+  await expect(page.getByRole("textbox", { name: "Máximo (opcional)", exact: true })).toHaveValue("300");
   await expect(page.getByRole("heading", { name: "Plan guardado", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Guardar plan", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Plan guardado", exact: true })).toBeVisible();
@@ -101,11 +102,18 @@ test("business report, eligible sourcing and plan recovery after reload", async 
 test("homepage switches languages and opens the consumer app in the chosen language", async ({ page }) => {
   await page.goto(web);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.getByRole("link", { name: /ODS 6, meta 6.2 · Naciones Unidas/ }))
+    .toHaveAttribute("href", "https://sdgs.un.org/goals/goal6");
   await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(page).toHaveURL(englishHome);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Menstrual product access/);
   await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Our commitment to menstrual dignity" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /SDG 6, Target 6.2 · United Nations/ }))
+    .toHaveAttribute("href", "https://sdgs.un.org/goals/goal6");
+  await expect(page.getByRole("link", { name: /SDG 12, Target 12.5 · United Nations/ }))
+    .toHaveAttribute("href", "https://sdgs.un.org/goals/goal12");
   await page.getByRole("link", { name: "Español", exact: true }).click();
   await expect(page).toHaveURL(web);
 
@@ -169,10 +177,11 @@ test("phone catalogue compares like units and starts a category-specific access 
     await page.goto(mobile);
     await page.getByRole("button", { name: "Catálogo", exact: true }).click();
     await page.getByRole("textbox", { name: "Buscar por producto o marca" }).fill("toallas de dia");
-    await page.getByRole("textbox", { name: "Ciudad o localidad" }).fill("Tamarindo");
-    await page.getByRole("button", { name: "Buscar localidad", exact: true }).click();
-    await page.getByRole("button", { name: /^Tamarindo, Guanacaste/ }).click();
-    await page.getByRole("button", { name: "Toallas desechables", exact: true }).click();
+    await page.getByRole("combobox", { name: "Ciudad o localidad" }).fill("Tamarindo");
+    await page.getByRole("option", { name: /^Tamarindo, Guanacaste/ }).click();
+    await page.getByRole("checkbox", { name: "Toallas desechables", exact: true }).click();
+    await page.getByRole("button", { name: "Personalizar mis recomendaciones" }).click();
+    await page.getByRole("button", { name: "Sin preferencia", exact: true }).click();
     await page.getByRole("button", { name: "Precio por unidad", exact: true }).click();
     await page.getByRole("button", { name: "Buscar en el catálogo", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Toallas de día Nube Demo", exact: true })).toHaveCount(3);
@@ -183,36 +192,122 @@ test("phone catalogue compares like units and starts a category-specific access 
     const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(audit.violations.map((item) => item.id)).toEqual([]);
     await page.getByRole("button", { name: "Buscar opciones de este tipo" }).first().click();
-    await expect(page.getByRole("textbox", { name: "Ciudad o localidad" })).toHaveValue("Tamarindo, Guanacaste");
-    await page.getByRole("textbox", { name: "Presupuesto (opcional)", exact: true }).fill("4000");
+    await expect(page.getByRole("combobox", { name: "Ciudad o localidad" })).toHaveValue("Tamarindo, Guanacaste");
+    await page.getByRole("textbox", { name: "Máximo (opcional)", exact: true }).fill("4000");
     await expect(page.getByRole("textbox", { name: "Cantidad de productos" })).toHaveCount(0);
-    await page.getByRole("button", { name: "Ver opciones", exact: true }).click();
+    await page.getByRole("button", { name: "Encontrar productos", exact: true }).click();
     await expect(page.getByText(/₡\s*1[.\s,]?560(?:[,.]00)?$/).first()).toBeVisible();
   } finally {
     await context.close();
   }
 });
 
-test("regional discovery explains coverage and converts a chosen currency", async ({ page }) => {
+test("discovery autocomplete, country currencies, multiple categories and independent display currency", async ({ page }) => {
   await page.goto(mobile);
   await page.getByRole("button", { name: "English", exact: true }).click();
-  await page.getByRole("button", { name: /^CRC/ }).click();
-  await page.getByRole("button", { name: /^USD/ }).click();
-  await page.getByRole("textbox", { name: "Budget (optional)" }).fill("4.50");
-  await page.getByRole("textbox", { name: "Radius in kilometres (optional)" }).fill("30");
-  await page.getByRole("button", { name: "See options", exact: true }).click();
+  const country = page.getByRole("combobox", { name: "Country", exact: true });
+  const town = page.getByRole("combobox", { name: "City or town", exact: true });
+  const currency = page.getByRole("combobox", { name: "Budget currency", exact: true });
+  const amount = page.getByRole("textbox", { name: "Maximum (optional)", exact: true });
+  const submit = page.getByRole("button", { name: "Explore my options", exact: true });
+  await expect(country).toHaveValue("CR");
+  await expect(country.locator("option")).toHaveCount(7);
+  await expect(town).toHaveValue("");
+  await expect(page.getByRole("button", { name: "25 km", exact: true })).toHaveCount(0);
+  await town.fill("Santa Cruz, Guanacaste");
+  await expect(page.getByRole("option", { name: /^Santa Cruz, Guanacaste/ })).toBeVisible();
+  await town.press("ArrowDown");
+  await expect(town).toHaveAttribute("aria-activedescendant", /-0$/);
+  await town.press("Enter");
+  await expect(town).toHaveValue(/Santa Cruz, Guanacaste/);
+  await amount.fill("2000");
+  await currency.selectOption("USD");
+  await expect(amount).toHaveValue("");
+  await amount.fill("4.50");
+  await page.getByRole("checkbox", { name: "Disposable pads", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Tampons", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Tampons", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("checkbox", { name: "I’m open to all options", exact: true })).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("button", { name: "Personalize my recommendations" }).click();
+  await expect(page.getByRole("button", { name: "25 km", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "50 km", exact: true }).click();
+  await page.getByRole("combobox", { name: "Price display currency" }).selectOption("USD");
+  await expect(amount).toHaveValue("4.50");
+  const match = page.waitForRequest((request) => request.url().endsWith("/api/v1/recommendations"));
+  await submit.click();
+  expect((await match).postDataJSON()).toMatchObject({
+    categories: ["disposable_pad", "tampon"], budget_input: { amount: "4.50", currency: "USD" }, display_currency: "USD",
+  });
   await expect(page.getByText(/Reference budget.*USD.*CRC/)).toBeVisible();
-  await expect(page.getByText(/Straight-line radius 30 km/)).toBeVisible();
+  await expect(page.getByText(/Straight-line radius 50 km/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Nube Demo daytime pads", exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Original · (?:₡|CRC)/).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Costa Rica", exact: true }).click();
-  await page.getByRole("button", { name: "Guatemala", exact: true }).click();
-  await page.getByRole("textbox", { name: "City or town" }).fill("Guatemala");
-  await page.getByRole("button", { name: "Find locality", exact: true }).click();
-  await page.getByRole("button", { name: /Guatemala City.*Guatemala/ }).click();
-  await page.getByRole("button", { name: "Menstrual discs", exact: true }).click();
-  await page.getByRole("button", { name: "See options", exact: true }).click();
+  await country.selectOption("GT");
+  await expect(town).toHaveValue("");
+  await expect(amount).toHaveValue("");
+  await expect(currency).toHaveValue("GTQ");
+  await expect(currency.locator("option")).toHaveText(["GTQ", "USD"]);
+  await page.getByRole("checkbox", { name: "I’m open to all options", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Tampons", exact: true })).toHaveAttribute("aria-checked", "false");
+  await town.fill("Guatemala");
+  await page.getByRole("option", { name: /Guatemala City.*Guatemala/ }).click();
+  await submit.click();
   await expect(page.getByText(/There are no demo offers in this area/)).toBeVisible();
+});
+
+test("device location asks for permission and offers a manual fallback", async ({ browser }) => {
+  const allowed = await browser.newContext({
+    permissions: ["geolocation"], geolocation: { latitude: 10.2605, longitude: -85.5851 },
+  });
+  try {
+    const page = await allowed.newPage();
+    await page.goto(new URL("?lang=en", mobile).href);
+    const town = page.getByRole("combobox", { name: "City or town" });
+    await expect(town).toHaveValue("");
+    const request = page.waitForRequest((candidate) => candidate.url().endsWith("/api/v1/localities/reverse"));
+    await page.getByRole("button", { name: "Use my location", exact: true }).click();
+    expect((await request).postDataJSON()).toEqual({ country: "CR", latitude: 10.26, longitude: -85.59 });
+    await page.getByRole("option", { name: /^Santa Cruz, Guanacaste/ }).click();
+    await expect(town).toHaveValue(/Santa Cruz, Guanacaste/);
+  } finally {
+    await allowed.close();
+  }
+  const denied = await browser.newPage();
+  try {
+    await denied.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (_success, failure) => failure?.({
+        code: 1, message: "denied", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3,
+      });
+    });
+    await denied.goto(new URL("?lang=en", mobile).href);
+    await denied.getByRole("button", { name: "Use my location", exact: true }).click();
+    await expect(denied.getByText("We couldn’t use your location. You can type your city or town.")).toBeVisible();
+    await denied.getByRole("combobox", { name: "City or town" }).fill("Somewhere without a gazetteer entry");
+    await expect(denied.getByText(/No suggestions found/)).toBeVisible();
+    await denied.getByRole("button", { name: "Explore my options", exact: true }).click();
+    await expect(denied.getByText(/Distance is unavailable for this locality/)).toBeVisible();
+  } finally {
+    await denied.close();
+  }
+});
+
+test("free options and no budget send different preferences", async ({ page }) => {
+  await page.goto(new URL("?lang=en", mobile).href);
+  const submit = page.getByRole("button", { name: "Explore my options" });
+  const amount = page.getByRole("textbox", { name: "Maximum (optional)" });
+  await page.getByRole("button", { name: "Show me free options" }).click();
+  await expect(amount).toHaveValue("0");
+  const url = "**/api/v1/recommendations";
+  const free = page.waitForRequest(url);
+  await submit.click();
+  expect((await free).postDataJSON()).toMatchObject({ free_only: true, budget_input: { amount: "0", currency: "CRC" } });
+  await expect(page.getByRole("heading", { name: "Your options" })).toBeVisible();
+  await page.getByRole("button", { name: "I don’t have a budget in mind" }).click();
+  await expect(amount).toHaveValue("");
+  const open = page.waitForRequest(url);
+  await submit.click();
+  expect((await open).postDataJSON()).not.toHaveProperty("budget_input");
 });
 
 test("phone product guide answers typed questions and follow-ups without an AI key", async ({ browser }) => {
@@ -255,7 +350,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }])
       await expect(page.getByRole("heading", { level: 1, name: new RegExp(heading) })).toBeVisible();
       if (name === "business") await expect(page.getByText("Grupo reservado").first()).toBeVisible();
       if (name === "business-english") await expect(page.getByText("Group withheld", { exact: true }).first()).toBeVisible();
-      if (name === "consumer") await expect(page.getByRole("textbox", { name: "Ciudad o localidad" })).toHaveValue("Santa Cruz, Guanacaste");
+      if (name === "consumer") await expect(page.getByRole("combobox", { name: "País", exact: true })).toHaveValue("CR");
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

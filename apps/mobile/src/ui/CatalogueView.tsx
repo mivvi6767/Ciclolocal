@@ -1,32 +1,54 @@
+import { useState } from "react";
 import { View } from "react-native";
 import type { API, Language } from "@ciclolocal/api-client";
-import { productCategories } from "../domain/catalogue";
+import { countryCurrency, defaultBudget } from "../domain/discovery";
 import type { CatalogueModel } from "../features/CatalogueFeature";
 import { catalogueCopy } from "../i18n/catalogue";
-import { label } from "../i18n/copy";
-import { AreaFields, BudgetFields, BudgetNote, CoverageNote } from "./DiscoveryFields";
+import { discoveryCopy } from "../i18n/discovery";
+import { AreaFields, BudgetFields, CoverageNote, DisplayCurrencyField, DistanceField, PriceNotes } from "./DiscoveryFields";
+import { ProductChoices } from "./ProductChoices";
 import { ListingCard } from "./Results";
 import { Badge, Body, Button, Card, ChoiceGroup, Heading, Input, Status, styles } from "./primitives";
 
-export function CatalogueView({ model, language, onPlan }: {
-  model: CatalogueModel; language: Language; onPlan: (item: API["Listing"]) => void;
+export function CatalogueView({ model, language, onPlan, onGuide }: {
+  model: CatalogueModel; language: Language; onPlan: (item: API["Listing"]) => void; onGuide: () => void;
 }) {
-  const { filters, setFilters, data, busy, error } = model;
+  const { filters, setFilters, data, busy, error, countryFallback } = model;
+  const [advanced, setAdvanced] = useState(false);
   const text = catalogueCopy(language);
+  const discovery = discoveryCopy(language);
   return <>
     <Heading primary>{text.title}</Heading>
     <Body>{text.intro}</Body>
     <Badge>{text.sample}</Badge>
     <Card>
+      <Heading>{discovery.where}</Heading>
+      <AreaFields language={language} value={filters.area} disabled={busy}
+        onChange={(area) => setFilters(area.country === filters.area.country ? { ...filters, area }
+          : { ...filters, area, budget: defaultBudget(area.country), display_currency: countryCurrency(area.country) })} />
+    </Card>
+    <Card>
+      <Heading>{discovery.budgetQuestion}</Heading>
+      <BudgetFields language={language} value={filters.budget} disabled={busy} country={filters.area.country}
+        onChange={(budget) => setFilters({ ...filters, budget })} />
+    </Card>
+    <Card>
+      <Heading>{discovery.chooseProducts}</Heading>
       <Input label={text.query} value={filters.q} editable={!busy} maxLength={100}
         onChangeText={(q) => setFilters({ ...filters, q })} />
-      <AreaFields language={language} value={filters.area} disabled={busy}
+      <ProductChoices language={language} selected={filters.categories ?? []} disabled={busy}
+        onChange={(categories) => setFilters({ ...filters, categories })} />
+      <View style={styles.row}><Button secondary onPress={onGuide}>{discovery.askGuide}</Button></View>
+    </Card>
+    <View style={styles.row}>
+      <Button secondary expanded={advanced} onPress={() => setAdvanced(!advanced)}>{discovery.personalize}</Button>
+    </View>
+    {advanced && <Card>
+      <DistanceField language={language} value={filters.area} disabled={busy}
         onChange={(area) => setFilters({ ...filters, area })} />
-      <ChoiceGroup label={text.category} value={filters.category ?? ""}
-        options={[{ id: "", label: text.all }, ...productCategories.map((id) => ({ id, label: label(language, id) }))]}
-        onChange={(category) => setFilters({ ...filters, category: category || undefined })} disabled={busy} />
-      <BudgetFields language={language} value={filters.budget} disabled={busy}
-        onChange={(budget) => setFilters({ ...filters, budget })} />
+      <DisplayCurrencyField language={language} country={filters.area.country} disabled={busy}
+        value={filters.display_currency ?? countryCurrency(filters.area.country)}
+        onChange={(display_currency) => setFilters({ ...filters, display_currency })} />
       <ChoiceGroup label={text.sort} value={filters.sort} disabled={busy}
         options={[
           { id: "id", label: text.defaultSort }, { id: "price_asc", label: text.priceSort },
@@ -34,16 +56,18 @@ export function CatalogueView({ model, language, onPlan }: {
         ]}
         onChange={(sort) => setFilters({ ...filters, sort })} />
       {filters.sort === "unit_price_asc" && <Body muted>{text.unitHint}</Body>}
-      <Button onPress={model.search} disabled={busy}>{text.find}</Button>
-    </Card>
+    </Card>}
+    <Button onPress={model.search} disabled={busy}>{text.find}</Button>
     {error && <Status kind="error">{error}</Status>}
     {busy && <Status kind="busy">{text.loading}</Status>}
     {data && <>
       <Heading>{text.results}</Heading>
       <CoverageNote language={language} value={data.coverage} />
-      <BudgetNote language={language} value={data.budget_estimate} />
+      {countryFallback && <Body muted>{discovery.countryCatalogue}</Body>}
+      <PriceNotes language={language} budget={data.budget_estimate} display={data.display_price}
+        unavailable={data.budget_conversion_unavailable} />
       {!data.listings.length && !busy && (!data.coverage || !!data.coverage.sample_regions?.length) && <Status>{text.empty}</Status>}
-      {data.listings.map((item) => <ListingCard key={item.id} item={item} language={language}>
+      {data.listings.map((item) => <ListingCard key={item.id} item={item} language={language} display={data.display_price}>
         <View style={styles.row}>
           <Button secondary onPress={() => onPlan(item)} disabled={busy}>{text.use}</Button>
         </View>

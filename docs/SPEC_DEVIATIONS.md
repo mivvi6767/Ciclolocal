@@ -1,6 +1,6 @@
 # Specification deviations
 
-Baseline: `spec.md` v0.2. This is the separate, durable register required by `AGENTS.md`. Append a unique entry when a deviation is discovered, ideally before implementing it. Link IDs from `WORK_LOG.md`. Do not delete resolved entries. No deviations recorded in this starter; implementation has not begun.
+The original baseline was `spec.md` v0.2. Approved revisions and deviations are recorded below. Add uniquely numbered entries before implementation where possible, link them from `WORK_LOG.md`, and retain their history.
 
 ## Entry template
 
@@ -56,3 +56,19 @@ Baseline: `spec.md` v0.2. This is the separate, durable register required by `AG
 - Reason and alternative: The user asked for broader discovery and guidance. A wider search area uses a local public gazetteer and existing sample offers instead of expanding inventory or adding an account-dependent geocoder. The guide uses sourced answers and optional provider selection of reviewed content.
 - Privacy and verification: Keep chat messages transient and exclude them from the provider input. Store only public locality IDs and radius in access preferences. Send only existing sample region IDs into opted-in demand records. Preserve legacy quantity-based API matching and idempotency. Verify both paths in backend and browser tests.
 - Affected files: discovery schemas and service, consumer preferences and catalogue view, guide service and view, public reference snapshots, tests, API and data dictionary. Commit reference in handoff.
+
+### DEV-004 — Make SDG 6 Target 6.2 primary
+
+- Date/time and agent: 2026-11-28T01:00:03-05:00, Codex. Status: APPROVED by the user's Consumer UX Improvements and SDG Correction request.
+- Spec: v0.2 title, sections 3 and 17 and references, and catalogue addendum section 2. Previously the primary target was SDG 12 Target 12.5.
+- Change and reason: Menstrual hygiene access is the product's main objective, so SDG 6 Target 6.2 is primary. SDG 12 Target 12.5 remains a secondary environmental benefit.
+- Alternative: Keeping SDG 12 primary would emphasize material recovery over access. Public copy and research documents will distinguish demo and project-level measures from official indicator 6.2.1, which covers sanitation services and handwashing facilities.
+- Verification and affected files: Root and catalogue specs, product and evidence documentation, README, website, Expo app and tests. Confirm the primary and secondary language in English and Spanish. Historical records retain their original context.
+
+### DEV-005 — Three-question consumer discovery
+
+- Date/time and agent: 2026-11-28T01:00:03-05:00, Codex. Status: APPROVED by the same user request.
+- Spec: v0.2 sections 5, 6.1 and 12 and catalogue addendum sections 8–10. Extends the earlier regional discovery change in DEV-003.
+- Change and reason: Make pilot country choice, local autocomplete, budget and product interests easier to use. Add opt-in location matching, country-based currency defaults, free-only and open budgets, multiple product categories and a configurable default distance.
+- Alternative and impact: Keep the existing gazetteer and optional permission path instead of requiring an external geocoder. Manual locality text and device coordinates stay out of saved plans and reports. Multi-category requests use the existing broad aggregate cohort. Prices and offers remain fictional.
+- Verification and affected files: Expo product discovery and catalogue UI, shared client, FastAPI contracts/services and related documentation and tests. Check legacy fields and persisted records as well as the newer workflow.

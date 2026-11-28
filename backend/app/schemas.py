@@ -20,6 +20,7 @@ Category = Literal[
 ]
 CentralCountry = Literal["BZ", "GT", "HN", "SV", "NI", "CR", "PA"]
 BudgetCurrency = Literal["BZD", "GTQ", "HNL", "USD", "NIO", "CRC", "PAB", "MXN", "CAD", "EUR"]
+Categories = Annotated[list[Category], Field(min_length=1, max_length=8)]
 RadiusKm = Annotated[int, Field(strict=True, ge=1, le=500)]
 LocalityID = Annotated[str, Field(pattern=r"^[0-9]{1,12}$")]
 AccessType = Literal["retail", "subsidized", "donated"]
@@ -67,6 +68,7 @@ class Listing(Sample):
     region_id: RegionID | None
     location: LocalText
     price_crc: Budget | None
+    currency: Literal["CRC"] = "CRC"
     pack_quantity: ProductQuantity | None
     stock_units: Annotated[int, Field(ge=0)] | None
     access_type: AccessType
@@ -129,6 +131,12 @@ class LocalitySearch(Contract):
     query: str = Field(min_length=1, max_length=100)
 
 
+class LocalityReverse(Contract):
+    country: CentralCountry
+    latitude: Annotated[float, Field(ge=-90, le=90)]
+    longitude: Annotated[float, Field(ge=-180, le=180)]
+
+
 class SearchCoverage(Contract):
     status: Literal["resolved", "country", "unverified", "ambiguous"]
     country: CentralCountry
@@ -136,6 +144,7 @@ class SearchCoverage(Contract):
     radius_km: RadiusKm | None = None
     sample_regions: list[RegionID] = Field(default_factory=list)
     anchor_region: RegionID | None = None
+    distance_available: bool | None = None
 
 
 class BudgetInput(Contract):
@@ -145,6 +154,13 @@ class BudgetInput(Contract):
 
 class BudgetEstimate(BudgetInput):
     amount_crc: Decimal
+    reference_date: str | None = None
+    source_url: str | None = None
+
+
+class DisplayPrice(Contract):
+    currency: BudgetCurrency
+    rate_from_crc: Decimal | None
     reference_date: str | None = None
     source_url: str | None = None
 
@@ -159,6 +175,10 @@ class Preferences(Contract):
     size: Size | None = None
     pickup: Literal["local", "nearby", "delivery_only"] = "local"
     category: Category | None = None
+    categories: Categories | None = None
+    reusability: Literal["disposable", "reusable"] | None = None
+    free_only: Literal[True] | None = None
+    display_currency: BudgetCurrency | None = None
     access_area: AccessArea | None = None
     budget_input: BudgetInput | None = None
     cost_basis: Literal["one_pack"] | None = None
@@ -171,6 +191,12 @@ class Preferences(Contract):
             raise ValueError("Provide one budget")
         if self.cost_basis and self.quantity is not None:
             raise ValueError("Choose one-pack comparison or a requested quantity")
+        if self.category is not None and self.categories is not None:
+            raise ValueError("Provide a category or categories")
+        if self.free_only and (self.budget_crc or (self.budget_input and self.budget_input.amount)):
+            raise ValueError("Free options require a zero or omitted budget")
+        if self.categories is not None:
+            self.categories = sorted(set(self.categories))
         return self
 
 
@@ -192,6 +218,9 @@ class Recommendations(Sample):
     outcome: Literal["matched", "unmatched", "uncertain"]
     coverage: SearchCoverage | None = None
     budget_estimate: BudgetEstimate | None = None
+    budget_conversion_unavailable: bool = False
+    display_price: DisplayPrice | None = None
+    free_only: bool = False
     cost_basis: Literal["one_pack"] | None = None
 
 
@@ -369,6 +398,8 @@ class Catalog(Sample):
     next_cursor: str | None = None
     coverage: SearchCoverage | None = None
     budget_estimate: BudgetEstimate | None = None
+    budget_conversion_unavailable: bool = False
+    display_price: DisplayPrice | None = None
 
 
 class ChatRequest(Contract):

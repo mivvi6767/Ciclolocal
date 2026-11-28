@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/localities/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse Locality */
+        post: operations["reverse_locality_api_v1_localities_reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat": {
         parameters: {
             query?: never;
@@ -380,6 +397,12 @@ export interface components {
             next_cursor?: string | null;
             coverage?: components["schemas"]["SearchCoverage"] | null;
             budget_estimate?: components["schemas"]["BudgetEstimate"] | null;
+            /**
+             * Budget Conversion Unavailable
+             * @default false
+             */
+            budget_conversion_unavailable: boolean;
+            display_price?: components["schemas"]["DisplayPrice"] | null;
         };
         /** CatalogueCoverage */
         CatalogueCoverage: {
@@ -573,6 +596,20 @@ export interface components {
              */
             consent: true;
         };
+        /** DisplayPrice */
+        DisplayPrice: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR";
+            /** Rate From Crc */
+            rate_from_crc: string | null;
+            /** Reference Date */
+            reference_date?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+        };
         /** Extraction */
         Extraction: {
             /** Product Preference */
@@ -652,6 +689,12 @@ export interface components {
             location: components["schemas"]["LocalText"];
             /** Price Crc */
             price_crc: number | null;
+            /**
+             * Currency
+             * @default CRC
+             * @constant
+             */
+            currency: "CRC";
             /** Pack Quantity */
             pack_quantity: number | null;
             /** Stock Units */
@@ -732,6 +775,18 @@ export interface components {
             es: string;
             /** En */
             en: string;
+        };
+        /** LocalityReverse */
+        LocalityReverse: {
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
         };
         /** LocalitySearch */
         LocalitySearch: {
@@ -872,6 +927,14 @@ export interface components {
             pickup: "local" | "nearby" | "delivery_only";
             /** Category */
             category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            /** Categories */
+            categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[] | null;
+            /** Reusability */
+            reusability?: ("disposable" | "reusable") | null;
+            /** Free Only */
+            free_only?: true | null;
+            /** Display Currency */
+            display_currency?: ("BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR") | null;
             access_area?: components["schemas"]["AccessArea"] | null;
             budget_input?: components["schemas"]["BudgetInput-Input"] | null;
             /** Cost Basis */
@@ -909,6 +972,14 @@ export interface components {
             pickup: "local" | "nearby" | "delivery_only";
             /** Category */
             category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+            /** Categories */
+            categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[] | null;
+            /** Reusability */
+            reusability?: ("disposable" | "reusable") | null;
+            /** Free Only */
+            free_only?: true | null;
+            /** Display Currency */
+            display_currency?: ("BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR") | null;
             access_area?: components["schemas"]["AccessArea"] | null;
             budget_input?: components["schemas"]["BudgetInput-Output"] | null;
             /** Cost Basis */
@@ -1055,6 +1126,17 @@ export interface components {
             outcome: "matched" | "unmatched" | "uncertain";
             coverage?: components["schemas"]["SearchCoverage"] | null;
             budget_estimate?: components["schemas"]["BudgetEstimate"] | null;
+            /**
+             * Budget Conversion Unavailable
+             * @default false
+             */
+            budget_conversion_unavailable: boolean;
+            display_price?: components["schemas"]["DisplayPrice"] | null;
+            /**
+             * Free Only
+             * @default false
+             */
+            free_only: boolean;
             /** Cost Basis */
             cost_basis?: "one_pack" | null;
         };
@@ -1093,6 +1175,8 @@ export interface components {
             sample_regions?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo")[];
             /** Anchor Region */
             anchor_region?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
+            /** Distance Available */
+            distance_available?: boolean | null;
         };
         /** SessionCreated */
         SessionCreated: {
@@ -1293,6 +1377,7 @@ export interface operations {
             query?: {
                 q?: string | null;
                 category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other") | null;
+                categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "other")[] | null;
                 region_id?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
                 max_price_crc?: number | null;
                 reusable?: boolean | null;
@@ -1306,6 +1391,8 @@ export interface operations {
                 radius_km?: number | null;
                 budget_amount?: number | string | null;
                 budget_currency?: ("BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR") | null;
+                display_currency?: ("BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR") | null;
+                free_only?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -1353,6 +1440,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicLocality"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reverse_locality_api_v1_localities_reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalityReverse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLocality"] | null;
                 };
             };
             /** @description Validation Error */

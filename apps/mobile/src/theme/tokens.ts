@@ -14,6 +14,7 @@ export const tokens = {
   },
   space: { tiny: 4, xs: 8, sm: 12, md: 16, lg: 24, xl: 32, xxl: 48 },
   text: { small: 14, body: 16, heading: 22, title: 37 },
+  webFont: 'system-ui, "Segoe UI", sans-serif',
   radius: { control: 8, panel: 14 },
   layout: { narrow: 560, content: 760, tap: 48 },
   elevation: { flat: 0 },

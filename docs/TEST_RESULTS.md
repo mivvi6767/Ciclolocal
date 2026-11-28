@@ -79,3 +79,18 @@ Provider-assisted behavior was tested with a mock. The local preview uses review
 - On November 28, 2026, `npm run typecheck`, `npm run build -w @ciclolocal/web` and all 10 tests in `npm run test:e2e` passed. The static export served both dashboard routes with HTTP 200. Impeccable reported zero UI source findings.
 - Chromium verified both language links, English report and error labels, an English `Accept-Language` request, lot comparison and proposal saving. The same proposal reopened after reload and after switching back to Spanish. The English dashboard passed keyboard, overflow and axe checks at 390 and 1440 CSS pixels and was visually inspected at both widths.
 - The first run hit Playwright's strict locator error because the Next.js route announcer also has an alert role. Scoped the check to the dashboard, then reran the full suite.
+
+## Consumer discovery redesign and SDG 6.2
+
+Observed November 28, 2026 in Toronto. FastAPI contract 1.3.0 and the existing local PostgreSQL database.
+
+| Check | Observed result |
+| --- | --- |
+| Location and distance | All seven countries are available. Verified typing and keyboard selection, country scoping and reset, configurable distance controls with the default 25 km selected, permitted browser position with rounding and explicit confirmation, denied geolocation, and manual locality entry with unavailable distance. |
+| Budget and product interests | Verified currency options and amount reset, independent price display and original CRC price, multi-category selection, free-only results, no-budget preferences and missing-rate fallback. |
+| Compatibility and privacy | Legacy plans reopen and retain idempotent retries. Multi-category retries canonicalize their category order and consent creates one broad cohort row. The reverse response returns only public locality fields. No database migration was required. |
+| Website and accessibility | Checked the bilingual homepage and dashboard, official primary and secondary goal links, phone and desktop overflow, keyboard interaction, and axe at 390 and 1440 CSS pixels. Also checked the open autocomplete with axe at both widths. Visually reviewed the three-question flow and verified the display changes. Impeccable returned zero UI source findings. |
+
+From `backend`, `python -m pytest -q` passed 43 tests. `ruff check app tests`, `ruff format --check app tests` and `python -m alembic check` passed. The existing Starlette HTTPX TestClient deprecation warning remains. Regenerated the shared contract with `python -m app.export_schema ../packages/api-client/openapi.json` and `npm run api:types`. Root `npm run typecheck`, `npm run build` and `npm run test:e2e` passed (12 browser tests). Expo exported an Android JavaScript bundle to a temporary directory with `npx expo export --platform android --output-dir <temporary-directory>`.
+
+Earlier runs surfaced a 422 for repeated categories, missing browser checkbox ARIA states and an English price assertion that expected only the colón symbol. Those cases passed after the fixes. Browser geolocation was exercised with emulated coordinates. Physical-device permission testing and public deployment remain pending under DEV-001. The app uses the local gazetteer and dated exchange reference.

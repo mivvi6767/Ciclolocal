@@ -2,8 +2,10 @@
   "expo": {
     "name": "CicloLocal",
     "slug": "ciclolocal",
+    "description": "Find suitable menstrual products. A fictional access demo aligned with SDG 6 Target 6.2.",
     "version": "0.1.0",
     "android": { "package": "org.ciclolocal.demo" },
-    "web": { "bundler": "metro", "output": "single" }
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": [["expo-location", { "locationWhenInUsePermission": "Allow CicloLocal to suggest a nearby locality when you choose Use my location." }]]
   }
 }

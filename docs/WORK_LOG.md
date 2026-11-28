@@ -145,3 +145,25 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - Status: DONE. Deviations: None. The English and Spanish pages share the same report, sourcing workflow and browser-stored proposal key. Changing language opens the corresponding page, which resets temporary filters and unsaved selections.
 - WHAT and HOW: Ran `npm run typecheck`, `npm run build -w @ciclolocal/web` and `npm run test:e2e` (10 passed). Verified both routes live locally and inspected the dashboard at 390 and 1440 CSS pixels. The Impeccable detector returned zero source findings. See [TEST_RESULTS.md](TEST_RESULTS.md).
 - Handoff: Refresh http://localhost:3000/negocios/ and choose English, or open http://localhost:3000/en/business/ directly. The static website export is in `apps/web/out`. Public deployment remains tracked under DEV-001.
+
+### 2026-11-28T01:00:03-05:00 — Codex — Consumer discovery and primary SDG 6.2
+
+- Status: IN PROGRESS. Started from clean main at ab97224.
+- WHAT: Organize consumer discovery around location, budget and product interests. Add country and currency menus, local autocomplete with optional device location, distance presets, free and open budget choices, multiple product types and collapsed advanced preferences. Correct the primary SDG in both languages.
+- HOW: Extend the existing Expo screens, shared API client and FastAPI models. Reuse the local gazetteer through a provider interface. Preserve legacy fields, saved snapshots and consent controls. Continue using known CRC prices and dated reference rates to calculate currency estimates. Update the landing page, public sources, dashboard and documentation.
+- WHY: Make first use approachable, show what is locally available and protect location privacy. Center menstrual hygiene access on SDG 6.2 and keep responsible sourcing and reuse as supporting SDG 12 benefits.
+- Planned checks: API compatibility, scoped locality lookup, allow/deny device access, trustworthy conversion and missing-rate fallback, multiple categories and free-only filters, saved plan recovery, bilingual static exports, phone and desktop interaction, and axe. See DEV-004 and DEV-005.
+
+#### Implementation milestone
+
+- WHAT: Added the shared location, budget and product sections, advanced distance and display settings, coordinate-free saved plans and multi-category and free-option logic. Updated the public site, dashboard, app metadata and product documents to make SDG 6.2 primary and explain the scope of indicator 6.2.1.
+- HOW: The local provider serves debounced name suggestions and optional rounded device lookups. The consumer confirms the suggested locality. The additive 1.3.0 contract uses repeated category filters and separate display and budget currencies. The static Next.js site launches the same Expo workflow on phones and desktop.
+- WHY: A single shared flow keeps the app and its browser export in step. Keeping original CRC prices, coverage limits and the consent step visible preserves the meaning of fictional results and aggregate requests.
+
+#### Verification and handoff — 2026-11-28T02:02:30-05:00
+
+- Status: DONE for the requested local implementation. DEV-004 corrects the primary SDG and DEV-005 extends the discovery flow. Website and evidence changes were committed as `7044f22`.
+- WHAT: Verified consumer search and catalogue, independent currencies, opt-in locality suggestion and manual fallback, multiple categories, free-only filters, and saved plans. Checked English and Spanish public impact copy and separate official indicator language.
+- HOW: 43 backend tests, 12 Chromium tests, both web builds, Expo Android bundle export, Ruff, TypeScript, Alembic consistency and axe at 390 and 1440 CSS pixels. Manually reviewed the discovery flow and ran Impeccable. See [TEST_RESULTS.md](TEST_RESULTS.md).
+- WHY: The checks cover normal search, geography and price uncertainty, keyboard and screen-reader states, and recovery of existing plans through production entry points.
+- Handoff: Refresh http://localhost:8081/ for the three-question flow and http://localhost:3000/ for the updated website. Rebuild Expo web after changing the optional default distance setting. Deploy the API and clients together for contract 1.3.0 and enable HTTPS for browser device location. Native permission behavior on a physical device and authorized public hosting remain under DEV-001.

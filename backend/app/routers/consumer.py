@@ -20,6 +20,7 @@ from app.schemas import (
     ConsumerPlanRequest,
     DemandReceipt,
     DemandRequest,
+    LocalityReverse,
     LocalitySearch,
     Preferences,
     PublicLocality,
@@ -43,7 +44,7 @@ def demo_session(payload: SessionRequest, db: DB):
 
 @router.get("/products", response_model=Catalog)
 def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
-    coverage = discovery.resolve(query.access_area())
+    coverage = discovery.resolve(query.access_area(), request.app.state.location_provider)
     sample_regions = None
     if coverage and (coverage.country != "CR" or coverage.status != "country"):
         sample_regions = coverage.sample_regions
@@ -69,12 +70,19 @@ def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
         next_cursor=cursor,
         coverage=coverage,
         budget_estimate=estimate,
+        budget_conversion_unavailable=query.budget_amount is not None and estimate is None,
+        display_price=discovery.display_price(query.display_currency),
     )
 
 
 @router.post("/localities/search", response_model=list[PublicLocality])
-def search_localities(payload: LocalitySearch):
-    return discovery.suggest(payload.country, payload.query)
+def search_localities(payload: LocalitySearch, request: Request):
+    return request.app.state.location_provider.autocomplete(payload.country, payload.query)
+
+
+@router.post("/localities/reverse", response_model=PublicLocality | None)
+def reverse_locality(payload: LocalityReverse, request: Request):
+    return request.app.state.location_provider.reverse(payload.country, payload.latitude, payload.longitude)
 
 
 @router.post("/chat", response_model=ChatResult)
@@ -100,19 +108,27 @@ def match(
         db, now, stale_days, sample_regions=coverage.sample_regions if coverage else None
     )
     return recommend(
-        listings, preferences, now, stale_days, coverage, discovery.estimate(preferences.budget_input)
+        listings,
+        preferences,
+        now,
+        stale_days,
+        coverage,
+        discovery.estimate(preferences.budget_input),
+        discovery.display_price(preferences.display_currency),
     )
 
 
 @router.post("/recommendations", response_model=Recommendations)
 def recommendations(payload: Preferences, request: Request, db: DB):
-    return match(db, payload, request, discovery.resolve(payload.access_area))
+    return match(
+        db, payload, request, discovery.resolve(payload.access_area, request.app.state.location_provider)
+    )
 
 
 @router.post("/plans", response_model=ConsumerPlanCreated, status_code=201)
 def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: Token):
     actor = plans.require_role(db, token, "consumer")
-    coverage = discovery.resolve(payload.preferences.access_area)
+    coverage = discovery.resolve(payload.preferences.access_area, request.app.state.location_provider)
     preferences = payload.preferences
     if coverage:
         if coverage.status in ("unverified", "ambiguous"):

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.catalogue.models import PackVariant, PriceObservation, Product, Retailer, RetailListing, Source
 from app.catalogue.normalize import as_utc, key, normalized
-from app.catalogue.pricing import price_status, unit_price
+from app.catalogue.pricing import payable, price_status, unit_price
 from app.errors import ApiError
 from app.schemas import (
     AccessArea,
@@ -35,6 +35,7 @@ EARLIEST = datetime.min.replace(tzinfo=UTC)
 class ProductQuery(Contract):
     q: str | None = Field(default=None, min_length=1, max_length=100)
     category: Category | None = None
+    categories: list[Category] | None = Field(default=None, min_length=1, max_length=8)
     region_id: RegionID | None = None
     max_price_crc: int | None = Field(default=None, ge=0, le=100_000_000)
     reusable: bool | None = None
@@ -48,6 +49,8 @@ class ProductQuery(Contract):
     radius_km: int | None = Field(default=None, ge=1, le=500)
     budget_amount: Decimal | None = Field(default=None, ge=0, le=100_000_000, decimal_places=2)
     budget_currency: BudgetCurrency | None = None
+    display_currency: BudgetCurrency | None = None
+    free_only: bool | None = None
 
     @model_validator(mode="after")
     def validate_discovery(self):
@@ -59,6 +62,12 @@ class ProductQuery(Contract):
             raise ValueError("Specify both a budget amount and currency")
         if self.budget_amount is not None and self.max_price_crc is not None:
             raise ValueError("Specify one price limit")
+        if self.category is not None and self.categories is not None:
+            raise ValueError("Provide a category or categories")
+        if self.free_only and (self.max_price_crc or self.budget_amount):
+            raise ValueError("Free options require a zero or omitted budget")
+        if self.categories is not None:
+            self.categories = sorted(set(self.categories))
         return self
 
     def access_area(self) -> AccessArea | None:
@@ -113,6 +122,8 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
     ):
         if value is not None:
             statement = statement.where(column == value)
+    if query.categories:
+        statement = statement.where(Product.category.in_(query.categories))
     return (
         statement if sample_regions is None else statement.where(RetailListing.region_id.in_(sample_regions))
     )
@@ -243,7 +254,13 @@ def demo_listings(
 
         rows = [row for row in rows if matches(row)]
     ceiling = estimated_ceiling if estimated_ceiling is not None else query.max_price_crc
-    if ceiling is not None:
+    if query.free_only:
+        rows = [
+            row
+            for row in rows
+            if row.price_status in ("current", "conditional") and payable(row, 1, False)[1] == 0
+        ]
+    elif ceiling is not None:
         rows = [
             row
             for row in rows
@@ -279,7 +296,11 @@ def page(rows: list[Listing], query: ProductQuery) -> tuple[list[Listing], str |
         return (row.id,)
 
     rows = sorted(rows, key=order)
-    fingerprint = key("search", query.model_dump(exclude={"cursor", "limit"}))[:16]
+    filters = query.model_dump(exclude={"cursor", "limit"})
+    for field in ("categories", "display_currency", "free_only"):
+        if filters[field] is None:
+            filters.pop(field)
+    fingerprint = key("search", filters)[:16]
     if query.cursor:
         try:
             data = base64.b64decode(query.cursor, altchars=b"-_", validate=True).decode("utf-8")

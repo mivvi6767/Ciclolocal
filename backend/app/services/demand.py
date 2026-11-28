@@ -34,9 +34,12 @@ def contribute(db: Session, plan: SavedPlan, now: datetime) -> str:
     region = coverage.get("anchor_region") if preferences.access_area else preferences.region_id
     if region not in REGIONS:
         raise ApiError("invalid_input", 422)
-    category = preferences.category or CATEGORIES.get(
-        preferences.product_preference, preferences.product_preference
-    )
+    if preferences.categories:
+        category = preferences.categories[0] if len(preferences.categories) == 1 else "either"
+    else:
+        category = preferences.category or CATEGORIES.get(
+            preferences.product_preference, preferences.product_preference
+        )
     outcome = plan.data["result"]["outcome"]
     insert = insert_record(
         db,

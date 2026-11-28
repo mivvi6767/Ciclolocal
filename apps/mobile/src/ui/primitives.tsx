@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
-  ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps,
+  ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps,
 } from "react-native";
 import { tokens as t } from "../theme/tokens";
 
@@ -8,8 +8,10 @@ export function Button({ children, onPress, disabled = false, secondary = false,
   children: string; onPress: () => void; disabled?: boolean; secondary?: boolean; selected?: boolean; expanded?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
+  const webState = Platform.OS === "web" ? { "aria-pressed": selected, "aria-expanded": expanded } : {};
   return (
     <Pressable
+      {...webState}
       accessibilityRole="button" accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
       onPress={onPress} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       style={({ pressed }) => [

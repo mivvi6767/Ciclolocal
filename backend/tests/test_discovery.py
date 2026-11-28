@@ -8,9 +8,100 @@ from sqlalchemy.orm import Session
 
 from app.ai.mock import MockProvider
 from app.main import create_app
-from app.models import SavedPlan
+from app.models import DemandSignal, SavedPlan
+from app.services import discovery
 
 PREFIX = "/api/v1"
+
+
+def test_private_reverse_lookup_is_country_scoped_and_returns_a_public_locality(api):
+    place = discovery.gazetteer()["CR"]["3621607"]
+    coords = {"latitude": round(place.latitude, 2), "longitude": round(place.longitude, 2)}
+    response = api.post(PREFIX + "/localities/reverse", json={"country": "CR", **coords})
+    assert response.status_code == 200
+    assert response.json()["id"] == "3621607"
+    assert set(response.json()) == {"id", "name", "division", "country"}
+    assert response.headers["cache-control"] == "no-store"
+    assert api.post(PREFIX + "/localities/reverse", json={"country": "BZ", **coords}).json() is None
+    assert (
+        api.post(PREFIX + "/localities/reverse", json={"country": "CR", **coords, "latitude": 99}).status_code
+        == 422
+    )
+
+
+def test_multi_category_discovery_union_and_free_filter(api):
+    area = {"country": "CR", "query": "Santa Cruz, Guanacaste", "radius_km": 50}
+    selected = ["tampon", "disposable_pad"]
+    result = recommendations(
+        api, area, categories=selected, budget_input={"amount": "4500", "currency": "CRC"}
+    )
+    assert {option["listing"]["category"] for option in result["matches"]} == set(selected)
+    response = api.get(PREFIX + "/products", params=[("categories", item) for item in selected])
+    assert {row["category"] for row in response.json()["listings"]} == set(selected)
+    assert (
+        api.get(PREFIX + "/products", params={"category": "tampon", "categories": selected}).status_code
+        == 422
+    )
+
+    free = recommendations(api, area, free_only=True, budget_input={"amount": "0", "currency": "USD"})
+    no_budget = recommendations(api, area)
+    assert free["free_only"] is True and free["budget_estimate"]["amount_crc"] == "0"
+    assert any(row["total_crc"] > 0 for row in no_budget["verify_first"] if row["total_crc"] is not None)
+    assert not free["over_budget"]
+    assert free["community"] or free["verify_first"] or free["matches"]
+    assert all(
+        row["total_crc"] == 0 for group in ("matches", "verify_first", "community") for row in free[group]
+    )
+    free_catalogue = api.get(PREFIX + "/products", params={"free_only": "true"}).json()["listings"]
+    assert free_catalogue and all(row["price_crc"] == 0 for row in free_catalogue)
+
+
+def test_multi_category_plan_retry_and_consent_stay_canonical(api, engine):
+    session = api.post(PREFIX + "/demo/session", json={"role": "consumer"}).json()["token"]
+    request = {
+        "client_request_id": str(uuid4()),
+        "preferences": {
+            "access_area": {"country": "CR", "locality_id": "3621607", "radius_km": 25},
+            "cost_basis": "one_pack",
+            "categories": ["tampon", "disposable_pad"],
+        },
+    }
+    header = {"Authorization": "Bearer " + session}
+    saved = api.post(PREFIX + "/plans", json=request, headers=header).json()
+    request["preferences"]["categories"].reverse()
+    retry = api.post(PREFIX + "/plans", json=request, headers=header)
+    assert retry.status_code == 201 and retry.json()["id"] == saved["id"]
+    receipt = api.post(
+        PREFIX + "/demand",
+        headers={"Authorization": "Bearer " + saved["token"]},
+        json={"plan_id": saved["id"], "consent": True},
+    )
+    assert receipt.status_code == 201
+    with Session(engine) as db:
+        signal = db.get(DemandSignal, receipt.json()["id"])
+        assert signal.region_id == "sample-santa-cruz" and signal.category == "either"
+        assert saved["preferences"]["categories"] == ["disposable_pad", "tampon"]
+
+
+def test_display_currency_is_independent_of_budget_and_preserves_original_currency(api, monkeypatch):
+    area = {"country": "CR", "locality_id": "3621607"}
+    budget = {"amount": "2000", "currency": "CRC"}
+    initial = recommendations(api, area, display_currency="USD", budget_input=budget)
+    assert initial["budget_estimate"]["currency"] == "CRC"
+    assert initial["display_price"]["currency"] == "USD"
+    assert Decimal(initial["display_price"]["rate_from_crc"]) > 0
+    assert all(item["listing"]["currency"] == "CRC" for item in initial["matches"])
+    assert initial["matches"] == recommendations(api, area, budget_input=budget)["matches"]
+
+    monkeypatch.setattr(discovery, "rates", lambda: {})
+    fallback = recommendations(
+        api, area, budget_input={"amount": "5", "currency": "USD"}, display_currency="USD"
+    )
+    assert fallback["budget_conversion_unavailable"] and fallback["budget_estimate"] is None
+    assert fallback["display_price"]["rate_from_crc"] is None
+    assert any(item["listing"]["price_crc"] for item in fallback["verify_first"])
+    result = api.get(PREFIX + "/products", params={"budget_amount": "5", "budget_currency": "USD"}).json()
+    assert result["budget_conversion_unavailable"] and result["listings"]
 
 
 @pytest.mark.parametrize(

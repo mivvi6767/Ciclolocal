@@ -1,4 +1,4 @@
-# Demo API v1 · contract 1.2.0
+# Demo API v1 · contract 1.3.0
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. Marketplace writes and real accounts are outside this demo.
 
@@ -11,6 +11,7 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 | POST /api/v1/demo/session | role | public in demo mode | Scoped demo session key |
 | GET /api/v1/products | Catalogue filters and optional regional and budget filters below | public in demo mode | Fictional regions, projected listings and next cursor |
 | POST /api/v1/localities/search | country, query | public in demo mode | Up to eight named public localities |
+| POST /api/v1/localities/reverse | country, latitude, longitude | public in demo mode | Approximate public locality or null |
 | POST /api/v1/chat | message | public in demo mode | Legacy fictional prompt extraction or manual fallback |
 | POST /api/v1/guide | message, optional product_context | public in demo mode | Localized guide cards, product context and mode |
 | POST /api/v1/recommendations | preferences | public in demo mode | Confirmed, over-budget, verify-first and community groups |
@@ -61,3 +62,11 @@ Pack affordability uses one retail pack in the current app or the whole number o
 Material comparison uses compatible weight or area units. Estimates include the requested amount and recorded freight, handling and screening charges. Proposals with multiple selected lots split the requested quantity across the lots, with fixed charges per lot. An incomplete estimate remains `null`. A sourcing opportunity must reference a reported cohort.
 
 Demand periods use Costa Rica calendar months. The API returns exact disjoint region/category buckets and supports a single period parameter. The browser filters returned rows without computing totals. Sample baselines and sealed releases are fixed snapshots. Groups below 10 requests are represented by suppressed placeholders with null counts. Reports carry no receipt IDs, plan IDs, raw requests or transcripts.
+
+## Consumer discovery in 1.3.0
+
+- POST `/localities/reverse` uses `LOCATION_PROVIDER=local`. It returns only names, a locality ID, and country for the nearest named place in the country within 15 km, or null. The client rounds a position before calling the endpoint and waits for the user to choose the suggested locality. The request body is transient. Locality IDs are application references. A future provider would map its own identifiers to the application catalogue and implement the same interface. Google Places is outside this release.
+- `coverage.distance_available` tells consumers whether locality coordinates are available. The client supplies its configurable default radius of 25 km for locality searches. Omitted `radius_km` retains the API's exact-locality behavior. Unresolved names use no invented distance or coverage. Country-only search remains available.
+- Recommendations and plan creation accept `categories`, an optional list of up to eight category codes, or the legacy `category`. Catalogue accepts `categories` as repeated query parameters. Results match any selected category. Preferences can also supply `reusability` for a reusable-only or disposable-only filter independent of category. Snapshot and retry canonicalization preserve existing clients. Consented multi-category plans contribute once to the broad `either` category.
+- `free_only` limits results to offers with a known applicable total of zero, including conditional offers clearly marked for verification. It accepts a zero or missing budget only. A blank or omitted budget leaves prices visible without an affordability decision. Catalogue budget ceilings otherwise continue to apply to current pack prices. Recommendations apply the budget to the payable total.
+- `display_currency` is separate from the budget. Responses with it include `display_price` giving the selected currency, decimal rate from CRC, reference date and source where available. Listings retain `currency: "CRC"` and their original amounts. A missing display conversion returns `rate_from_crc: null`. A missing budget conversion returns `budget_conversion_unavailable: true` and leaves original offers visible without applying the unavailable comparison. A free-only search can still use zero without an exchange rate.

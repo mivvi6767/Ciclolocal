@@ -43,7 +43,16 @@ def test_upgrade_from_0001_keeps_existing_listing_and_plan_contract(tmp_path, mo
             "quantity": 8,
         },
     ).model_dump(mode="json")
-    for field in ("category", "access_area", "budget_input", "cost_basis"):
+    for field in (
+        "category",
+        "access_area",
+        "budget_input",
+        "cost_basis",
+        "categories",
+        "reusability",
+        "free_only",
+        "display_currency",
+    ):
         request["preferences"].pop(field)
     snapshot = {
         "preferences": request["preferences"],

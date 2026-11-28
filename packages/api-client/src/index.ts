@@ -52,7 +52,8 @@ export function client(origin: string, language: Language) {
     catalog: (filters: CatalogueQuery = {}) => {
       const query = Object.entries(filters)
         .filter(([, value]) => value !== undefined)
-        .map(([name, value]) => encodeURIComponent(name) + "=" + encodeURIComponent(String(value)))
+        .flatMap(([name, value]) => (Array.isArray(value) ? value : [value])
+          .map((item) => encodeURIComponent(name) + "=" + encodeURIComponent(String(item))))
         .join("&");
       return get<API["Catalog"]>("/products" + (query ? "?" + query : ""));
     },
@@ -60,6 +61,7 @@ export function client(origin: string, language: Language) {
     recommend: (input: API["Preferences"]) => post<API["Recommendations"]>("/recommendations", input),
     assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),
     localities: (input: API["LocalitySearch"]) => post<API["PublicLocality"][]>("/localities/search", input),
+    reverseLocality: (input: API["LocalityReverse"]) => post<API["PublicLocality"] | null>("/localities/reverse", input),
     guide: (input: API["GuideRequest"]) => post<API["GuideResponse"]>("/guide", input),
     save: (input: API["ConsumerPlanRequest"], token: string) => post<API["ConsumerPlanCreated"]>("/plans", input, token),
     reopen: (key: AccessKey) => get<API["ConsumerPlan"]>("/plans" + byId(key.id), key.token.trim()),

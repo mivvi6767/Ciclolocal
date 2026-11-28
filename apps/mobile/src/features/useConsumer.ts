@@ -3,7 +3,7 @@ import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 import { type AccessKey, type API, type Language } from "@ciclolocal/api-client";
 import { apiFor, consumerSession, forgetDemo, initialLanguage, pinPlan, read, store } from "../api/demo";
-import { defaultArea } from "../domain/discovery";
+import { countryCurrency, defaultArea, defaultBudget } from "../domain/discovery";
 import { initialDraft, preferences, type Draft, type View } from "../domain/form";
 import { copy } from "../i18n/copy";
 import { inputError } from "../i18n/discovery";
@@ -123,8 +123,10 @@ export function useConsumer() {
       const region = catalog?.regions.find((entry) => entry.id === item.region_id);
       updateDraft({
         ...draft,
-        area: region ? { ...defaultArea, town: region.name + ", Guanacaste" } : draft.area,
-        category: item.category,
+        area: region ? { ...defaultArea, town: region.name + ", Guanacaste", radius: null } : draft.area,
+        budget: region && draft.area.country !== "CR" ? defaultBudget("CR") : draft.budget,
+        display_currency: region && draft.area.country !== "CR" ? countryCurrency("CR") : draft.display_currency,
+        categories: [item.category],
         product_preference: "either",
         absorbency: null,
         size: null,

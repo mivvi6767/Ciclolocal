@@ -11,10 +11,11 @@ function useCatalogue(language: Language) {
   const [activeQuery, setActiveQuery] = useState<CatalogueQuery | null>(null);
   const [data, setData] = useState<API["Catalog"] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [countryFallback, setCountryFallback] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
 
-  async function load(query: CatalogueQuery, append = false) {
+  async function load(query: CatalogueQuery, append = false, fallback = false) {
     const id = ++generation.current;
     setBusy(true);
     setError("");
@@ -25,6 +26,7 @@ function useCatalogue(language: Language) {
         ? { ...response, listings: [...previous.listings, ...response.listings] }
         : response);
       setActiveQuery(query);
+      if (!append) setCountryFallback(fallback);
     } catch (failure) {
       if (id === generation.current && failure instanceof Error) setError(failure.message);
     } finally {
@@ -38,10 +40,10 @@ function useCatalogue(language: Language) {
   }, []);
 
   return {
-    filters, setFilters, data, busy, error,
+    filters, setFilters, data, busy, error, countryFallback,
     search() {
       try {
-        void load(toCatalogueQuery(filters));
+        void load(toCatalogueQuery(filters), false, !!filters.area.town.trim() && !filters.area.locality);
       } catch (failure) {
         setError(inputError(language, failure, catalogueCopy(language).badBudget));
       }
@@ -54,8 +56,8 @@ function useCatalogue(language: Language) {
 
 export type CatalogueModel = ReturnType<typeof useCatalogue>;
 
-export function CatalogueFeature({ language, onPlan }: {
-  language: Language; onPlan: (item: API["Listing"]) => void;
+export function CatalogueFeature({ language, onPlan, onGuide }: {
+  language: Language; onPlan: (item: API["Listing"]) => void; onGuide: () => void;
 }) {
-  return <CatalogueView language={language} model={useCatalogue(language)} onPlan={onPlan} />;
+  return <CatalogueView language={language} model={useCatalogue(language)} onPlan={onPlan} onGuide={onGuide} />;
 }

@@ -60,7 +60,16 @@ def save_plan(
 ) -> tuple[SavedPlan, str]:
     request_data = request.model_dump(mode="json")
     if kind == "consumer":
-        for field in ("category", "access_area", "budget_input", "cost_basis"):
+        for field in (
+            "category",
+            "access_area",
+            "budget_input",
+            "cost_basis",
+            "categories",
+            "reusability",
+            "free_only",
+            "display_currency",
+        ):
             if request_data["preferences"].get(field) is None:
                 request_data["preferences"].pop(field, None)
     fingerprint = digest(json.dumps(request_data, sort_keys=True))

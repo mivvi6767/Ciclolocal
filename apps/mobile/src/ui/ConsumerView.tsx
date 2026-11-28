@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { currency } from "@ciclolocal/api-client";
 import { siteLink } from "../api/demo";
-import { productCategories } from "../domain/catalogue";
-import { localityName } from "../domain/discovery";
+import { countryCurrency, countryName, defaultBudget, localityName } from "../domain/discovery";
 import { CatalogueFeature } from "../features/CatalogueFeature";
 import type { Consumer } from "../features/useConsumer";
 import { copy, label } from "../i18n/copy";
@@ -12,13 +11,15 @@ import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
 import { Badge, Body, Button, Card, ChoiceGroup, Heading, Input, Status, styles as common } from "./primitives";
 import { Results } from "./Results";
-import { AreaFields, BudgetFields, countryName } from "./DiscoveryFields";
+import { AreaFields, BudgetFields, DisplayCurrencyField, DistanceField } from "./DiscoveryFields";
 import { GuideView } from "./GuideView";
+import { ProductChoices } from "./ProductChoices";
 
 const careOptions = ["yes", "no", "unknown"] as const;
 const deliveryOptions = ["local", "nearby", "delivery_only"] as const;
 const absorbencyOptions = ["unknown", "light", "moderate", "heavy"] as const;
 const sizeOptions = ["unknown", "regular", "long"] as const;
+const reuseOptions = ["either", "disposable", "reusable"] as const;
 
 export function ConsumerView({ model }: { model: Consumer }) {
   const { language, view, busy, error, notice } = model;
@@ -43,10 +44,12 @@ export function ConsumerView({ model }: { model: Consumer }) {
       {error && view === "plan" && <Status kind="error">{error}</Status>}
       {notice && <Status>{notice}</Status>}
       {view === "search" && <Search model={model} />}
-      {view === "catalogue" && <CatalogueFeature language={language} onPlan={model.planForListing} />}
+      {view === "catalogue" && <CatalogueFeature language={language} onPlan={model.planForListing}
+        onGuide={() => model.changeView("guide")} />}
       {view === "guide" && <GuideView key={language} language={language} model={model.guide} />}
       {view === "plan" && <Saved model={model} />}
       <View style={styles.footer}>
+        <Button secondary onPress={() => void Linking.openURL("https://sdgs.un.org/goals/goal6")}>{text.impact}</Button>
         <Button secondary onPress={() => void Linking.openURL("https://www.unicef.org/supply/menstrual-hygiene-products")}>{text.education}</Button>
         <Button secondary onPress={() => void Linking.openURL(siteLink(language))}>{text.site}</Button>
         <Button secondary disabled={!!busy} onPress={() => model.setResetting(!model.resetting)}>{text.reset}</Button>
@@ -66,6 +69,7 @@ function Search({ model }: { model: Consumer }) {
   const { language, draft, matches, busy } = model;
   const [extra, setExtra] = useState(false);
   const text = copy(language);
+  const discovery = discoveryCopy(language);
   function terms<T extends string>(items: readonly T[]) {
     return items.map((id) => ({ id, label: label(language, id) }));
   }
@@ -76,19 +80,37 @@ function Search({ model }: { model: Consumer }) {
       <View style={styles.context}><Badge>{text.demo}</Badge><Body muted>{text.sampleIntro}</Body></View>
     </View>
     <Card>
-      <Heading>{text.criteria}</Heading>
+      <Heading>{discovery.where}</Heading>
       <AreaFields language={language} value={draft.area} disabled={!!busy}
-        onChange={(area) => model.updateDraft({ ...draft, area })} />
+        onChange={(area) => model.updateDraft(area.country === draft.area.country ? { ...draft, area }
+          : { ...draft, area, budget: defaultBudget(area.country), display_currency: countryCurrency(area.country) })} />
+    </Card>
+    <Card>
+      <Heading>{discovery.budgetQuestion}</Heading>
       <BudgetFields language={language} value={draft.budget} disabled={!!busy}
+        country={draft.area.country}
         onChange={(budget) => model.updateDraft({ ...draft, budget })} />
-      <ChoiceGroup label={catalogueCopy(language).category}
-        value={draft.category ?? ""} disabled={!!busy}
-        options={[{ id: "", label: catalogueCopy(language).all }, ...terms(productCategories)]}
-        onChange={(category) => model.updateDraft({ ...draft, category: category || null })} />
+    </Card>
+    <Card>
+      <Heading>{discovery.chooseProducts}</Heading>
+      <ProductChoices language={language} selected={draft.categories ?? []} disabled={!!busy}
+        onChange={(categories) => model.updateDraft({ ...draft, categories })} />
       <View style={common.row}>
-        <Button secondary onPress={() => setExtra(!extra)}>{extra ? text.less : text.more}</Button>
+        <Button secondary disabled={!!busy} onPress={() => model.changeView("guide")}>{discovery.askGuide}</Button>
       </View>
-      {extra && <>
+    </Card>
+    <View style={common.row}>
+      <Button secondary expanded={extra} onPress={() => setExtra(!extra)}>{discovery.personalize}</Button>
+    </View>
+    {extra && <Card>
+        <DistanceField language={language} value={draft.area} disabled={!!busy}
+          onChange={(area) => model.updateDraft({ ...draft, area })} />
+        <DisplayCurrencyField language={language} country={draft.area.country} disabled={!!busy}
+          value={draft.display_currency ?? countryCurrency(draft.area.country)}
+          onChange={(display_currency) => model.updateDraft({ ...draft, display_currency })} />
+        <ChoiceGroup label={discovery.preference} value={draft.reusability ?? "either"} options={terms(reuseOptions)}
+          onChange={(value) => model.updateDraft({ ...draft, reusability: value === "either" ? undefined : value })}
+          disabled={!!busy} />
         <ChoiceGroup label={text.care} value={draft.care_access} options={terms(careOptions)}
           onChange={(care_access) => model.updateDraft({ ...draft, care_access })} disabled={!!busy} />
         <ChoiceGroup label={text.pickup} value={draft.pickup} options={terms(deliveryOptions)}
@@ -97,12 +119,12 @@ function Search({ model }: { model: Consumer }) {
           onChange={(item) => model.updateDraft({ ...draft, absorbency: item === "unknown" ? null : item })} disabled={!!busy} />
         <ChoiceGroup label={text.size} value={draft.size ?? "unknown"} options={terms(sizeOptions)}
           onChange={(item) => model.updateDraft({ ...draft, size: item === "unknown" ? null : item })} disabled={!!busy} />
-      </>}
-      {model.error && !matches && <Status kind="error">{model.error}</Status>}
-      <Button disabled={!!busy} onPress={model.match}>{busy === "match" ? text.matching : text.submit}</Button>
-    </Card>
+    </Card>}
+    {model.error && !matches && <Status kind="error">{model.error}</Status>}
+    <Button disabled={!!busy} onPress={model.match}>{busy === "match" ? text.matching : text.submit}</Button>
     {matches && <>
       <Results result={matches} language={language} />
+      {matches.outcome !== "matched" && matches.coverage?.anchor_region && <Body muted>{text.optionalGap}</Body>}
       {model.error && <Status kind="error">{model.error}</Status>}
       {matches.coverage?.status !== "ambiguous" && matches.coverage?.status !== "unverified" &&
         <Button disabled={!!busy} onPress={model.save}>{busy === "save" ? text.saving : text.save}</Button>}
@@ -118,6 +140,8 @@ function Saved({ model }: { model: Consumer }) {
   const place = coverage?.locality ? localityName(coverage.locality)
     : coverage ? countryName(coverage.country, language)
     : region?.name ?? plan?.preferences.region_id;
+  const products = plan?.preferences.categories?.map((category) => label(language, category)).join(", ")
+    || label(language, plan?.preferences.category ?? plan?.preferences.product_preference ?? "unsure");
   return <>
     <Heading primary>{text.plan}</Heading>
     {busy === "open" && <Status kind="busy">{text.loading}</Status>}
@@ -128,7 +152,7 @@ function Saved({ model }: { model: Consumer }) {
         <Body selectable>{text.planId} · {planKey.id}</Body>
         <Body selectable>{text.planKey} · {planKey.token}</Body>
         <Heading>{text.summary}</Heading>
-        <Body>{place} · {label(language, plan.preferences.category ?? plan.preferences.product_preference ?? "unsure")}</Body>
+        <Body>{place} · {products}</Body>
         {plan.preferences.budget_crc != null && <Body>{text.budget} · {currency(plan.preferences.budget_crc, language, text.unknown)}</Body>}
         {plan.preferences.quantity != null && <Body>{text.quantity} · {plan.preferences.quantity}</Body>}
       </Card>

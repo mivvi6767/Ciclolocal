@@ -1,11 +1,11 @@
 # Menstrual Access & Circular Supply Platform — Product Specification
 
-**Working name:** CicloLocal (provisional)  
-**Version:** 0.2 — Codex implementation baseline  
-**Date:** 2026-11-27  
-**Pilot:** Costa Rica; Guanacaste (Santa Cruz, Nicoya, Liberia) proposed, not validated  
-**Primary SDG:** 12 — Responsible Consumption and Production; Target 12.5  
-**Status:** Implementation baseline; not a deployed or validated service
+- **Working name** CicloLocal (provisional)
+- **Version** 0.3, consumer discovery and SDG direction
+- **Date** 2026-11-28
+- **Proposed pilot** Guanacaste, Costa Rica. Target localities still need validation.
+- **Primary SDG** 6 — Clean Water and Sanitation, Target 6.2
+- **Status** Local implementation baseline. Public deployment and pilot validation remain pending.
 
 ## 0. Instructions to Codex: initialize and build
 
@@ -36,13 +36,11 @@ The platform is initially an infrastructure provider, not a manufacturer, medica
 
 ## 3. SDG alignment
 
-**Target 12.5:** By 2030, substantially reduce waste generation through prevention, reduction, recycling and reuse.
+**Primary target 6.2** is equitable access to adequate sanitation and hygiene by 2030, including ending open defecation and addressing the needs of women, girls and people in vulnerable situations. CicloLocal contributes by exploring practical and affordable paths to menstrual hygiene. [UN Goal 6](https://sdgs.un.org/goals/goal6)
 
-Mechanisms: verified surplus material recovery, responsible sourcing, demand-led production and reusable product options where suitable. Indicator 12.5.1 is national recycling rate and tonnes of material recycled; platform metrics are project-level contributions, not measurements of that official indicator.
+The official indicator 6.2.1 measures population use of safely managed sanitation services and handwashing facilities with soap and water. CicloLocal evaluates its own workflows and could track product access through consented pilot research. Sample requests and fictional matches do not measure actual product access or the official indicator. [UN indicator metadata](https://unstats.un.org/sdgs/metadata/?Text=&Goal=6&Target=6.2)
 
-Secondary benefits: SDG 6 (hygiene), SDG 5 (gender equality), SDG 8 (decent work). The hackathon submission selects only SDG 12 / Target 12.5 as primary.
-
-Reference: https://sdgs.un.org/goals/goal12
+**Supporting target 12.5** concerns waste prevention, reduction, recycling and reuse. Responsible sourcing, documented surplus and suitable reusable products can support it. The demo does not measure national indicator 12.5.1 or validate waste reductions. Gender equality (SDG 5) and decent work (SDG 8) remain secondary considerations. [UN Goal 12](https://sdgs.un.org/goals/goal12)
 
 ## 4. Users and jobs to be done
 
@@ -88,9 +86,9 @@ Live payments, real health records, real-time supplier integrations, real textil
 ### 6.1 Consumer: find and save an access plan
 
 1. Open app; select language and sample mode.
-2. Specify locality (coarse region), budget in CRC, desired quantity and product preferences (disposable, reusable, either, or unsure).
-3. Optionally specify absorbency/size preferences, access to clean water, soap and private drying, and pickup/travel constraints. Allow skip and unknown.
-4. Match against sample listings; show price, quantity, location, verification date, availability status, suitability explanation and limitations.
+2. Choose a country and look up a city or town. Manual entry is available. Optional foreground device location proposes a nearby public locality for confirmation. Costa Rica is the pilot default.
+3. Choose a maximum budget in a country-appropriate currency, free options, or no preset budget. Choose any number of product categories or all options. Optional distance, price display currency, absorbency, size, care, reusability and access preferences stay collapsed.
+4. Compare one retail pack against the fictional catalogue. Display original price and currency, estimated conversion when available, quantity per pack, location, source, verification date, availability and conditions. Preserve the legacy requested-quantity API.
 5. If no affordable or appropriate match, show alternative product categories or community assistance; never invent availability.
 6. Save plan; return a plan ID and allow reopening on the phone. If save fails, retain draft and offer retry.
 7. Offer separate opt-in to contribute a minimal demand signal. Declining does not affect access. Do not retain chat transcript for analytics.
@@ -347,7 +345,7 @@ Sample source: team-generated fictional fixtures, not actual stock, suppliers or
 
 ## 12. UX / screens
 
-**Consumer app:** welcome/language → preferences or AI conversation → ranked options → access plan → saved plans; separate consent prompt. Provide low-bandwidth text-first experience and offline reviewed resources if feasible.
+**Consumer app:** language → location, budget and product interests → ranked options → access plan → saved plans. The guide is optional, as is the separate consent prompt. Advanced travel distance defaults to a configurable 25 km from a resolved settlement center. Understand it as a straight-line estimate. Keep manual fallback and low-bandwidth text-first access.
 
 **Website:** mission, evidence and SDG target, how it works, app launch link, limitations, demo mode and business dashboard.
 
@@ -368,7 +366,7 @@ The initial design is a provisional, functional shell. Do not embed a permanent 
 
 ## 13. Privacy, ethics and safety
 
-- Do not collect real personal, health, location or payment data in the hackathon demo.
+- Do not retain real personal, health, precise location or payment data in the hackathon demo. Type-ahead name queries are transient. The optional device action sends a rounded position only to suggest a public locality. It requires foreground permission and never writes coordinates to plans, analytics or logs. Country and public locality identifiers can be kept in a plan.
 - Use separate optional consent for analytics; minimize collection, provide deletion instructions and define retention before pilot.
 - No sale of personal menstrual data, no targeted health advertising, no individual manufacturer access.
 - No diagnosis, treatment or guaranteed product suitability. Provide reviewed education and refer health concerns to qualified local care.
@@ -440,11 +438,11 @@ Record actual observed results and evidence separately; none of these tests have
 
 ### Demo script
 
-A sample user in Santa Cruz cannot find an affordable preferred product. The app shows the honest access gap and saves a plan. The user optionally contributes a synthetic demand signal. A business dashboard shows the signal only as part of a sufficiently large cohort, then compares eligible sample material lots and saves a sourcing plan. Explain how this could reduce waste and improve access; do not imply an actual product was manufactured or delivered.
+A sample user in Santa Cruz cannot find an affordable preferred product. The app shows the access gap and saves a plan. The user optionally contributes a synthetic request. A business dashboard shows the request only as part of a sufficiently large cohort, then compares eligible sample lots and saves a sourcing proposal. Explain the potential contribution to menstrual hygiene access under Target 6.2 and the secondary waste-reduction benefit. Manufacturing and delivery remain outside the demo.
 
 ### Submission checklist
 
-- [ ] One team ID, project title, primary SDG 12 / target 12.5, locality and community.
+- [ ] One team ID, project title, primary SDG 6 / Target 6.2, locality and community.
 - [ ] Research table: official target/indicator, dated local evidence, affected people's views, current approaches, documented gap; separate assumptions.
 - [ ] Live mobile app URL and separate public website URL, demo access instructions.
 - [ ] Repository and exact version, README, sample fixtures and data dictionary.
@@ -465,7 +463,8 @@ A sample user in Santa Cruz cannot find an affordable preferred product. The app
 
 - KDubHacks — https://kdubhacks.com/
 - Uploaded *Hackathon — SDG Business Build Guide — Reference*, pp. 1–5, 10, 16–18 (requirements, target, testing and judging).
-- United Nations Goal 12 — https://sdgs.un.org/goals/goal12
+- United Nations Goal 6 (primary) — https://sdgs.un.org/goals/goal6
+- United Nations Goal 12 (supporting) — https://sdgs.un.org/goals/goal12
 - UN indicator metadata — https://unstats.un.org/sdgs/metadata/
 - UNICEF menstrual hygiene products — https://www.unicef.org/supply/menstrual-hygiene-products
 - UNICEF reusable pad technical specifications — https://www.unicef.org/supply/documents/technical-specifications-reusable-menstrual-pads
