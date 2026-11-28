@@ -1,0 +1,81 @@
+import type { components, paths } from "./schema";
+
+export type API = components["schemas"] & {
+  SourcingRequest: paths["/api/v1/sourcing"]["post"]["requestBody"]["content"]["application/json"];
+};
+export type Language = "es" | "en";
+export type AccessKey = { id: string; token: string };
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export function client(origin: string, language: Language) {
+  const unavailable = language === "es" ? "No pudimos conectar. Intenta de nuevo." : "Couldn’t connect. Try again.";
+
+  async function request<T>(path: string, options: { method?: string; token?: string; body?: unknown } = {}): Promise<T> {
+    const headers: Record<string, string> = { "Accept-Language": language };
+    if (options.token) headers.Authorization = "Bearer " + options.token;
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25_000);
+    try {
+      const result = await fetch(origin.replace(/\/$/, "") + "/api/v1" + path, {
+        headers,
+        method: options.method || "GET",
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        signal: controller.signal,
+      });
+      if (result.status === 204) return undefined as T;
+      const data = await result.json();
+      if (!result.ok) {
+        throw new ApiError(result.status, data.error?.code ?? "unavailable", data.error?.message ?? unavailable);
+      }
+      return data as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(0, "unavailable", unavailable);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const get = <T>(path: string, token?: string) => request<T>(path, { token });
+  const post = <T>(path: string, body: unknown, token?: string) => request<T>(path, { method: "POST", body, token });
+  const byId = (id: string) => "/" + encodeURIComponent(id.trim());
+  return {
+    catalog: () => get<API["Catalog"]>("/products"),
+    session: (role: API["SessionRequest"]["role"]) => post<API["SessionCreated"]>("/demo/session", { role }),
+    recommend: (input: API["Preferences"]) => post<API["Recommendations"]>("/recommendations", input),
+    assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),
+    save: (input: API["ConsumerPlanRequest"], token: string) => post<API["ConsumerPlanCreated"]>("/plans", input, token),
+    reopen: (key: AccessKey) => get<API["ConsumerPlan"]>("/plans" + byId(key.id), key.token.trim()),
+    contribute: (key: AccessKey) => post<API["DemandReceipt"]>("/demand", { plan_id: key.id, consent: true }, key.token),
+    withdraw: (id: string, token: string) => request<void>("/demand" + byId(id), { method: "DELETE", token }),
+    demand: (token: string, month?: string) => get<API["DemandReport"]>(
+      "/analytics/demand" + (month ? "?period=" + encodeURIComponent(month) : ""), token,
+    ),
+    materials: (token: string) => get<API["Material"][]>("/materials", token),
+    suppliers: (token: string) => get<API["Supplier"][]>("/suppliers", token),
+    source: (input: API["SourcingRequest"], token: string) => post<API["SourcingResult"]>("/sourcing", input, token),
+    saveSource: (input: API["ProductionPlanRequest"], token: string) =>
+      post<API["ProductionPlanCreated"]>("/production-plans", input, token),
+    reopenSource: (key: AccessKey) => get<API["ProductionPlan"]>("/production-plans" + byId(key.id), key.token.trim()),
+  };
+}
+
+export function currency(amount: number | string | null | undefined, language: Language, unknown: string) {
+  return amount == null ? unknown : new Intl.NumberFormat(language === "es" ? "es-CR" : "en-CR", {
+    style: "currency", currency: "CRC", maximumFractionDigits: 2,
+  }).format(Number(amount));
+}
+
+export function dateLabel(date: string | null | undefined, language: Language, unknown: string) {
+  if (!date) return unknown;
+  return new Intl.DateTimeFormat(language === "es" ? "es-CR" : "en-CR", {
+    dateStyle: "medium", timeZone: "America/Costa_Rica",
+  }).format(new Date(date.length === 10 ? date + "T12:00:00Z" : date));
+}

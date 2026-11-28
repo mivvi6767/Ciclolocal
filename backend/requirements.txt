@@ -1,0 +1,93 @@
+alembic==1.18.4
+    # via -r backend/requirements.in
+annotated-doc==0.0.7
+    # via fastapi
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via
+    #   httpx
+    #   openai
+    #   starlette
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+click==8.5.1
+    # via uvicorn
+colorama==0.4.6 ; sys_platform == 'win32'
+    # via tqdm
+distro==1.9.0
+    # via openai
+fastapi==0.135.1
+    # via -r backend/requirements.in
+greenlet==3.5.6 ; platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64'
+    # via sqlalchemy
+h11==0.16.0
+    # via
+    #   httpcore
+    #   uvicorn
+httpcore==1.0.9
+    # via httpx
+httpx==0.28.1
+    # via
+    #   -r backend/requirements.in
+    #   openai
+idna==3.20
+    # via
+    #   anyio
+    #   httpx
+jiter==0.19.0
+    # via openai
+mako==1.4.3
+    # via alembic
+markupsafe==3.0.4
+    # via mako
+openai==2.26.0
+    # via -r backend/requirements.in
+psycopg==3.3.3
+    # via -r backend/requirements.in
+psycopg-binary==3.3.3 ; implementation_name != 'pypy'
+    # via psycopg
+pydantic==2.14.4
+    # via
+    #   fastapi
+    #   openai
+    #   pydantic-settings
+pydantic-core==2.50.5
+    # via pydantic
+pydantic-settings==2.13.1
+    # via -r backend/requirements.in
+python-dotenv==1.2.4
+    # via pydantic-settings
+sniffio==1.3.1
+    # via openai
+sqlalchemy==2.0.48
+    # via
+    #   -r backend/requirements.in
+    #   alembic
+starlette==1.10.0
+    # via fastapi
+tqdm==4.70.1
+    # via openai
+typing-extensions==4.16.0
+    # via
+    #   alembic
+    #   anyio
+    #   fastapi
+    #   openai
+    #   pydantic
+    #   pydantic-core
+    #   sqlalchemy
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   fastapi
+    #   pydantic
+    #   pydantic-settings
+tzdata==2026.1
+    # via
+    #   -r backend/requirements.in
+    #   psycopg
+uvicorn==0.41.0
+    # via -r backend/requirements.in

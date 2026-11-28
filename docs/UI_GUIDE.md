@@ -1,0 +1,19 @@
+# UI guide
+
+The Expo and Next.js apps are independent, replaceable presentation layers. Route or entry files mount feature controllers, which hand typed values and callbacks to presentation. Server schemas, deterministic services and authorization live in `backend/app`.
+
+| Concern | Mobile | Web |
+| --- | --- | --- |
+| Thin entry | apps/mobile/index.ts and app/App.tsx | apps/web/app |
+| Controllers | apps/mobile/src/features/useConsumer.ts | apps/web/src/features/useBusiness.ts |
+| Pure form helpers | apps/mobile/src/domain/form.ts | apps/web/src/domain/sourcing.ts |
+| Transport and storage | apps/mobile/src/api/demo.ts | apps/web/src/api/demo.ts |
+| Voice and labels | apps/mobile/src/i18n/copy.ts | apps/web/src/i18n/copy.ts |
+| Tokens | apps/mobile/src/theme/tokens.ts | apps/web/src/theme/globals.css |
+| Primitives and composition | apps/mobile/src/ui | apps/web/src/ui |
+
+Change the accent, paper, text, focus, spacing and typography tokens in the respective theme. Web aliases map the CSS variables into Tailwind's semantic theme. Update layout and component variants in the UI directories. `SiteHeader` and the app header own the provisional wordmark. The shipped screens use no outside image or typeface requests.
+
+Keep programmatic names, accessible heading levels, live statuses, control focus and the meaning of unknown values when replacing a view. Phone layouts use wrapping controls and stacked results. Business tables have a keyboard-focusable scroll container. All actions preserve an explicit retry path. Keep recovery keys out of URLs.
+
+Run `npm run typecheck`, `npm run build` and the browser acceptance suite after replacing a token or view. See [observed test results](TEST_RESULTS.md) for the shipped check.

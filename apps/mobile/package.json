@@ -1,0 +1,23 @@
+{
+  "name": "@ciclolocal/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "dev": "expo start --web --port 8081",
+    "build": "expo export --platform web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ciclolocal/api-client": "0.1.0",
+    "@expo/metro-runtime": "~55.0.10",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "55.0.22",
+    "expo-crypto": "~55.0.14",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.6",
+    "react-native-web": "0.21.4"
+  },
+  "devDependencies": { "@types/react": "19.2.14" }
+}

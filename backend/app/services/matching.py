@@ -1,0 +1,123 @@
+from datetime import datetime
+
+from app.schemas import Listing, Preferences, ProductOption, Recommendations
+from app.services.catalog import age_status
+
+CATEGORIES = {"disposable": "disposable_pad", "reusable": "reusable_pad"}
+
+
+def assess(listing: Listing, preferences: Preferences, now: datetime, stale_days: int) -> ProductOption:
+    reasons = []
+    quantity = preferences.quantity
+    packs = None
+    if quantity is not None and listing.pack_quantity is not None:
+        packs = (quantity + listing.pack_quantity - 1) // listing.pack_quantity
+    total = packs * listing.price_crc if packs is not None and listing.price_crc is not None else None
+    verification = age_status(listing.verified_at, now, stale_days)
+    status = "available"
+    if verification == "outdated":
+        status = "outdated"
+    elif verification or listing.stock_units is None or packs is None:
+        status = "unknown"
+    elif listing.stock_units < packs * listing.pack_quantity:
+        status = "insufficient"
+    if verification:
+        reasons.append(verification)
+    if status != "available":
+        reasons.append(f"stock_{status}")
+    if listing.price_crc is None:
+        reasons.append("price_unknown")
+    if listing.pack_quantity is None or quantity is None:
+        reasons.append("quantity_unknown")
+    if preferences.budget_crc is None:
+        reasons.append("budget_unknown")
+    if listing.category == "reusable_pad":
+        reasons.append(
+            {
+                "yes": "care_available",
+                "no": "care_unavailable",
+                "unknown": "care_unknown",
+            }[preferences.care_access]
+        )
+    if preferences.pickup == "delivery_only" and listing.delivery is not True:
+        reasons.append("delivery_unknown")
+    if preferences.absorbency and listing.absorbency is None:
+        reasons.append("absorbency_unknown")
+    if preferences.size and listing.size is None:
+        reasons.append("size_unknown")
+    return ProductOption(
+        listing=listing,
+        packs_required=packs,
+        total_crc=total,
+        stock_status=status,
+        reasons=reasons,
+    )
+
+
+def recommend(
+    listings: list[Listing],
+    preferences: Preferences,
+    now: datetime,
+    stale_days: int,
+) -> Recommendations:
+    confirmed, over_budget, verify_first, community = [], [], [], []
+    categories = set()
+    selected = CATEGORIES.get(preferences.product_preference)
+    for listing in listings:
+        if preferences.pickup != "nearby" and listing.region_id != preferences.region_id:
+            continue
+        if preferences.pickup == "delivery_only" and listing.delivery is False:
+            continue
+        if listing.category == "reusable_pad" and preferences.care_access == "no":
+            continue
+        if preferences.absorbency and listing.absorbency not in (None, preferences.absorbency):
+            continue
+        if preferences.size and listing.size not in (None, preferences.size):
+            continue
+        option = assess(listing, preferences, now, stale_days)
+        if listing.access_type != "retail":
+            community.append(option)
+        if selected and listing.category != selected:
+            if option.stock_status == "available" and option.total_crc is not None:
+                categories.add(listing.category)
+            continue
+
+        if option.stock_status == "insufficient":
+            verify_first.append(option)
+            continue
+        if (
+            option.total_crc is not None
+            and preferences.budget_crc is not None
+            and option.total_crc > preferences.budget_crc
+        ):
+            option.reasons.append("over_budget")
+            over_budget.append(option)
+        elif option.stock_status == "available" and len(set(option.reasons) - {"care_available"}) == 0:
+            option.reasons.append("budget_fit")
+            confirmed.append(option)
+        else:
+            verify_first.append(option)
+
+    def rank(option: ProductOption):
+        return (
+            option.listing.region_id != preferences.region_id,
+            option.total_crc is None,
+            option.total_crc if option.total_crc is not None else 0,
+            option.listing.id,
+        )
+
+    outcome = "unmatched"
+    if confirmed:
+        outcome = "matched"
+    elif any(option.stock_status != "insufficient" for option in verify_first):
+        outcome = "uncertain"
+
+    shown = {option.listing.id for option in confirmed + over_budget + verify_first}
+    return Recommendations(
+        matches=sorted(confirmed, key=rank),
+        over_budget=sorted(over_budget, key=rank),
+        verify_first=sorted(verify_first, key=rank),
+        community=sorted((item for item in community if item.listing.id not in shown), key=rank),
+        alternatives=sorted(categories),
+        outcome=outcome,
+    )

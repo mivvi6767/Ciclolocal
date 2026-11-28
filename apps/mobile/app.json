@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "CicloLocal",
+    "slug": "ciclolocal",
+    "version": "0.1.0",
+    "android": { "package": "org.ciclolocal.demo" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

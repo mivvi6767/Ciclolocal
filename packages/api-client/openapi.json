@@ -1,0 +1,2515 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CicloLocal Demo API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/session": {
+      "post": {
+        "summary": "Demo Session",
+        "operationId": "demo_session_api_v1_demo_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "summary": "Products",
+        "operationId": "products_api_v1_products_get",
+        "parameters": [
+          {
+            "name": "region_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "sample-santa-cruz",
+                    "sample-nicoya",
+                    "sample-liberia"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "disposable_pad",
+                    "reusable_pad",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat": {
+      "post": {
+        "summary": "Chat",
+        "operationId": "chat_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recommendations": {
+      "post": {
+        "summary": "Recommendations",
+        "operationId": "recommendations_api_v1_recommendations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendations"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans": {
+      "post": {
+        "summary": "Create Plan",
+        "operationId": "create_plan_api_v1_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsumerPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumerPlanCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans/{plan_id}": {
+      "get": {
+        "summary": "Get Plan",
+        "operationId": "get_plan_api_v1_plans__plan_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumerPlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand": {
+      "post": {
+        "summary": "Contribute",
+        "operationId": "contribute_api_v1_demand_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandReceipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demand/{signal_id}": {
+      "delete": {
+        "summary": "Withdraw",
+        "operationId": "withdraw_api_v1_demand__signal_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "signal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Signal Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/demand": {
+      "get": {
+        "summary": "Analytics",
+        "operationId": "analytics_api_v1_analytics_demand_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/materials": {
+      "get": {
+        "summary": "Materials",
+        "operationId": "materials_api_v1_materials_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "absorbent_core",
+                    "skin_contact",
+                    "barrier"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Material"
+                  },
+                  "title": "Response Materials Api V1 Materials Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/suppliers": {
+      "get": {
+        "summary": "Suppliers",
+        "operationId": "suppliers_api_v1_suppliers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "region_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "sample-santa-cruz",
+                    "sample-nicoya",
+                    "sample-liberia"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Supplier"
+                  },
+                  "title": "Response Suppliers Api V1 Suppliers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sourcing": {
+      "post": {
+        "summary": "Source",
+        "operationId": "source_api_v1_sourcing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourcingRequest-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcingResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/production-plans": {
+      "post": {
+        "summary": "Create Plan",
+        "operationId": "create_plan_api_v1_production_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductionPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionPlanCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/production-plans/{plan_id}": {
+      "get": {
+        "summary": "Get Plan",
+        "operationId": "get_plan_api_v1_production_plans__plan_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionPlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Catalog": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            },
+            "type": "array",
+            "title": "Listings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "regions",
+          "listings"
+        ],
+        "title": "Catalog"
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatResult": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "extracted",
+              "manual"
+            ],
+            "title": "Status"
+          },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Extraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "ChatResult"
+      },
+      "ConsumerPlan": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Recommendations"
+          },
+          "demand_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "preferences",
+          "result"
+        ],
+        "title": "ConsumerPlan"
+      },
+      "ConsumerPlanCreated": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Recommendations"
+          },
+          "demand_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Id"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "preferences",
+          "result",
+          "token"
+        ],
+        "title": "ConsumerPlanCreated"
+      },
+      "ConsumerPlanRequest": {
+        "properties": {
+          "client_request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Request Id"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client_request_id",
+          "preferences"
+        ],
+        "title": "ConsumerPlanRequest"
+      },
+      "DemandBucket": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "region_id": {
+            "type": "string",
+            "enum": [
+              "sample-santa-cruz",
+              "sample-nicoya",
+              "sample-liberia"
+            ],
+            "title": "Region Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "other",
+              "either",
+              "unsure"
+            ],
+            "title": "Category"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "suppressed"
+            ],
+            "title": "Status"
+          },
+          "requests": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requests"
+          },
+          "matched": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched"
+          },
+          "unmatched": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmatched"
+          },
+          "known_outcomes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Outcomes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region_id",
+          "category",
+          "period",
+          "status"
+        ],
+        "title": "DemandBucket"
+      },
+      "DemandReceipt": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "DemandReceipt"
+      },
+      "DemandReport": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "periods": {
+            "items": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+            },
+            "type": "array",
+            "title": "Periods"
+          },
+          "start_date": {
+            "type": "string",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date"
+          },
+          "minimum_cohort": {
+            "type": "integer",
+            "title": "Minimum Cohort"
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "synthetic_baseline",
+              "published_sample",
+              "none"
+            ],
+            "title": "Coverage"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/DemandBucket"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "periods",
+          "start_date",
+          "end_date",
+          "minimum_cohort",
+          "coverage",
+          "groups"
+        ],
+        "title": "DemandReport"
+      },
+      "DemandRequest": {
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Id"
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan_id",
+          "consent"
+        ],
+        "title": "DemandRequest"
+      },
+      "Extraction": {
+        "properties": {
+          "product_preference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable",
+                  "reusable",
+                  "either",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Preference"
+          },
+          "budget_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Crc"
+          },
+          "region_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sample-santa-cruz",
+                  "sample-nicoya",
+                  "sample-liberia"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Id"
+          },
+          "care_access": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Care Access"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "clarifying_question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "region",
+                  "budget",
+                  "quantity",
+                  "preference",
+                  "care"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarifying Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product_preference",
+          "budget_crc",
+          "region_id",
+          "care_access",
+          "quantity",
+          "clarifying_question"
+        ],
+        "title": "Extraction"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Listing": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "region_id": {
+            "type": "string",
+            "enum": [
+              "sample-santa-cruz",
+              "sample-nicoya",
+              "sample-liberia"
+            ],
+            "title": "Region Id"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "price_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Crc"
+          },
+          "pack_quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Quantity"
+          },
+          "stock_units": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Units"
+          },
+          "access_type": {
+            "type": "string",
+            "enum": [
+              "retail",
+              "subsidized",
+              "donated"
+            ],
+            "title": "Access Type"
+          },
+          "absorbency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "moderate",
+                  "heavy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absorbency"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regular",
+                  "long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "product_id",
+          "name",
+          "category",
+          "region_id",
+          "location",
+          "price_crc",
+          "pack_quantity",
+          "stock_units",
+          "access_type",
+          "absorbency",
+          "size",
+          "delivery",
+          "verified_at",
+          "source"
+        ],
+        "title": "Listing"
+      },
+      "LocalText": {
+        "properties": {
+          "es": {
+            "type": "string",
+            "title": "Es"
+          },
+          "en": {
+            "type": "string",
+            "title": "En"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "es",
+          "en"
+        ],
+        "title": "LocalText"
+      },
+      "Material": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "supplier_id": {
+            "type": "string",
+            "title": "Supplier Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "composition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composition"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "absorbent_core",
+                  "skin_contact",
+                  "barrier"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "new",
+              "pre_consumer_surplus",
+              "recycled",
+              "unknown"
+            ],
+            "title": "Origin"
+          },
+          "review_status": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "pending",
+              "rejected"
+            ],
+            "title": "Review Status"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "g",
+                  "kg",
+                  "cm2",
+                  "m2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "unit_price_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Crc"
+          },
+          "transport_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Crc"
+          },
+          "handling_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handling Crc"
+          },
+          "screening_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Crc"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "supplier_id",
+          "name",
+          "composition",
+          "role",
+          "origin",
+          "review_status",
+          "quantity",
+          "unit",
+          "unit_price_crc",
+          "transport_crc",
+          "handling_crc",
+          "screening_crc",
+          "verified_at",
+          "source"
+        ],
+        "title": "Material"
+      },
+      "MaterialOption": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "lot": {
+            "$ref": "#/components/schemas/Material"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Supplier"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "cm2",
+              "m2"
+            ],
+            "title": "Unit"
+          },
+          "unit_price_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Crc"
+          },
+          "material_cost_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Cost Crc"
+          },
+          "estimated_cost_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Crc"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "verify_first",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "budget_status": {
+            "type": "string",
+            "enum": [
+              "within",
+              "over",
+              "unknown"
+            ],
+            "title": "Budget Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lot",
+          "supplier",
+          "quantity",
+          "unit",
+          "unit_price_crc",
+          "material_cost_crc",
+          "estimated_cost_crc",
+          "status",
+          "budget_status",
+          "reasons"
+        ],
+        "title": "MaterialOption"
+      },
+      "Opportunity": {
+        "properties": {
+          "region_id": {
+            "type": "string",
+            "enum": [
+              "sample-santa-cruz",
+              "sample-nicoya",
+              "sample-liberia"
+            ],
+            "title": "Region Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "production_quantity": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Production Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region_id",
+          "category",
+          "period",
+          "production_quantity"
+        ],
+        "title": "Opportunity"
+      },
+      "Preferences": {
+        "properties": {
+          "region_id": {
+            "type": "string",
+            "enum": [
+              "sample-santa-cruz",
+              "sample-nicoya",
+              "sample-liberia"
+            ],
+            "title": "Region Id"
+          },
+          "product_preference": {
+            "type": "string",
+            "enum": [
+              "disposable",
+              "reusable",
+              "either",
+              "unsure"
+            ],
+            "title": "Product Preference",
+            "default": "unsure"
+          },
+          "budget_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Crc"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "care_access": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ],
+            "title": "Care Access",
+            "default": "unknown"
+          },
+          "absorbency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "moderate",
+                  "heavy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absorbency"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regular",
+                  "long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "pickup": {
+            "type": "string",
+            "enum": [
+              "local",
+              "nearby",
+              "delivery_only"
+            ],
+            "title": "Pickup",
+            "default": "local"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region_id"
+        ],
+        "title": "Preferences"
+      },
+      "ProductOption": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "listing": {
+            "$ref": "#/components/schemas/Listing"
+          },
+          "packs_required": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packs Required"
+          },
+          "total_crc": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Crc"
+          },
+          "stock_status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "insufficient",
+              "unknown",
+              "outdated"
+            ],
+            "title": "Stock Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "listing",
+          "packs_required",
+          "total_crc",
+          "stock_status",
+          "reasons"
+        ],
+        "title": "ProductOption"
+      },
+      "ProductionPlan": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "request": {
+            "$ref": "#/components/schemas/SourcingRequest-Output"
+          },
+          "lot_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lot Ids"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOption"
+            },
+            "type": "array",
+            "title": "Lots"
+          },
+          "estimated_cost_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Crc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "request",
+          "lot_ids",
+          "lots",
+          "estimated_cost_crc"
+        ],
+        "title": "ProductionPlan"
+      },
+      "ProductionPlanCreated": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "request": {
+            "$ref": "#/components/schemas/SourcingRequest-Output"
+          },
+          "lot_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lot Ids"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOption"
+            },
+            "type": "array",
+            "title": "Lots"
+          },
+          "estimated_cost_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Crc"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "request",
+          "lot_ids",
+          "lots",
+          "estimated_cost_crc",
+          "token"
+        ],
+        "title": "ProductionPlanCreated"
+      },
+      "ProductionPlanRequest": {
+        "properties": {
+          "opportunity": {
+            "$ref": "#/components/schemas/Opportunity"
+          },
+          "material_role": {
+            "type": "string",
+            "enum": [
+              "absorbent_core",
+              "skin_contact",
+              "barrier"
+            ],
+            "title": "Material Role"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "cm2",
+              "m2"
+            ],
+            "title": "Unit"
+          },
+          "budget_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Crc"
+          },
+          "client_request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Request Id"
+          },
+          "lot_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Lot Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opportunity",
+          "material_role",
+          "quantity",
+          "unit",
+          "client_request_id",
+          "lot_ids"
+        ],
+        "title": "ProductionPlanRequest"
+      },
+      "Recommendations": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "type": "array",
+            "title": "Matches"
+          },
+          "over_budget": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "type": "array",
+            "title": "Over Budget"
+          },
+          "verify_first": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "type": "array",
+            "title": "Verify First"
+          },
+          "community": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "type": "array",
+            "title": "Community"
+          },
+          "alternatives": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "disposable_pad",
+                "reusable_pad",
+                "other"
+              ]
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "unmatched",
+              "uncertain"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matches",
+          "over_budget",
+          "verify_first",
+          "community",
+          "alternatives",
+          "outcome"
+        ],
+        "title": "Recommendations"
+      },
+      "Region": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "enum": [
+              "sample-santa-cruz",
+              "sample-nicoya",
+              "sample-liberia"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Region"
+      },
+      "SessionCreated": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "consumer",
+              "business"
+            ],
+            "title": "Role"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "token"
+        ],
+        "title": "SessionCreated"
+      },
+      "SessionRequest": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "consumer",
+              "business"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "SessionRequest"
+      },
+      "SourcingRequest-Input": {
+        "properties": {
+          "opportunity": {
+            "$ref": "#/components/schemas/Opportunity"
+          },
+          "material_role": {
+            "type": "string",
+            "enum": [
+              "absorbent_core",
+              "skin_contact",
+              "barrier"
+            ],
+            "title": "Material Role"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "cm2",
+              "m2"
+            ],
+            "title": "Unit"
+          },
+          "budget_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Crc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opportunity",
+          "material_role",
+          "quantity",
+          "unit"
+        ],
+        "title": "SourcingRequest"
+      },
+      "SourcingRequest-Output": {
+        "properties": {
+          "opportunity": {
+            "$ref": "#/components/schemas/Opportunity"
+          },
+          "material_role": {
+            "type": "string",
+            "enum": [
+              "absorbent_core",
+              "skin_contact",
+              "barrier"
+            ],
+            "title": "Material Role"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "cm2",
+              "m2"
+            ],
+            "title": "Unit"
+          },
+          "budget_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Crc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "opportunity",
+          "material_role",
+          "quantity",
+          "unit"
+        ],
+        "title": "SourcingRequest"
+      },
+      "SourcingResult": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "eligible": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOption"
+            },
+            "type": "array",
+            "title": "Eligible"
+          },
+          "verify_first": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOption"
+            },
+            "type": "array",
+            "title": "Verify First"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOption"
+            },
+            "type": "array",
+            "title": "Excluded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "eligible",
+          "verify_first",
+          "excluded"
+        ],
+        "title": "SourcingResult"
+      },
+      "Supplier": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "region_id": {
+            "type": "string",
+            "enum": [
+              "sample-santa-cruz",
+              "sample-nicoya",
+              "sample-liberia"
+            ],
+            "title": "Region Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "region_id",
+          "source"
+        ],
+        "title": "Supplier"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

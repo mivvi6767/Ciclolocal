@@ -1,0 +1,21 @@
+{
+  "name": "ciclolocal",
+  "private": true,
+  "engines": { "node": ">=22.13 <23" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:web": "npm run dev -w @ciclolocal/web",
+    "dev:mobile": "npm run dev -w @ciclolocal/mobile",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "api:types": "openapi-typescript packages/api-client/openapi.json -o packages/api-client/src/schema.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.19.11",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

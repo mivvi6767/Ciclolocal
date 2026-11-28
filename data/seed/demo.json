@@ -1,0 +1,483 @@
+{
+  "regions": [
+    {
+      "id": "sample-santa-cruz",
+      "name": "Santa Cruz"
+    },
+    {
+      "id": "sample-nicoya",
+      "name": "Nicoya"
+    },
+    {
+      "id": "sample-liberia",
+      "name": "Liberia"
+    }
+  ],
+  "listings": [
+    {
+      "id": "sample-sc-daily",
+      "product_id": "product-sc-daily",
+      "name": {
+        "es": "Toallas de uso diario",
+        "en": "Everyday pads"
+      },
+      "category": "disposable_pad",
+      "region_id": "sample-santa-cruz",
+      "location": {
+        "es": "Punto Ceiba · punto ficticio",
+        "en": "Punto Ceiba · fictional pickup point"
+      },
+      "price_crc": 1750,
+      "pack_quantity": 8,
+      "stock_units": 64,
+      "access_type": "retail",
+      "absorbency": "moderate",
+      "size": "regular",
+      "delivery": true,
+      "verified_days_ago": 2,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-sc-long",
+      "product_id": "product-sc-long",
+      "name": {
+        "es": "Toallas largas",
+        "en": "Long pads"
+      },
+      "category": "disposable_pad",
+      "region_id": "sample-santa-cruz",
+      "location": {
+        "es": "Punto Ceiba · punto ficticio",
+        "en": "Punto Ceiba · fictional pickup point"
+      },
+      "price_crc": 2400,
+      "pack_quantity": 10,
+      "stock_units": 40,
+      "access_type": "retail",
+      "absorbency": "heavy",
+      "size": "long",
+      "delivery": false,
+      "verified_days_ago": 40,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-sc-reusable",
+      "product_id": "product-sc-reusable",
+      "name": {
+        "es": "Toallas reutilizables de tela",
+        "en": "Reusable cloth pads"
+      },
+      "category": "reusable_pad",
+      "region_id": "sample-santa-cruz",
+      "location": {
+        "es": "Taller Guaria · punto ficticio",
+        "en": "Taller Guaria · fictional pickup point"
+      },
+      "price_crc": 3300,
+      "pack_quantity": 4,
+      "stock_units": 32,
+      "access_type": "retail",
+      "absorbency": "moderate",
+      "size": "regular",
+      "delivery": false,
+      "verified_days_ago": 2,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-sc-community",
+      "product_id": "product-sc-community",
+      "name": {
+        "es": "Consulta de apoyo comunitario",
+        "en": "Community support inquiry"
+      },
+      "category": "other",
+      "region_id": "sample-santa-cruz",
+      "location": {
+        "es": "Red Níspero · punto ficticio",
+        "en": "Red Níspero · fictional pickup point"
+      },
+      "price_crc": null,
+      "pack_quantity": null,
+      "stock_units": null,
+      "access_type": "subsidized",
+      "absorbency": null,
+      "size": null,
+      "delivery": null,
+      "verified_days_ago": null,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-ni-reusable",
+      "product_id": "product-ni-reusable",
+      "name": {
+        "es": "Toallas reutilizables de algodón",
+        "en": "Reusable cotton pads"
+      },
+      "category": "reusable_pad",
+      "region_id": "sample-nicoya",
+      "location": {
+        "es": "Taller Roble · punto ficticio",
+        "en": "Taller Roble · fictional pickup point"
+      },
+      "price_crc": 2900,
+      "pack_quantity": 4,
+      "stock_units": 24,
+      "access_type": "retail",
+      "absorbency": "moderate",
+      "size": "regular",
+      "delivery": true,
+      "verified_days_ago": 2,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-ni-disposable",
+      "product_id": "product-ni-disposable",
+      "name": {
+        "es": "Toallas desechables regulares",
+        "en": "Regular disposable pads"
+      },
+      "category": "disposable_pad",
+      "region_id": "sample-nicoya",
+      "location": {
+        "es": "Punto Roble · punto ficticio",
+        "en": "Punto Roble · fictional pickup point"
+      },
+      "price_crc": null,
+      "pack_quantity": 8,
+      "stock_units": null,
+      "access_type": "retail",
+      "absorbency": "moderate",
+      "size": "regular",
+      "delivery": false,
+      "verified_days_ago": 4,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-li-disposable",
+      "product_id": "product-li-disposable",
+      "name": {
+        "es": "Toallas desechables regulares",
+        "en": "Regular disposable pads"
+      },
+      "category": "disposable_pad",
+      "region_id": "sample-liberia",
+      "location": {
+        "es": "Punto Madroño · punto ficticio",
+        "en": "Punto Madroño · fictional pickup point"
+      },
+      "price_crc": 1500,
+      "pack_quantity": 8,
+      "stock_units": 0,
+      "access_type": "retail",
+      "absorbency": "moderate",
+      "size": "regular",
+      "delivery": false,
+      "verified_days_ago": 2,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-li-community",
+      "product_id": "product-li-community",
+      "name": {
+        "es": "Paquete comunitario de toallas",
+        "en": "Community pad pack"
+      },
+      "category": "disposable_pad",
+      "region_id": "sample-liberia",
+      "location": {
+        "es": "Red Vainillo · punto ficticio",
+        "en": "Red Vainillo · fictional pickup point"
+      },
+      "price_crc": 0,
+      "pack_quantity": 8,
+      "stock_units": 24,
+      "access_type": "donated",
+      "absorbency": "moderate",
+      "size": "regular",
+      "delivery": false,
+      "verified_days_ago": 1,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-li-reusable",
+      "product_id": "product-li-reusable",
+      "name": {
+        "es": "Toallas reutilizables largas",
+        "en": "Long reusable pads"
+      },
+      "category": "reusable_pad",
+      "region_id": "sample-liberia",
+      "location": {
+        "es": "Taller Vainillo · punto ficticio",
+        "en": "Taller Vainillo · fictional pickup point"
+      },
+      "price_crc": 3500,
+      "pack_quantity": 3,
+      "stock_units": 9,
+      "access_type": "retail",
+      "absorbency": "heavy",
+      "size": "long",
+      "delivery": false,
+      "verified_days_ago": null,
+      "source": "fictional-fixture-v1"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "sample-roble",
+      "name": "Textiles Roble (demo)",
+      "region_id": "sample-nicoya",
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-ceiba",
+      "name": "Fibras Ceiba (demo)",
+      "region_id": "sample-santa-cruz",
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-madrono",
+      "name": "Insumos Madroño (demo)",
+      "region_id": "sample-liberia",
+      "source": "fictional-fixture-v1"
+    }
+  ],
+  "lots": [
+    {
+      "id": "sample-cotton-offcuts",
+      "supplier_id": "sample-roble",
+      "name": {
+        "es": "Recortes de algodón",
+        "en": "Cotton offcuts"
+      },
+      "composition": "100% cotton",
+      "role": "absorbent_core",
+      "origin": "pre_consumer_surplus",
+      "review_status": "eligible",
+      "quantity": "25",
+      "unit": "kg",
+      "unit_price_crc": "1800",
+      "transport_crc": "1600",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 3,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-new-cotton",
+      "supplier_id": "sample-ceiba",
+      "name": {
+        "es": "Algodón nuevo",
+        "en": "New cotton"
+      },
+      "composition": "100% cotton",
+      "role": "absorbent_core",
+      "origin": "new",
+      "review_status": "eligible",
+      "quantity": "70",
+      "unit": "kg",
+      "unit_price_crc": "2300",
+      "transport_crc": "2100",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 3,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-surplus-roll",
+      "supplier_id": "sample-madrono",
+      "name": {
+        "es": "Excedente de algodón sin flete cotizado",
+        "en": "Cotton surplus with freight unquoted"
+      },
+      "composition": "100% cotton",
+      "role": "absorbent_core",
+      "origin": "pre_consumer_surplus",
+      "review_status": "eligible",
+      "quantity": "25",
+      "unit": "kg",
+      "unit_price_crc": "1800",
+      "transport_crc": null,
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 3,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-unknown-mix",
+      "supplier_id": "sample-ceiba",
+      "name": {
+        "es": "Mezcla de composición desconocida",
+        "en": "Unknown fibre blend"
+      },
+      "composition": null,
+      "role": "absorbent_core",
+      "origin": "unknown",
+      "review_status": "pending",
+      "quantity": "25",
+      "unit": "kg",
+      "unit_price_crc": null,
+      "transport_crc": "1600",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": null,
+      "source": null
+    },
+    {
+      "id": "sample-rejected-textile",
+      "supplier_id": "sample-madrono",
+      "name": {
+        "es": "Textil recuperado sin trazabilidad",
+        "en": "Recovered textile without traceability"
+      },
+      "composition": null,
+      "role": "absorbent_core",
+      "origin": "recycled",
+      "review_status": "rejected",
+      "quantity": "12",
+      "unit": "kg",
+      "unit_price_crc": "1800",
+      "transport_crc": "1600",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 3,
+      "source": null
+    },
+    {
+      "id": "sample-stale-cotton",
+      "supplier_id": "sample-roble",
+      "name": {
+        "es": "Recortes con cotización vencida",
+        "en": "Offcuts with outdated quote"
+      },
+      "composition": "100% cotton",
+      "role": "absorbent_core",
+      "origin": "pre_consumer_surplus",
+      "review_status": "eligible",
+      "quantity": "25",
+      "unit": "kg",
+      "unit_price_crc": "1800",
+      "transport_crc": "1600",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 45,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-barrier",
+      "supplier_id": "sample-ceiba",
+      "name": {
+        "es": "Tela de barrera",
+        "en": "Barrier fabric"
+      },
+      "composition": "Polyurethane laminated polyester",
+      "role": "barrier",
+      "origin": "new",
+      "review_status": "eligible",
+      "quantity": "24",
+      "unit": "m2",
+      "unit_price_crc": "3000",
+      "transport_crc": "1600",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 3,
+      "source": "fictional-fixture-v1"
+    },
+    {
+      "id": "sample-contact",
+      "supplier_id": "sample-roble",
+      "name": {
+        "es": "Algodón para capa de contacto",
+        "en": "Cotton for contact layer"
+      },
+      "composition": "100% cotton",
+      "role": "skin_contact",
+      "origin": "pre_consumer_surplus",
+      "review_status": "eligible",
+      "quantity": "18",
+      "unit": "m2",
+      "unit_price_crc": "1800",
+      "transport_crc": "1600",
+      "handling_crc": "400",
+      "screening_crc": "500",
+      "verified_days_ago": 3,
+      "source": "fictional-fixture-v1"
+    }
+  ],
+  "baseline": [
+    {
+      "months_ago": 0,
+      "groups": [
+        {
+          "region_id": "sample-santa-cruz",
+          "category": "disposable_pad",
+          "requests": 24,
+          "matched": 14,
+          "unmatched": 8,
+          "known_outcomes": 22
+        },
+        {
+          "region_id": "sample-santa-cruz",
+          "category": "reusable_pad",
+          "requests": 16,
+          "matched": 10,
+          "unmatched": 5,
+          "known_outcomes": 15
+        },
+        {
+          "region_id": "sample-nicoya",
+          "category": "reusable_pad",
+          "requests": 19,
+          "matched": 11,
+          "unmatched": 7,
+          "known_outcomes": 18
+        },
+        {
+          "region_id": "sample-liberia",
+          "category": "disposable_pad",
+          "requests": 12,
+          "matched": 7,
+          "unmatched": 4,
+          "known_outcomes": 11
+        },
+        {
+          "region_id": "sample-liberia",
+          "category": "reusable_pad",
+          "requests": 6,
+          "matched": 3,
+          "unmatched": 2,
+          "known_outcomes": 5
+        },
+        {
+          "region_id": "sample-santa-cruz",
+          "category": "either",
+          "requests": 11,
+          "matched": 6,
+          "unmatched": 4,
+          "known_outcomes": 10
+        }
+      ]
+    },
+    {
+      "months_ago": 1,
+      "groups": [
+        {
+          "region_id": "sample-santa-cruz",
+          "category": "disposable_pad",
+          "requests": 15,
+          "matched": 8,
+          "unmatched": 6,
+          "known_outcomes": 14
+        },
+        {
+          "region_id": "sample-nicoya",
+          "category": "reusable_pad",
+          "requests": 11,
+          "matched": 5,
+          "unmatched": 4,
+          "known_outcomes": 9
+        }
+      ]
+    }
+  ]
+}
