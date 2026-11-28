@@ -6,6 +6,8 @@ The homepages at `/` and `/en/` share the same landing view and render the corre
 
 The business dashboard uses shared components at `/negocios/` and `/en/business/`. Its language link opens the corresponding dashboard route. Both routes use the same browser session and saved proposal keys. Filters and unsaved sourcing selections reset when the page changes. The route supplies the locale to the UI, date and CRC formatting, and the API client.
 
+`BusinessDemo` composes the market workspace and the retained sourcing controller. `useMarket` owns filtering, assistant requests and report recovery. `MarketView` and `MarketEvidence` render released API data, including bar charts with expandable tables. Dashboard typography, cards and responsive layout are in `apps/web/src/theme/market.css` and reuse shared tokens.
+
 The consumer catalogue feature owns filters, results and pagination. `CatalogueView` renders that state and reuses `ListingCard` for source, date, price, stock and conditions. The controller transfers a listing's category and locality into the recommendation workflow. The API provides price comparisons and affordability calculations.
 
 Search and Catalogue share `DiscoveryFields` for country, autocomplete, optional straight-line distance, budget and price display currency, plus `ProductChoices` for multiple selections. `SelectField` and `LocationInput` provide native and browser controls. `useLocalitySearch` owns debounced requests and discards superseded responses. The domain layer centralizes country, currency and preset defaults. `CoverageNote` and `PriceNotes` render server-provided geography and conversion context. The chat controller holds the temporary conversation, and `GuideView` handles the composer, reviewed answers and source links.

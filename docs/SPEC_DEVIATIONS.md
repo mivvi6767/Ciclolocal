@@ -72,3 +72,17 @@ The original baseline was `spec.md` v0.2. Approved revisions and deviations are 
 - Change and reason: Make pilot country choice, local autocomplete, budget and product interests easier to use. Add opt-in location matching, country-based currency defaults, free-only and open budgets, multiple product categories and a configurable default distance.
 - Alternative and impact: Keep the existing gazetteer and optional permission path instead of requiring an external geocoder. Manual locality text and device coordinates stay out of saved plans and reports. Multi-category requests use the existing broad aggregate cohort. Prices and offers remain fictional.
 - Verification and affected files: Expo product discovery and catalogue UI, shared client, FastAPI contracts/services and related documentation and tests. Check legacy fields and persisted records as well as the newer workflow.
+
+### DEV-006 — Market intelligence and privacy-protected releases
+
+- Date/time and agent: 2026-11-28T03:46:28-05:00, Codex. Status: APPROVED by the user's market intelligence redesign brief.
+- Spec: v0.3 sections 5, 6, 8, 10 and 12. Replace the sourcing-first dashboard with filtered, evidence-based market intelligence. Preserve the prior voluntary consent and sourcing paths.
+- Implementation: Use identical consent rules for both discovery paths, a closed-month cohort release, and suppressed outcome and budget partitions. Publish only totals derived from the same eligible cells. Keep fictional baseline and released events identifiable, and preserve anonymous proposal recovery. The analytics assistant uses permitted aggregates and reviewed guidance.
+- Verification: Exercise thresholding, retry and withdrawal, filter differences, mode isolation, saved report ownership and the local end-to-end flow. Affected implementation is under backend analytics, Expo discovery, and Next.js business features.
+
+### DEV-007 — Live data source access and geographic visualization
+
+- Date/time and agent: 2026-11-28T03:46:28-05:00, Codex. Status: TEMPORARY.
+- Spec: Market intelligence brief sections 5, 9, 15 and 19. Live observations and retailer discovery require approved inputs. The prior catalogue source review records no retailer with approved reusable data. No configured Google Places source or authorized live demand deployment is available.
+- Implementation: Provide isolated live reporting for appropriately reviewed supply evidence and released aggregate inputs, with explicit missing-data states when absent. The demo keeps fictional sources. Use accessible coarse geography breakdowns with no external map dependency.
+- Verification and follow-up: Test using isolated controlled fixtures. Confirm permissions and credentials, source scope and freshness before publishing live data. A real-data consumer pilot, public deployment and any map integration require their own verification.

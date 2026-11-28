@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, type AccessKey, type API, type Language } from "@ciclolocal/api-client";
-import { load, loadPlan, resetBusiness, store, websiteApi } from "../api/demo";
+import type { AccessKey, API, Language } from "@ciclolocal/api-client";
+import { businessRequest, loadPlan, resetBusiness, store, websiteApi } from "../api/demo";
 import { buildRequest, startDraft, type Group, type SourceDraft } from "../domain/sourcing";
 import { dashboardCopyFor } from "../i18n/copy";
 
@@ -27,12 +27,11 @@ export function useBusiness(language: Language) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [resetting, setResetting] = useState(false);
-  const sessionKey = useRef<string | null>(null);
   const requestId = useRef<string | null>(null);
   const active = useRef(false);
 
   const filtered = report?.groups.filter((group) => (
-    (!region || group.region_id === region) && (!category || group.category === category)
+    group.status === "reported" && (!region || group.region_id === region) && (!category || group.category === category)
   )) ?? [];
 
   function clearComparison() {
@@ -58,24 +57,8 @@ export function useBusiness(language: Language) {
     }
   }
 
-  async function asBusiness<T>(action: (token: string) => Promise<T>): Promise<T> {
-    async function newSession() {
-      const current = await api.session("business");
-      store("session", current.token);
-      return current.token;
-    }
-    sessionKey.current ??= load("session") ?? await newSession();
-    try {
-      return await action(sessionKey.current);
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error;
-      sessionKey.current = await newSession();
-      return action(sessionKey.current);
-    }
-  }
-
   async function loadReport(month?: string) {
-    const [next, nextLots, nextSuppliers] = await asBusiness((token) => Promise.all([
+    const [next, nextLots, nextSuppliers] = await businessRequest(api, (token) => Promise.all([
       api.demand(token, month), api.materials(token), api.suppliers(token),
     ]));
     setReport(next);
@@ -122,7 +105,7 @@ export function useBusiness(language: Language) {
     compare: () => run("compare", async () => {
       if (!opportunity) return;
       const payload = buildRequest(opportunity, draft);
-      setComparison(await asBusiness((token) => api.source(payload, token)));
+      setComparison(await businessRequest(api, (token) => api.source(payload, token)));
       setSelected([]);
     }),
     toggle(id: string) {
@@ -135,7 +118,7 @@ export function useBusiness(language: Language) {
       const request = {
         ...buildRequest(opportunity, draft), client_request_id: requestId.current, lot_ids: selected,
       };
-      const response = await asBusiness((token) => api.saveSource(request, token));
+      const response = await businessRequest(api, (token) => api.saveSource(request, token));
       setSavedPlan({ id: response.id, token: response.token }, response);
     }),
     reopen: () => run("open", async () => {
@@ -145,7 +128,6 @@ export function useBusiness(language: Language) {
     }),
     reset: () => run("reset", async () => {
       resetBusiness();
-      sessionKey.current = null;
       setResetting(false);
       setSaved(null);
       setSavedKey(null);

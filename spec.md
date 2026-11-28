@@ -1,7 +1,7 @@
 # Menstrual Access & Circular Supply Platform — Product Specification
 
 - **Working name** CicloLocal (provisional)
-- **Version** 0.3, consumer discovery and SDG direction
+- **Version** 0.4, consumer discovery and market intelligence
 - **Date** 2026-11-28
 - **Proposed pilot** Guanacaste, Costa Rica. Target localities still need validation.
 - **Primary SDG** 6 — Clean Water and Sanitation, Target 6.2
@@ -22,7 +22,7 @@ Implement the project in the current workspace. This document defines the produc
 
 CicloLocal is a two-sided platform that helps people find affordable, accessible menstrual products appropriate to their circumstances, and helps businesses respond to unmet product needs through demand intelligence and responsible material sourcing.
 
-The consumer experience is free and prioritizes personal preferences, affordability, comfort and practical access over sustainability. It supports disposable and reusable products without pressure to choose either. The business experience uses voluntarily contributed, aggregated demand signals and verified material records to identify supply opportunities and compare suitable new, surplus or recycled inputs.
+The free consumer experience prioritizes preference, affordability, comfort and practical access. It helps people find catalogue options, documented retail and community access, and reviewed usage guidance. The business dashboard is the primary commercial product. It combines voluntarily contributed, thresholded demand evidence with documented supply to help organizations investigate access and distribution. Material sourcing remains an operational tool within that workspace.
 
 The platform is initially an infrastructure provider, not a manufacturer, medical service, certification body or NGO. Existing manufacturers, suppliers and community organizations are potential partners.
 
@@ -94,6 +94,8 @@ Live payments, real health records, real-time supplier integrations, real textil
 7. Offer separate opt-in to contribute a minimal demand signal. Declining does not affect access. Do not retain chat transcript for analytics.
 
 ### 6.2 Business: identify a supply opportunity and save a sourcing plan
+
+The default market overview presents date, country, region, category and mode filters. Dedicated views cover demand, budgets, supply, opportunities, sourcing and saved reports. The business assistant uses released aggregates and source-attributed evidence. Report snapshots can be reopened by the authoring session or with a scoped recovery key. The existing sourcing proposal workflow remains available. See [market intelligence design](docs/MARKET_INTELLIGENCE.md).
 
 1. Open business demo dashboard; load sample demand and supply records.
 2. Filter by region, product category and reporting period.

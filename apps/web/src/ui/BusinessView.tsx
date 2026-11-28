@@ -1,7 +1,7 @@
 import { currency, dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import { canSource, materialRoles, materialUnits } from "../domain/sourcing";
 import type { Business } from "../features/useBusiness";
-import { dashboardCopyFor, dashboardTerm, regions, siteCopyFor } from "../i18n/copy";
+import { dashboardCopyFor, dashboardTerm, regions } from "../i18n/copy";
 import { Badge, Button, Input, Notice, Select, Table } from "./primitives";
 
 function labels(language: Language) {
@@ -22,7 +22,7 @@ function Demand({ model }: { model: Business }) {
   const { text, date, term, periodTitle } = labels(model.language);
   if (!report) {
     return <section className="panel">
-      <h2>{text.demand}</h2>
+      <h3>{text.scenarios}</h3>
       {busy ? <Notice>{text.loading}</Notice> : <Button onClick={() => model.loadPeriod()}>{text.retry}</Button>}
     </section>;
   }
@@ -31,7 +31,7 @@ function Demand({ model }: { model: Business }) {
   const categoryOptions = [...new Set(report.groups.map((group) => group.category))];
   return <section className="panel">
     <div className="section-head">
-      <div><h2>{text.demand}</h2><p>{text.counts}</p></div>
+      <h3>{text.scenarios}</h3>
       <Badge>{text[report.coverage]}</Badge>
     </div>
     <div className="field-grid three">
@@ -48,18 +48,11 @@ function Demand({ model }: { model: Business }) {
       </Select>
     </div>
     <p className="meta">{text.displayRange} · {date(report.start_date)} – {date(report.end_date)}. {text.cohortMinimum(report.minimum_cohort)}</p>
-    {report.catalogue_coverage && <p className="meta">{text.catalogueCoverage(
-      report.catalogue_coverage.listing_count, report.catalogue_coverage.priced_count,
-      report.catalogue_coverage.current_price_count,
-    )}</p>}
     {busy === "load" && <Notice>{text.loading}</Notice>}
-    {filtered.length ? <Table label={text.demand} headers={[text.region, text.category, text.count, text.matched, text.unmatched, text.known, text.action]}>
+    {filtered.length ? <Table label={text.scenarios} headers={[text.region, text.category, text.action]}>
       {filtered.map((group) => <tr key={group.region_id + group.category}>
         <th scope="row">{regions[group.region_id]}</th>
         <td>{term(group.category)}</td>
-        {group.status === "reported"
-          ? <><td>{group.requests}</td><td>{group.matched}</td><td>{group.unmatched}</td><td>{group.known_outcomes}</td></>
-          : <td colSpan={4} className="meta">{text.suppressed}</td>}
         <td>{canSource(group) && <Button secondary disabled={!!busy} onClick={() => {
           model.openOpportunity(group);
           document.getElementById("comparar")?.focus();
@@ -203,20 +196,15 @@ function Proposal({ model }: { model: Business }) {
   </section>;
 }
 
-export function BusinessView({ model }: { model: Business }) {
+export function SourcingWorkspace({ model, view }: { model: Business; view: "sourcing" | "reports" }) {
   const text = dashboardCopyFor(model.language);
-  return <main className="shell dashboard" id="contenido">
-    <div className="dashboard-heading">
-      <h1>{text.title}</h1>
-      <p>{text.description}</p>
-      <Badge>{siteCopyFor(model.language).sample}</Badge>
-      <p className="meta">{siteCopyFor(model.language).sourcingImpact}</p>
-    </div>
+  return <>
     {model.error && <Notice error>{model.error}</Notice>}
     {model.notice && <Notice>{model.notice}</Notice>}
+    {view === "reports" ? <Proposal model={model} /> : <>
     <Demand model={model} />
     <Comparison model={model} />
-    <Proposal model={model} />
+    {model.saved && <Notice>{text.saved}</Notice>}
     {model.lots.length > 0 && <MaterialList model={model} />}
     <div className="actions">
       <Button secondary disabled={!!model.busy} onClick={() => model.setResetting(!model.resetting)}>{text.reset}</Button>
@@ -228,5 +216,6 @@ export function BusinessView({ model }: { model: Business }) {
         <Button secondary onClick={() => model.setResetting(false)}>{text.cancel}</Button>
       </div>
     </div>}
-  </main>;
+    </>}
+  </>;
 }

@@ -1,0 +1,107 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { API, AccessKey, Language } from "@ciclolocal/api-client";
+import { businessRequest, websiteApi } from "../api/demo";
+import { marketCopy } from "../i18n/market";
+
+export function useMarket(language: Language) {
+  const api = useMemo(() => websiteApi(language), [language]);
+  const text = marketCopy(language);
+  const [filters, setFilters] = useState<API["MarketFilter"]>({ mode: "demo", country: "CR" });
+  const [data, setData] = useState<API["MarketOverview"] | null>(null);
+  const [reload, setReload] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [working, setWorking] = useState<"ask" | "save" | "report" | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [error, setError] = useState("");
+  const [answer, setAnswer] = useState<API["MarketAnswer"] | null>(null);
+  const [reports, setReports] = useState<API["MarketReportSummary"][]>([]);
+  const [saved, setSaved] = useState<API["MarketSavedReport"] | null>(null);
+  const [recovery, setRecovery] = useState<AccessKey>({ id: "", token: "" });
+  const [notice, setNotice] = useState("");
+  const mutex = useRef(false);
+  const saveId = useRef<{ selection: string; id: string } | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setLoadError("");
+    if (filters.start && filters.end && filters.start > filters.end) {
+      setLoadError(text.rangeError);
+      setLoading(false);
+      return;
+    }
+    void businessRequest(api, (token) => api.market(token, filters)).then((result) => {
+      if (current) setData(result);
+    }).catch((failure) => {
+      if (current) setLoadError(failure instanceof Error ? failure.message : text.generic);
+    }).finally(() => {
+      if (current) setLoading(false);
+    });
+    return () => { current = false; };
+  }, [api, filters, reload, text]);
+
+  async function act(task: typeof working, operation: () => Promise<void>) {
+    if (mutex.current) return;
+    mutex.current = true;
+    setWorking(task);
+    setError("");
+    setNotice("");
+    try {
+      await operation();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : text.generic);
+    } finally {
+      setWorking(null);
+      mutex.current = false;
+    }
+  }
+
+  const currentData = loading || loadError ? null : data;
+  return {
+    language, filters, data: currentData, regionOptions: data?.filters.country === filters.country
+      && data?.filters.mode === filters.mode ? data.regions : [], loading, working, loadError, error, answer,
+    reports, saved, recovery, notice, setRecovery,
+    filter(update: Partial<API["MarketFilter"]>) {
+      setLoading(true);
+      setAnswer(null);
+      setFilters((previous) => ({
+        ...previous,
+        ...(update.country || update.mode ? { region: null } : {}),
+        ...update,
+      }));
+    },
+    retry: () => setReload((value) => value + 1),
+    ask(question: string) {
+      return act("ask", async () => {
+        setAnswer(await businessRequest(api, (token) => api.marketAsk(token, { filters, question })));
+      });
+    },
+    save(purpose: API["MarketReportRequest"]["purpose"], opportunity_id?: string) {
+      return act("save", async () => {
+        if (!currentData) return;
+        const selection = { filters: currentData.filters, purpose, opportunity_id };
+        const identity = JSON.stringify(selection);
+        if (saveId.current?.selection !== identity) saveId.current = { selection: identity, id: crypto.randomUUID() };
+        const request = { ...selection, client_request_id: saveId.current.id };
+        const result = await businessRequest(api, (token) => api.saveMarketReport(token, request));
+        setSaved(result);
+        setRecovery({ id: result.id, token: result.token });
+        setNotice(text.saved);
+        setReports(await businessRequest(api, (token) => api.marketReports(token)));
+      });
+    },
+    list: () => act("report", async () => {
+      setReports(await businessRequest(api, (token) => api.marketReports(token)));
+    }),
+    open(id?: string) {
+      return act("report", async () => {
+        const result = id
+          ? await businessRequest(api, (token) => api.marketReport({ id, token }))
+          : await api.marketReport(recovery);
+        setSaved(result);
+      });
+    },
+  };
+}
+
+export type Market = ReturnType<typeof useMarket>;

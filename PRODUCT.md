@@ -16,11 +16,11 @@ People looking for menstrual products need options that fit their budget, prefer
 
 ## Product Purpose
 
-Help people find or record a sample access plan and help businesses explore sample production opportunities. The demonstration succeeds when both workflows can be completed and reopened on a phone, including when verified options are missing.
+Help people find appropriate products and save an access plan. The primary commercial workspace helps businesses investigate demand, supply coverage, affordability and distribution using released evidence. Material sourcing is one follow-up tool. The demo succeeds when search, consent, investigation and report recovery can all be completed on a phone.
 
 ## Capabilities and Constraints
 
-The demo is Spanish-first with an English option and uses fictional inventory, requests and lots. People can choose disposable or reusable products without pressure. Demand contribution is optional and revocable independently of the access plan. Businesses see suppressed aggregate requests and sample sourcing records only. No orders, diagnoses or real production approval are part of the demo. Guanacaste and the name CicloLocal are provisional.
+The demo is Spanish-first with an English option and uses fictional inventory, requests and lots. People can choose disposable or reusable products without pressure. Demand contribution is optional and revocable independently of the access plan. Businesses see privacy-filtered aggregates, documented supply evidence and sample sourcing records. Orders, diagnoses and production approval are outside the demo. Guanacaste and the name CicloLocal are provisional.
 
 ## Evidence on Hand
 

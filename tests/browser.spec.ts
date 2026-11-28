@@ -73,7 +73,8 @@ test("business report, eligible sourcing and plan recovery after reload", async 
   spanishLaunch.searchParams.set("lang", "es");
   await expect(page.getByRole("link", { name: "Abrir la app" }).first()).toHaveAttribute("href", spanishLaunch.href);
   await page.goto(dashboard);
-  await expect(page.getByText("Grupo reservado").first()).toBeVisible();
+  await page.getByRole("button", { name: "Abastecimiento", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Escenarios de abastecimiento" })).toBeVisible();
   await page.getByLabel("Localidad", { exact: true }).selectOption("sample-santa-cruz");
   await page.getByLabel("Categoría", { exact: true }).selectOption("disposable_pad");
   await page.getByRole("button", { name: "Explorar lotes" }).click();
@@ -86,12 +87,14 @@ test("business report, eligible sourcing and plan recovery after reload", async 
   await page.getByRole("button", { name: "Guardar propuesta" }).click();
   await expect(page.getByText("Propuesta guardada", { exact: true })).toBeVisible();
   await page.reload();
+  await page.getByRole("button", { name: "Informes y planes", exact: true }).click();
   await expect(page.getByText("Propuesta guardada", { exact: true })).toBeVisible();
   const id = await page.getByLabel("ID de propuesta", { exact: true }).inputValue();
   const key = await page.getByLabel("Clave de acceso", { exact: true }).inputValue();
 
   const fresh = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await fresh.goto(dashboard);
+  await fresh.getByRole("button", { name: "Informes y planes", exact: true }).click();
   await fresh.getByLabel("ID de propuesta", { exact: true }).fill(id);
   await fresh.getByLabel("Clave de acceso", { exact: true }).fill(key);
   await fresh.getByRole("button", { name: "Abrir propuesta", exact: true }).click();
@@ -136,12 +139,13 @@ test("business dashboard switches languages and reopens the same saved proposal"
   await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(page).toHaveURL(englishDashboard);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { name: "Demand and sourcing" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Market intelligence", exact: true })).toBeVisible();
   await expect(page).toHaveTitle("Business dashboard");
-  await expect(page.getByText("Group withheld", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/^Sample catalogue coverage/)).toBeVisible();
+  await expect(page.getByText("Recorded requests", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Reports and saved plans", exact: true }).click();
   await page.getByRole("button", { name: "Reopen proposal", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Enter the proposal ID and access key.");
+  await page.getByRole("button", { name: "Material sourcing", exact: true }).click();
   await page.getByLabel("Locality", { exact: true }).selectOption("sample-santa-cruz");
   await page.getByLabel("Category", { exact: true }).selectOption("disposable_pad");
   await page.getByRole("button", { name: "Explore lots", exact: true }).click();
@@ -154,20 +158,79 @@ test("business dashboard switches languages and reopens the same saved proposal"
   await page.getByRole("checkbox", { name: "Select Cotton offcuts", exact: true }).check();
   await page.getByRole("button", { name: "Save proposal", exact: true }).click();
   await expect(page.getByText("Proposal saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Reports and saved plans", exact: true }).click();
   await expect(page.getByRole("definition").filter({ hasText: "Cotton offcuts" })).toBeVisible();
   const id = await page.getByLabel("Proposal ID", { exact: true }).inputValue();
   await page.reload();
+  await page.getByRole("button", { name: "Reports and saved plans", exact: true }).click();
   await expect(page.getByText("Proposal saved", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Español", exact: true }).click();
   await expect(page).toHaveURL(dashboard);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.getByRole("button", { name: "Informes y planes", exact: true }).click();
   await expect(page.getByText("Propuesta guardada", { exact: true })).toBeVisible();
   await expect(page.getByLabel("ID de propuesta", { exact: true })).toHaveValue(id);
   await expect(page.getByRole("definition").filter({ hasText: "Recortes de algodón" })).toBeVisible();
   await page.goto(englishHome);
   await page.getByRole("link", { name: "Business dashboard", exact: true }).last().click();
   await expect(page).toHaveURL(englishDashboard);
+  await page.getByRole("button", { name: "Reports and saved plans", exact: true }).click();
   await expect(page.getByText("Proposal saved", { exact: true })).toBeVisible();
+});
+
+test("market filters isolate demo and live data, assistant explains evidence and report survives reload", async ({ page }) => {
+  await page.goto(englishDashboard);
+  const navigation = page.getByRole("navigation", { name: "Business workspace" });
+  const country = page.getByLabel("Country", { exact: true });
+  const mode = page.getByLabel("Data mode", { exact: true });
+  await expect(country.locator("option")).toHaveCount(7);
+  await expect(page.getByText("Fictional baseline", { exact: true })).toBeVisible();
+  await country.selectOption("GT");
+  await expect(page.getByText("Limited catalogue coverage.", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Locality", { exact: true }).locator("option")).toHaveText(["All localities", "Guatemala"]);
+  await mode.selectOption("live");
+  await expect(page.getByText("Insufficient observed demand data.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fictional baseline", { exact: true })).toHaveCount(0);
+  await mode.selectOption("demo");
+  await country.selectOption("CR");
+  await page.getByLabel("Product category", { exact: true }).selectOption("disposable_pad");
+  await expect(page.getByRole("heading", { name: "Requests over time" })).toBeVisible();
+  const month = await page.getByLabel("To month").inputValue();
+  await page.getByLabel("From month").fill(month);
+  await expect(page.getByRole("heading", { name: "Requests over time" })).toBeVisible();
+  await navigation.getByRole("button", { name: "Market opportunities" }).click();
+  await expect(page.getByRole("heading", { name: /Santa Cruz.*Disposable pads/ }).first()).toBeVisible();
+  await page.getByText("Ask the market assistant", { exact: true }).click();
+  await page.getByLabel("Question about this market").fill("Which areas have unmet requests for disposable pads?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByText(/Santa Cruz has .* requests with an observed barrier/)).toBeVisible();
+  await page.getByRole("button", { name: "Save analysis", exact: true }).first().click();
+  await expect(page.getByText("Report saved", { exact: false }).first()).toBeVisible();
+  await navigation.getByRole("button", { name: "Reports and saved plans" }).click();
+  await page.getByRole("button", { name: "Open report", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: /Saved snapshot.*Opportunity analysis/ })).toBeVisible();
+  await page.reload();
+  await navigation.getByRole("button", { name: "Reports and saved plans" }).click();
+  await page.getByRole("button", { name: "Open report", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: /Saved snapshot.*Opportunity analysis/ })).toBeVisible();
+});
+
+test("guide-assisted discovery uses the recommendation and consent paths", async ({ page }) => {
+  await page.goto(new URL("?lang=en", mobile).href);
+  await page.getByRole("button", { name: "Product guide", exact: true }).click();
+  await page.getByRole("textbox", { name: "Your question", exact: true }).fill("How do I use a tampon?");
+  await page.getByRole("button", { name: "Send question", exact: true }).click();
+  await page.getByRole("button", { name: "Find this type of product", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Tampons", exact: true })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("combobox", { name: "City or town", exact: true }).fill("Santa Cruz, Guanacaste");
+  await page.getByRole("textbox", { name: "Maximum (optional)", exact: true }).fill("5000");
+  const recommendation = page.waitForRequest("**/api/v1/recommendations");
+  await page.getByRole("button", { name: "Explore my options", exact: true }).click();
+  expect((await recommendation).postDataJSON().discovery_channel).toBe("assistant");
+  await page.getByRole("button", { name: "Save plan", exact: true }).click();
+  const consent = page.waitForResponse((response) => response.url().endsWith("/api/v1/demand") && response.request().method() === "POST");
+  await page.getByRole("button", { name: "Contribute a sample request", exact: true }).click();
+  expect((await consent).status()).toBe(201);
 });
 
 test("phone catalogue compares like units and starts a category-specific access plan", async ({ browser }) => {
@@ -342,14 +405,21 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }])
     for (const [name, url, heading] of [
       ["site", web, "Acceso menstrual"],
       ["site-english", englishHome, "Menstrual product access"],
-      ["business", dashboard, "Demanda y abastecimiento"],
-      ["business-english", englishDashboard, "Demand and sourcing"],
+      ["business", dashboard, "Inteligencia de mercado"],
+      ["business-english", englishDashboard, "Market intelligence"],
       ["consumer", mobile, "Encuentra productos menstruales"],
     ]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1, name: new RegExp(heading) })).toBeVisible();
-      if (name === "business") await expect(page.getByText("Grupo reservado").first()).toBeVisible();
-      if (name === "business-english") await expect(page.getByText("Group withheld", { exact: true }).first()).toBeVisible();
+      if (name === "business") await expect(page.getByText("Solicitudes registradas", { exact: true })).toBeVisible();
+      if (name === "business-english") await expect(page.getByText("Recorded requests", { exact: true })).toBeVisible();
+      if (name === "business-english" && size.width === 390) {
+        const toggle = page.getByRole("button", { name: "Report filters", exact: true });
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await toggle.click();
+        await expect(page.getByLabel("Country", { exact: true })).toBeVisible();
+        await toggle.click();
+      }
       if (name === "consumer") await expect(page.getByRole("combobox", { name: "País", exact: true })).toHaveValue("CR");
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);

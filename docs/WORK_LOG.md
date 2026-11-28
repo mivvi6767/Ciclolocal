@@ -180,3 +180,23 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - Status: DONE. The web build accepts `@theme inline`. The default CSS language service reproduced the unknown at-rule warning.
 - WHAT and HOW: Registered just `@theme` in `.vscode/tailwind-css-data.json` through the workspace's `css.customData` setting. `npm run build -w @ciclolocal/web` passed. A direct run of the CSS language service confirmed that the real stylesheet's `@theme` warning disappears and an injected unknown directive still produces a warning.
 - WHY: This keeps Tailwind theme processing and regular CSS diagnostics active. The VS Code workspace setting is applied when the repository root is open. Deviations: None.
+
+### 2026-11-28T03:46:28-05:00 — Codex — Consumer-to-business market intelligence
+
+- Status: IN PROGRESS. Started from main at 4d76dbb with a separate uncommitted `.gitignore` edit.
+- WHAT: Extend the consented search pipeline and release aggregates, then build a mechanism for filtered market metrics, supply evidence, opportunities, an assistant and saved reports. Keep the sourcing workflow available as a module.
+- HOW: Reuse saved consumer plans, scoped demo sessions, the verified catalogue projection and the closed-month release service. Classify evidence server-side, publish only fixed eligible cohorts, provide an isolated reviewed live-data input and route manual and guide-assisted discovery through the same consent path.
+- WHY: This connects consumer choice to commercial intelligence while preserving confidentiality and keeping observed supply, assumptions and requests distinct. Planned checks include migration and retry compatibility, suppression and mode isolation, working local reports and assistant, and bilingual responsive browser checks. See DEV-006 and DEV-007.
+
+#### Implementation milestone
+
+- WHAT: Added migration 0003, one consent pipeline, sealed cohort partitions and market API 1.4.0. Added six dashboard modules, a reviewed assistant and report persistence, with English and Spanish shared views.
+- HOW: Use coarse scope and budget bins in private event metadata. Aggregate over consenting sessions, expose only released cohorts and keep every public filter tied to the same cohort set. Pair verified supply observations with compatible currency and pack context. Report reads verify owner or recovery key. Updated the local PostgreSQL schema and seeded the fictional market scenarios.
+- WHY: Access gaps and unavailable evidence need separate treatment. Reviewed live data remains isolated from demo fixtures. Existing consumer plans and sourcing proposals use their prior recovery paths.
+
+#### Verification and handoff — 2026-11-28T04:14:24-05:00
+
+- Status: PARTIAL for the full brief. The local consumer-to-business demo, dashboard, consent privacy, reports and reviewed live-snapshot support are complete. Direct live intake and approved retailer/Places integrations remain pending under DEV-007. Public deployment remains under DEV-001.
+- WHAT and HOW: Applied migration 0003 and seeded the existing local PostgreSQL database. The API schema export, Alembic check, Ruff and 48 pytest tests passed. TypeScript, both web builds, all 14 browser tests and the 390/1440 px accessibility checks passed. Reviewed the desktop and phone dashboard and the saved-report workflow. Core commit `780fe0a`. See [TEST_RESULTS.md](TEST_RESULTS.md).
+- WHY: The demo demonstrates the closed-month release and investigative workflow using actual backend records while keeping real supply and unverified demand out of the demo. The workspace explains price, availability and missing evidence separately.
+- Handoff: Open http://localhost:3000/en/business/ or http://localhost:3000/negocios/ and choose Market opportunities. A hosted upgrade must apply Alembic and reseed before serving API 1.4 clients. For a live pilot, obtain approved source access, review publication permissions and consent governance, and configure a separate reviewed snapshot per [MARKET_INTELLIGENCE.md](MARKET_INTELLIGENCE.md).

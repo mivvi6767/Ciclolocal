@@ -1,0 +1,212 @@
+import { useState } from "react";
+import type { API } from "@ciclolocal/api-client";
+import type { Market } from "../features/useMarket";
+import { dashboardTerm, siteCopyFor } from "../i18n/copy";
+import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
+import { Affordability, DemandCharts, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
+import { Badge, Button, Input, Notice, Select } from "./primitives";
+
+const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
+  "disposable_pad", "reusable_pad", "tampon", "menstrual_cup", "menstrual_disc",
+  "period_underwear", "pantyliner", "other", "either", "unsure",
+];
+
+function Filters({ model }: { model: Market }) {
+  const [expanded, setExpanded] = useState(false);
+  const { language, filters, filter } = model;
+  const text = marketCopy(language);
+  return <section className="market-filter-panel" aria-label={text.filters}>
+    <button className="market-filter-toggle" type="button" aria-label={text.filters}
+      aria-expanded={expanded} aria-controls="market-filters"
+      onClick={() => setExpanded(!expanded)}>{text.filters}</button>
+    <div className="market-filters" id="market-filters" data-expanded={expanded}>
+      <Select label={text.country} value={filters.country}
+        onChange={(event) => filter({ country: event.target.value as typeof filters.country })}>
+        {Object.entries(countryNames).map(([id, name]) => <option key={id} value={id}>{name[language]}</option>)}
+      </Select>
+      <Select label={text.locality} value={filters.region ?? ""}
+        onChange={(event) => filter({ region: event.target.value || null })}>
+        <option value="">{text.allRegions}</option>
+        {model.regionOptions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
+      </Select>
+      <Select label={text.category} value={filters.category ?? ""}
+        onChange={(event) => filter({ category: (event.target.value || null) as typeof filters.category })}>
+        <option value="">{text.all}</option>
+        {categories.map((value) => <option key={value} value={value}>{dashboardTerm(language, value)}</option>)}
+      </Select>
+      <Input label={text.start} type="month" value={filters.start ?? model.data?.filters.start ?? ""}
+        onChange={(event) => filter({ start: event.target.value || null })} />
+      <Input label={text.end} type="month" value={filters.end ?? model.data?.filters.end ?? ""}
+        onChange={(event) => filter({ end: event.target.value || null })} />
+      <Select label={text.mode} value={filters.mode} onChange={(event) =>
+        filter({ mode: event.target.value as typeof filters.mode })}>
+        <option value="demo">{text.demo}</option><option value="live">{text.live}</option>
+      </Select>
+    </div>
+  </section>;
+}
+
+function Assistant({ model }: { model: Market }) {
+  const [question, setQuestion] = useState("");
+  const text = marketCopy(model.language);
+  const { working, answer } = model;
+  return <details className="panel market-assistant">
+    <summary>{text.ask}</summary>
+    <form className="form" onSubmit={(event) => { event.preventDefault(); void model.ask(question.trim()); }}>
+      <Input label={text.question} value={question} maxLength={500} placeholder={text.askHint}
+        onChange={(event) => setQuestion(event.target.value)} required />
+      <Button type="submit" disabled={!question.trim() || !!working}>{working === "ask" ? text.asking : text.send}</Button>
+    </form>
+    {answer && <section className="market-answer" role="status">
+      <Badge>{text[answer.mode]}</Badge>
+      <p>{answer.text}</p>
+      <p className="meta">{text.answerBasis} · {answer.basis}</p>
+      <p>{text.nextAction} · {answer.next_action}</p>
+      {!!answer.sources.length && <details className="market-details">
+        <summary>{text.sources}</summary><SupplyTable rows={answer.sources} language={model.language} />
+      </details>}
+    </section>}
+  </details>;
+}
+
+function Opportunities({ data, model, go }: {
+  data: API["MarketOverview"]; model: Market; go: (tab: MarketTab) => void;
+}) {
+  const { language, working } = model;
+  const text = marketCopy(language);
+  if (!data.opportunities.length) return <Notice>{text.unavailableGap}</Notice>;
+  return <div className="market-opportunities">
+    {data.opportunities.map((row) => {
+      const gap = row.basis === "recorded_gap";
+      return <article className="panel market-opportunity" key={row.id}>
+        <div>
+          <Badge>{gap ? text.recordedGap : text.coverageReview}</Badge>
+          <h3>{row.region.name} <span>· {dashboardTerm(language, row.category)}</span></h3>
+          <p className="meta">{countryNames[row.country][language]} · {monthLabel(row.start, language)}
+            {row.end === row.start ? "" : " – " + monthLabel(row.end, language)}</p>
+        </div>
+        <dl className="market-facts">
+          <div><dt>{text.requests}</dt><dd>{row.requests}</dd></div>
+          <div><dt>{text.without_suitable}</dt><dd>{row.without_suitable ?? text.unknown}</dd></div>
+          <div><dt>{text.outside_budget}</dt><dd>{row.outside_budget ?? text.unknown}</dd></div>
+          <div><dt>{text.listings}</dt><dd>{row.observed_listings ?? text.unknown}</dd></div>
+        </dl>
+        <p>{gap ? text.gapEvidence : text.coverageEvidence}</p>
+        <p className="meta">{gap ? text.nextGap : text.nextCoverage}</p>
+        {!!row.sources.length && <details className="market-details">
+          <summary>{text.sources}</summary><SupplyTable rows={row.sources} language={language} />
+        </details>}
+        <div className="actions">
+          <Button disabled={!!working} onClick={() => void model.save("opportunity", row.id)}>{text.saveAnalysis}</Button>
+          <Button secondary disabled={!!working} onClick={() => void model.save("distribution", row.id)}>{text.saveDistribution}</Button>
+          {row.country === "CR" && row.category === "reusable_pad" && data.filters.mode === "demo" &&
+            <Button secondary onClick={() => go("sourcing")}>{text.sourcingLink}</Button>}
+        </div>
+      </article>;
+    })}
+  </div>;
+}
+
+function SavedReports({ model }: { model: Market }) {
+  const { language, working, reports, saved, recovery } = model;
+  const text = marketCopy(language);
+  function scope(filters: API["MarketFilter"]) {
+    return countryNames[filters.country][language] + " · " + text[filters.mode ?? "demo"] + " · "
+      + monthLabel(filters.start, language) + " – " + monthLabel(filters.end, language);
+  }
+  return <>
+    <section className="panel">
+      <h3>{text.reportList}</h3>
+      {working === "report" && <Notice>{text.loading}</Notice>}
+      {!reports.length && !working ? <p>{text.noReports}</p> : <ul className="market-reports">
+        {reports.map((row) => <li key={row.id}>
+          <div><strong>{text.reportPurpose[row.purpose]}</strong><p className="meta">{scope(row.filters)}</p></div>
+          <Button secondary disabled={!!working} onClick={() => void model.open(row.id)}>{text.show}</Button>
+        </li>)}
+      </ul>}
+      <details className="market-details">
+        <summary>{text.recover}</summary>
+        <form className="form" onSubmit={(event) => { event.preventDefault(); void model.open(); }}>
+          <div className="field-grid">
+            <Input label={text.reportId} value={recovery.id} autoComplete="off" required
+              onChange={(event) => model.setRecovery({ ...recovery, id: event.target.value })} />
+            <Input label={text.recoveryKey} value={recovery.token} type="password" autoComplete="off" required
+              onChange={(event) => model.setRecovery({ ...recovery, token: event.target.value })} />
+          </div>
+          <Button type="submit" disabled={!!working}>{text.show}</Button>
+        </form>
+      </details>
+    </section>
+    {saved && <section className="panel">
+      <h3>{text.selectedReport} · {text.reportPurpose[saved.purpose]}</h3>
+      <p>{scope(saved.filters)}</p>
+      {recovery.id === saved.id && recovery.token && <p className="meta">{text.accessNote}</p>}
+      <Metrics data={saved.snapshot} language={language} />
+      {saved.opportunity_id && (() => {
+        const row = saved.snapshot.opportunities.find((item) => item.id === saved.opportunity_id);
+        return row && <p>{row.region.name} · {dashboardTerm(language, row.category)} · {row.requests} {text.visualLabel.toLowerCase()}</p>;
+      })()}
+    </section>}
+  </>;
+}
+
+export function MarketView({ model, tab, go, sourcing }: {
+  model: Market; tab: MarketTab; go: (tab: MarketTab) => void;
+  sourcing: (view: "sourcing" | "reports") => React.ReactNode;
+}) {
+  const { language, data, loading, loadError, working, filters } = model;
+  const text = marketCopy(language);
+  const analytical = tab !== "sourcing" && tab !== "reports";
+  return <main className="shell market-workspace" id="contenido">
+    <header className="market-heading">
+      <h1>{text.title}</h1>
+      <Badge>{tab === "sourcing" || filters.mode !== "live" ? text.demo : text.live}</Badge>
+    </header>
+    <div className="market-layout">
+      <nav className="market-nav" aria-label={text.navigation}>
+        {marketTabs.map((id) => <button type="button" key={id} aria-current={id === tab ? "page" : undefined}
+          onClick={() => go(id)}>{text[id]}</button>)}
+      </nav>
+      <div className="market-content">
+        <div className="market-section-head">
+          <h2>{text[tab]}</h2>
+          {data && tab === "overview" && <Button secondary disabled={!!working}
+            onClick={() => void model.save("overview")}>{text.saveOverview}</Button>}
+        </div>
+        {model.error && <Notice error>{model.error}</Notice>}
+        {model.notice && <Notice>{model.notice} <button className="market-inline" type="button" onClick={() => go("reports")}>{text.reports}</button></Notice>}
+        {analytical && <>
+          <Filters model={model} />
+          {loadError && <div className="actions"><Notice error>{loadError}</Notice>
+            <Button secondary onClick={model.retry}>{text.retry}</Button></div>}
+          {loading && <div aria-busy="true"><Notice>{text.loading}</Notice>
+            <div className="market-kpis" aria-hidden="true">{Array.from({ length: 4 }, (_, i) =>
+              <div className="market-skeleton" key={i} />)}</div>
+          </div>}
+          {data && <>
+            <div className="market-period">
+              <p className="meta">{text.period} · {countryNames[data.filters.country][language]} · {monthLabel(data.filters.start, language)} – {monthLabel(data.filters.end, language)}</p>
+              <Provenance data={data} language={language} />
+            </div>
+            {(tab === "overview" || tab === "demand") && <>
+              {data.metrics.requests == null && <Notice>{text.insufficient}</Notice>}
+              {tab === "overview" && <>
+                <Metrics data={data} language={language} />
+                {data.supply_limited && <p className="meta">{text.limited}</p>}
+              </>}
+              {data.metrics.requests != null && <DemandCharts data={data} language={language} compact={tab === "overview"} />}
+              {tab === "demand" && data.metrics.requests != null && <Affordability data={data} language={language} />}
+              <p className="meta">{text.privacy(data.minimum_cohort)} {text.dataLimits}</p>
+            </>}
+            {tab === "supply" && <div id="market-supply"><SupplyPanel data={data} language={language} /></div>}
+            {tab === "opportunities" && <Opportunities data={data} model={model} go={go} />}
+            <Assistant model={model} />
+          </>}
+        </>}
+        {tab === "sourcing" && sourcing("sourcing")}
+        {tab === "reports" && <><SavedReports model={model} />{sourcing("reports")}</>}
+        <p className="market-impact meta">{siteCopyFor(language).sourcingImpact}</p>
+      </div>
+    </div>
+  </main>;
+}

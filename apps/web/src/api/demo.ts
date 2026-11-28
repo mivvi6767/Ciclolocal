@@ -1,4 +1,4 @@
-import { client, type AccessKey, type Language } from "@ciclolocal/api-client";
+import { ApiError, client, type AccessKey, type Language } from "@ciclolocal/api-client";
 
 export const websiteApi = (language: Language) =>
   client(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000", language);
@@ -9,6 +9,8 @@ export function mobileLink(language: Language) {
   return url.href;
 }
 const storage = { session: "ciclolocal:business:session", plan: "ciclolocal:business:plan" };
+let activeSession: string | null = null;
+let creatingSession: Promise<string> | null = null;
 
 export function load(key: keyof typeof storage): string | null {
   try {
@@ -37,5 +39,32 @@ export function loadPlan(): AccessKey | null {
 }
 
 export function resetBusiness() {
+  activeSession = null;
   for (const key of Object.values(storage)) window.localStorage.removeItem(key);
+}
+
+export async function businessRequest<T>(
+  api: ReturnType<typeof websiteApi>, action: (session: string) => Promise<T>,
+) {
+  async function session() {
+    const existing = activeSession ?? load("session");
+    if (existing) return existing;
+    creatingSession ??= api.session("business").then(({ token }) => {
+      activeSession = token;
+      store("session", token);
+      return token;
+    }).finally(() => { creatingSession = null; });
+    return creatingSession;
+  }
+  const first = await session();
+  try {
+    return await action(first);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    if ((activeSession ?? load("session")) === first) {
+      activeSession = null;
+      try { window.localStorage.removeItem(storage.session); } catch { /* Storage is optional. */ }
+    }
+    return action(await session());
+  }
 }

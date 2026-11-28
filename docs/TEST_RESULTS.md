@@ -94,3 +94,18 @@ Observed November 28, 2026 in Toronto. FastAPI contract 1.3.0 and the existing l
 From `backend`, `python -m pytest -q` passed 43 tests. `ruff check app tests`, `ruff format --check app tests` and `python -m alembic check` passed. The existing Starlette HTTPX TestClient deprecation warning remains. Regenerated the shared contract with `python -m app.export_schema ../packages/api-client/openapi.json` and `npm run api:types`. Root `npm run typecheck`, `npm run build` and `npm run test:e2e` passed (12 browser tests). Expo exported an Android JavaScript bundle to a temporary directory with `npx expo export --platform android --output-dir <temporary-directory>`.
 
 Earlier runs surfaced a 422 for repeated categories, missing browser checkbox ARIA states and an English price assertion that expected only the colón symbol. Those cases passed after the fixes. Browser geolocation was exercised with emulated coordinates. Physical-device permission testing and public deployment remain pending under DEV-001. The app uses the local gazetteer and dated exchange reference.
+
+## Market intelligence and consumer consent
+
+Observed November 28, 2026. Local PostgreSQL was upgraded to revision 0003 and seeded with fictional market scenarios. API readiness and the local dashboard both responded successfully.
+
+| Check | Observed result |
+| --- | --- |
+| Consent and privacy | Standard and guide flows use the same recommendation and consent endpoints. Declined and unsaved discovery generate no signal. Equivalent plans share a receipt. Ten distinct test sessions appeared after closing and sealing an isolated month. Small cells and a 9/1 outcome partition stayed hidden. Withdrawal and retention pruning preserved the sealed result. |
+| Evidence and data modes | The demo overview returned 410 fictional requests and 40 sample product listings in the default Costa Rica scope. Country, region, category and month filters used released cells. The unconfigured live view stayed empty. An isolated approved-input fixture verified mode separation, stale-stock masking and rejection of fictional records in live mode. |
+| Reports and assistant | Browser tests saved and reopened a market analysis after refresh, preserved bilingual sourcing and recovered a legacy proposal. Backend tests verified owner-only listing, a report-specific key and no foreign-session access. Reviewed answers worked without a provider. A mock accepted an allowed answer ID and rejected an invented ID. |
+| UI | Both language routes passed Chromium keyboard, overflow and axe checks at 390 and 1440 CSS pixels. The 390-pixel check exercised the collapsible filters. Visually inspected overview and opportunity views. Impeccable returned zero source findings. |
+
+From `backend`, `python -m alembic upgrade head`, `python -m app.seed`, `python -m alembic check`, `ruff check app tests alembic`, `ruff format --check app tests alembic` and `python -m pytest -q --tb=short` passed (48 tests). From the root, `npm run api:types`, `npm run typecheck`, `npm run build` and `npm run test:e2e` passed (14 tests). An earlier strict response error on report summaries was corrected by projecting away the full snapshot. The existing Starlette test client deprecation warning remains.
+
+No Google Places credentials, approved real supply observations, live consumer pilot or public hosting were available. The tests used fictional records and isolated input fixtures. [Live data and release policy](MARKET_INTELLIGENCE.md)
