@@ -39,3 +39,21 @@ The checks used independent loopback URLs for the website, consumer app and API.
 - `npm run build` and `npm run typecheck` passed for both frontends. The Next.js export includes `/`, `/en/` and `/negocios/`.
 - `npm run test:e2e` passed all 6 tests. The new case covers both homepage languages, document language, app launch, and language retention after refresh. Both homepage languages passed Chromium keyboard, overflow, and axe checks at 390 and 1440 CSS pixels.
 - A separate Chromium check confirmed that the English consumer app links back to the English homepage. Impeccable reported zero findings on changed UI files.
+
+## Catalogue 1.0 verification
+
+Observed 2026-11-27 to 2026-11-28 in Toronto, on the existing Windows and PostgreSQL 17.12 demo environment. API contract version 1.1.0.
+
+| Expected behavior | Observed result |
+| --- | --- |
+| Upgrade the existing database and preserve IDs and plans | Revision 0002 applied to the local PostgreSQL database. The migration test starts at 0001 with legacy JSON and a saved plan, then verifies legacy IDs, unchanged stored snapshot and a successful retry under the original idempotency key. |
+| Reproducible seed and operator import | A clean isolated PostgreSQL database upgraded, seeded twice, and retained 40 observations. The template CLI dry-run added zero rows. First apply added one observation and replay returned the same batch ID with one duplicate and zero additional rows. |
+| Preserve unknowns and reject invalid inputs | Tests cover missing price, pack and date, CRC locale ambiguity, unsupported currency and country, invalid GTIN/timestamp/stock and atomic rejection. An undated row stays undated and uses stable identity. |
+| Compare applicable offers and preserve history | A ₡1,560 20-pack is ₡78 per pad and two packs for 25 pads cost ₡3,120. Tests cover separate variants, grouped sorting, cursor validation, appended prices and corrections, promo expiry, separate stock freshness, unknown delivery charges and donation conditions. Saved plans retain their original observations and report stale snapshots. |
+| Block unpublished and research data | Tests cover a pending source, rejected public source, cross-scope foreign keys, a synthetic research record with publication status forced on in a test database, unsupported scope parameters, and unavailable direct/history/export routes. |
+| AI-independent consumer and business flows | The original disabled and mocked AI tests passed. Chromium completed the regular and no-match flows, simulated save failure and retry, restored a plan in a fresh browser context, compared like-unit catalogue offers and opened a category-specific plan. |
+| Accessible layouts | Catalogue filters and result cards passed a phone-width axe/overflow check. The existing keyboard and axe cases passed at 390 and 1440 CSS pixels. The catalogue was also visually checked at both widths. Impeccable detector reported zero findings. |
+
+Commands run from `backend`: `python -m alembic upgrade head`, `python -m app.seed`, `python -m alembic check`, `python -m pytest -q` (27 passed), `ruff check app alembic tests`, and `ruff format --check app alembic tests`. The isolated PostgreSQL CLI run used the documented template commands with `--dry-run`, `--apply`, then `--apply` again. Generated shared OpenAPI types with `python -m app.export_schema ../packages/api-client/openapi.json` and root `npm run api:types`. Root `npm run typecheck`, `npm run build` and `npm run test:e2e` passed (7 browser tests). Starlette still emits the HTTPX TestClient deprecation warning.
+
+The live local product API returned 40 fictional listings and 38 distinct variants. Public HTTPS and off-network physical-phone verification remain pending under DEV-001. Browser phone emulation was verified. The test data and imported observations were fictional. Catalogue source review is recorded in [CATALOGUE_SOURCES.md](CATALOGUE_SOURCES.md).

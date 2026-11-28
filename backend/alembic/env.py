@@ -1,7 +1,10 @@
 from alembic import context
+from app.catalogue import models as catalogue_models
 from app.config import Settings
 from app.database import make_engine
 from app.models import Base
+
+assert catalogue_models.Source.metadata is Base.metadata
 
 url = Settings().db_url
 if url is None:

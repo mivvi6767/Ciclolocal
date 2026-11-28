@@ -80,3 +80,26 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - Status: DONE. Added the English homepage at `/en/`, with a visible language switch in both homepage headers. Static locale-specific layouts set the document language. The homepage passes the selected language into the Expo app and the app saves it locally. The business dashboard link from the English homepage identifies its Spanish language.
 - `npm run build`, `npm run typecheck` and `npm run test:e2e` passed against the local previews. All 6 browser tests passed, including accessibility scans at 390px and 1440px. Additional Chromium verification covered opening the English homepage from the consumer app. Impeccable detect returned no findings. See TEST_RESULTS.md.
 - Handoff: Refresh http://localhost:3000/ and choose English, or open http://localhost:3000/en/ directly. The local preview serves the new builds. Spec deviations: None. Public hosting remains tracked under DEV-001.
+
+### 2026-11-27T23:46:20-05:00 — Codex — Catalogue addendum 1.0
+
+- Status: IN PROGRESS. Starting from clean `main` at 1d70b22. No remote configured. Copied the supplied addendum verbatim to `docs/CATALOGUE_SPEC.md`.
+- WHAT: Add a fictional, attributed Costa Rican product catalogue, transactionally imported observations, and catalogue search and comparison in the existing consumer app.
+- HOW: Add scope-consistent SQL tables and a forward backfill for legacy listing IDs. Project the latest eligible price and separate stock date through API v1, retain plan snapshots, and isolate any research imports from public use. Keep the existing business and AI services. Seed a diverse fictional slice and verify the full API and browser paths.
+- WHY: Preserve existing plan and endpoint contracts while separating pack identity, availability and price history. The fictional dataset remains usable without approved retailer feeds or AI.
+- Validation: Source documentation, Alembic upgrade from 0001, PostgreSQL and importer dry-run/apply, pytest, generated schema, typecheck, builds and Chromium. Files are in the existing backend, Expo app, shared API client and docs. No catalogue-specific deviations identified at kickoff. Public hosting remains DEV-001.
+
+### 2026-11-27T23:57:22-05:00 — Codex — Catalogue persistence and migration milestone
+
+- WHAT: Added the scoped relational catalogue, fictional source and CSV data, append-only price observations, and a validated operator import with dry-run and atomic apply.
+- HOW: Revision 0002 builds the catalogue and backfills legacy listings. The first local PostgreSQL upgrade rolled back on a canonical identity collision between pre-existing equivalent products. Backfill now uses a canonical product and pack internally while retaining each historic API product and listing ID. The old JSON rows are retained as an archive.
+- WHY: Keeps legacy links and saved plans stable while supporting normalized price comparison and later observations. No real source data was ingested. Next, verify the revised migration and API, then expose browse and comparison in the bilingual consumer UI.
+
+### 2026-11-28T00:11:27-05:00 — Codex — Catalogue workflow verified and handed off
+
+- Status: DONE for local implementation of catalogue P0. Hosted verification remains DEV-001. The optional target is represented by the addendum’s permitted vertical slice of 38 variants, 40 listings and 40 fictional price observations. No new spec deviation. No real source feed was imported or activated.
+- WHAT: Added the catalogue source review, saved the addendum verbatim, shipped normalized packs and prices, connected the bilingual catalogue and recommendation flow, and documented additive API 1.1.0. The business page now shows sample catalogue coverage beside the existing suppressed demand report.
+- HOW: Used revision 0002 and the existing import/seed environment. Verified legacy listing IDs, the original idempotency hash, and plan snapshots in an upgrade test. Scoped queries and composite foreign keys keep research records out of demo reads. The new Catalogue tab reuses listing cards and the existing recommendation controller. Read README and API.md for commands and contracts.
+- WHY: Separates dated prices from stock and records the source while retaining access-plan history and storefront compatibility. Missing prices, eligibility, availability and costs remain visible. Demo use stays independent of external providers.
+- Observed: 27 pytest tests, 7 Playwright browser tests, both production exports and TypeScript checks, Ruff lint/format, and Alembic check passed. An isolated PostgreSQL database verified clean migrations, two seeds, zero writes for dry-run and exactly one new observation across two identical applies. The local API is serving revision 0002 data on port 8000. Details and limitations are in TEST_RESULTS.md.
+- Handoff: Refresh http://localhost:8081/ and open Catálogo. Use the example in README to compare prices and start a plan. CLI operators should use the fictional template for dry-run and apply. For public release, run a live Alembic upgrade and explicit seed, then deploy the rebuilt clients and verify the public API and off-network phone recovery. DEV-001 remains open. Candidate adapters and public history/export are P1.

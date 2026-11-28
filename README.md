@@ -46,7 +46,7 @@ npm run dev:mobile
 | API readiness | [http://localhost:8000/ready](http://localhost:8000/ready) |
 | OpenAPI documentation | [http://localhost:8000/docs](http://localhost:8000/docs) |
 
-The API opens the database at runtime and checks schema and seed availability at `/ready`. Migrations and seeding are explicit steps. Fixture dates are set relative to the first seed run. Re-seeding preserves existing records and verification dates. Use a fresh demo database for a new dated set of fictional records.
+The API opens the database at runtime and checks schema and seed availability at `/ready`. Migrations and seeding are explicit steps. Migration 0002 backfills the original JSON listings without changing saved plans. Run a live `alembic upgrade head` so Alembic can read the existing rows. The seed preserves existing observations. New catalogue fixtures have fixed dates documented in the [seed manifest](data/seed/catalogue-manifest.json), and the original fixture dates reflect their first seed run.
 
 ## Demo walkthrough
 
@@ -54,6 +54,23 @@ The API opens the database at runtime and checks schema and seed availability at
 2. Save the plan, refresh, then use its ID and access key in a second browser session. Opt-in remains independent of saving. Contribute a sample request and withdraw it from either session using the saved plan.
 3. In the business panel, select the Santa Cruz disposable-products row. Inspect the requests and unmatched counts and compare 5 kg of absorbent core. Review the missing freight and excluded lots. Select cotton offcuts and save a proposal. Refresh or use the proposal ID and key in a different browser session.
 4. The current report shows a fixed fictional baseline. To prevent inference from live count changes, newly contributed sample signals can only appear in a sealed, closed calendar month with at least 10 signals in an exact locality and category. An operator runs `python -m app.publish_demand YYYY-MM` from `backend` once the month is closed. Withdrawal deletes the underlying contribution. Previously published aggregates remain fixed.
+
+In the consumer **Catalogue** tab, search for `toallas de dia` in Tamarindo and sort by unit price. Compare the fictional ₡1,560 20-pack at ₡78 per pad with the 10-pack. Use **Find options of this type** to carry the category and locality into recommendations.
+
+## Catalogue operator import
+
+Run the latest migrations and seed from `backend`. Then use the fictional [CSV template](data/templates/catalogue_import.csv) for a dry run, followed by an explicit apply when intended. Keep raw input in ignored `data/imports/` or outside the repository.
+
+~~~sh
+python -m app.catalogue.import_csv --file ../data/templates/catalogue_import.csv --source sample-seed --scope demo --dry-run
+python -m app.catalogue.import_csv --file ../data/templates/catalogue_import.csv --source sample-seed --scope demo --apply
+~~~
+
+The operator's source and scope must match the file and a registry entry approved for that use. Dry-run reports counts and row errors without writes. Invalid batches produce the same diagnostics and fail before writes. A valid apply commits as one transaction. Repeating an unchanged file preserves listing and observation IDs and reports duplicates. CSV limits are 2 MB, 2,000 rows and field-specific lengths. Blank fields remain unknown. Price inputs use whole CRC. Specify `--price-locale es-CR` for grouped values like `₡1.560` or `--price-locale en-US` for `₡1,560`. There is no currency conversion. All nonblank timestamps include a timezone.
+
+The template includes common optional columns. Additional fields support GTIN, original observation IDs, conditions, known charges, online coverage and corrections. An operator corrects an observation by adding a row with a new `external_observation_id` and the old `supersedes_id` on the same listing. For multiple undated observations, provide a stable `row_identity` or unique `external_observation_id` for each original input row. See the [addendum](docs/CATALOGUE_SPEC.md), [data dictionary](docs/DATA_DICTIONARY.md) and [source review](docs/CATALOGUE_SOURCES.md).
+
+Research imports require a separate PostgreSQL database with different credentials and an authorized operator environment with `DEMO_MODE=false`, `APP_ENV=local` and `CATALOGUE_RESEARCH_DATABASE_URL`. Run Alembic against that restricted database separately. An authorized database operator records approved sources in `catalogue_sources` with `dataset_scope=research`, `allowed_uses=["research"]`, the reviewed acquisition method and terms, and reviewer attribution. Research listings remain staged. Keep research inputs, credentials and outputs out of the public demo service.
 
 ## Validation
 

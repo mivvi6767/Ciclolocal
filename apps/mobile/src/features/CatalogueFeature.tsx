@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from "react";
+import type { API, CatalogueQuery, Language } from "@ciclolocal/api-client";
+import { apiFor } from "../api/demo";
+import { catalogueDefaults, toCatalogueQuery, type Filters } from "../domain/catalogue";
+import { catalogueCopy } from "../i18n/catalogue";
+import { CatalogueView } from "../ui/CatalogueView";
+
+function useCatalogue(language: Language) {
+  const [filters, setFilters] = useState<Filters>(catalogueDefaults);
+  const [activeQuery, setActiveQuery] = useState<CatalogueQuery | null>(null);
+  const [data, setData] = useState<API["Catalog"] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const generation = useRef(0);
+
+  async function load(query: CatalogueQuery, append = false) {
+    const id = ++generation.current;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await apiFor(language).catalog(query);
+      if (id !== generation.current) return;
+      setData((previous) => append && previous
+        ? { ...response, listings: [...previous.listings, ...response.listings] }
+        : response);
+      setActiveQuery(query);
+    } catch (failure) {
+      if (id === generation.current && failure instanceof Error) setError(failure.message);
+    } finally {
+      if (id === generation.current) setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    void load(toCatalogueQuery(catalogueDefaults));
+    return () => { generation.current += 1; };
+  }, []);
+
+  return {
+    filters, setFilters, data, busy, error,
+    search() {
+      try {
+        void load(toCatalogueQuery(filters));
+      } catch {
+        setError(catalogueCopy(language).badBudget);
+      }
+    },
+    more() {
+      if (activeQuery && data?.next_cursor) void load({ ...activeQuery, cursor: data.next_cursor }, true);
+    },
+  };
+}
+
+export type CatalogueModel = ReturnType<typeof useCatalogue>;
+
+export function CatalogueFeature({ language, onPlan }: {
+  language: Language; onPlan: (item: API["Listing"]) => void;
+}) {
+  return <CatalogueView language={language} model={useCatalogue(language)} onPlan={onPlan} />;
+}

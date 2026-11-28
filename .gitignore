@@ -18,6 +18,7 @@ __pycache__/
 *.db
 *.sqlite*
 .pgdata/
+data/imports/
 
 # Node, Expo and build output
 node_modules/

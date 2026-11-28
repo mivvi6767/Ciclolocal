@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     app_env: Literal["local", "test", "production"] = "local"
     demo_mode: bool = True
     database_url: SecretStr | None = None
+    catalogue_research_database_url: SecretStr | None = None
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
     stale_days: int = Field(30, ge=1, le=180)
 
@@ -32,10 +33,35 @@ class Settings(BaseSettings):
     def db_url(self) -> URL | None:
         if not self.database_url:
             return None
-        url = make_url(self.database_url.get_secret_value())
+        return self.normalize_database_url(self.database_url)
+
+    @staticmethod
+    def normalize_database_url(value: SecretStr) -> URL:
+        url = make_url(value.get_secret_value())
         if url.drivername in {"postgres", "postgresql"}:
             return url.set(drivername="postgresql+psycopg")
         return url
+
+    def catalogue_import_url(self, scope: str) -> URL:
+        if scope == "demo" and self.demo_mode and self.db_url:
+            return self.db_url
+        if (
+            scope == "research"
+            and not self.demo_mode
+            and self.app_env != "production"
+            and self.catalogue_research_database_url
+        ):
+            research = self.normalize_database_url(self.catalogue_research_database_url)
+            demo = self.db_url
+            if research.get_backend_name() != "postgresql" or (
+                demo
+                and demo.get_backend_name() == "postgresql"
+                and (demo.host, demo.port or 5432, demo.database)
+                == (research.host, research.port or 5432, research.database)
+            ):
+                raise ValueError("Use a distinct PostgreSQL database for research")
+            return research
+        raise ValueError("Import scope is not enabled in this environment or its database is unconfigured")
 
     @property
     def ai_configured(self) -> bool:

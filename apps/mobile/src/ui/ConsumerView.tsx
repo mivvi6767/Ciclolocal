@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { currency } from "@ciclolocal/api-client";
 import { siteLink } from "../api/demo";
+import { productCategories } from "../domain/catalogue";
+import { CatalogueFeature } from "../features/CatalogueFeature";
 import type { Consumer } from "../features/useConsumer";
 import { copy, label } from "../i18n/copy";
+import { catalogueCopy } from "../i18n/catalogue";
 import { tokens as t } from "../theme/tokens";
 import { Badge, Body, Button, Card, ChoiceGroup, Heading, Input, Status, styles as common } from "./primitives";
 import { Results } from "./Results";
@@ -30,11 +33,14 @@ export function ConsumerView({ model }: { model: Consumer }) {
       </View>
       <View style={common.row}>
         <Button selected={view === "search"} disabled={!!busy} onPress={() => model.changeView("search")}>{text.search}</Button>
+        <Button selected={view === "catalogue"} disabled={!!busy} onPress={() => model.changeView("catalogue")}>{catalogueCopy(language).title}</Button>
         <Button selected={view === "plan"} disabled={!!busy} onPress={() => model.changeView("plan")}>{text.plan}</Button>
       </View>
       {error && view === "plan" && <Status kind="error">{error}</Status>}
       {notice && <Status>{notice}</Status>}
-      {view === "search" ? <Search model={model} /> : <Saved model={model} />}
+      {view === "search" && <Search model={model} />}
+      {view === "catalogue" && <CatalogueFeature language={language} onPlan={model.planForListing} />}
+      {view === "plan" && <Saved model={model} />}
       <View style={styles.footer}>
         <Button secondary onPress={() => void Linking.openURL("https://www.unicef.org/supply/menstrual-hygiene-products")}>{text.education}</Button>
         <Button secondary onPress={() => void Linking.openURL(siteLink(language))}>{text.site}</Button>
@@ -86,7 +92,13 @@ function Search({ model }: { model: Consumer }) {
           placeholder={text.optional} maxLength={4} />
       </View>
       <ChoiceGroup label={text.product} value={draft.product_preference} options={terms(categories)}
-        onChange={(product_preference) => model.updateDraft({ ...draft, product_preference })} disabled={!!busy} />
+        onChange={(product_preference) => model.updateDraft({ ...draft, product_preference, category: null })} disabled={!!busy} />
+      {(extra || draft.category) && <ChoiceGroup label={catalogueCopy(language).category}
+        value={draft.category ?? ""} disabled={!!busy}
+        options={[{ id: "", label: catalogueCopy(language).all }, ...terms(productCategories)]}
+        onChange={(category) => model.updateDraft({
+          ...draft, category: category || null, product_preference: category ? "either" : draft.product_preference,
+        })} />}
       {draft.product_preference !== "disposable" && <ChoiceGroup
         label={text.care} value={draft.care_access} options={terms(careOptions)}
         onChange={(care_access) => model.updateDraft({ ...draft, care_access })} disabled={!!busy} />}
@@ -142,7 +154,7 @@ function Saved({ model }: { model: Consumer }) {
         <Body selectable>{text.planId} · {planKey.id}</Body>
         <Body selectable>{text.planKey} · {planKey.token}</Body>
         <Heading>{text.summary}</Heading>
-        <Body>{region?.name ?? plan.preferences.region_id} · {label(language, plan.preferences.product_preference ?? "unsure")}</Body>
+        <Body>{region?.name ?? plan.preferences.region_id} · {label(language, plan.preferences.category ?? plan.preferences.product_preference ?? "unsure")}</Body>
         <Body>{text.budget} · {currency(plan.preferences.budget_crc, language, text.unknown)}</Body>
         <Body>{text.quantity} · {plan.preferences.quantity ?? text.unknown}</Body>
       </Card>
@@ -154,6 +166,7 @@ function Saved({ model }: { model: Consumer }) {
           {!plan.demand_id && !dismissed && <Button secondary onPress={model.decline}>{text.noConsent}</Button>}
         </View>
       </Card>
+      {plan.snapshot_stale && <Status>{catalogueCopy(language).savedStale}</Status>}
       <Results result={plan.result} language={language} />
     </> : busy !== "open" && <Body>{text.noPlan}</Body>}
     <Card>

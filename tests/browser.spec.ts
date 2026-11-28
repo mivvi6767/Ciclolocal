@@ -125,6 +125,35 @@ test("homepage switches languages and opens the consumer app in the chosen langu
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
 
+test("phone catalogue compares like units and starts a category-specific access plan", async ({ browser }) => {
+  const context = await browser.newContext(devices["iPhone 13"]);
+  try {
+    const page = await context.newPage();
+    await page.goto(mobile);
+    await page.getByRole("button", { name: "Catálogo", exact: true }).click();
+    await page.getByRole("textbox", { name: "Buscar por producto o marca" }).fill("toallas de dia");
+    await page.getByRole("button", { name: "Tamarindo", exact: true }).click();
+    await page.getByRole("button", { name: "Toallas desechables", exact: true }).click();
+    await page.getByRole("button", { name: "Precio por unidad", exact: true }).click();
+    await page.getByRole("button", { name: "Buscar en el catálogo", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Toallas de día Nube Demo", exact: true })).toHaveCount(3);
+    await expect(page.getByText(/₡\s*78(?:[,.]00)?$/, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Fecha del precio", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Fuente", { exact: true }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(audit.violations.map((item) => item.id)).toEqual([]);
+    await page.getByRole("button", { name: "Buscar opciones de este tipo" }).first().click();
+    await expect(page.getByRole("button", { name: "Tamarindo", exact: true })).toBeVisible();
+    await page.getByRole("textbox", { name: "Presupuesto en colones (CRC)" }).fill("4000");
+    await page.getByRole("textbox", { name: "Cantidad de productos" }).fill("25");
+    await page.getByRole("button", { name: "Ver opciones", exact: true }).click();
+    await expect(page.getByText(/₡\s*3[.\s,]?120(?:[,.]00)?$/).first()).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
   test("keyboard, contrast, labels and layout at " + size.width + "px", async ({ page }, info) => {
     await page.setViewportSize(size);

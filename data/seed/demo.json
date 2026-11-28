@@ -11,6 +11,10 @@
     {
       "id": "sample-liberia",
       "name": "Liberia"
+    },
+    {
+      "id": "sample-tamarindo",
+      "name": "Tamarindo"
     }
   ],
   "listings": [

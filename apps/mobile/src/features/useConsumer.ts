@@ -35,7 +35,7 @@ export function useConsumer() {
     setCatalogLoading(true);
     setCatalogError(false);
     try {
-      setCatalog(await apiFor(locale).catalog());
+      setCatalog(await apiFor(locale).catalog({ limit: 1 }));
     } catch {
       setCatalogError(true);
     } finally {
@@ -123,6 +123,18 @@ export function useConsumer() {
       setError("");
     },
     updateDraft,
+    planForListing(item: API["Listing"]) {
+      updateDraft({
+        ...draft,
+        region_id: item.region_id ?? draft.region_id,
+        category: item.category,
+        product_preference: "either",
+        absorbency: null,
+        size: null,
+        pickup: item.pickup_available === false && item.delivery === true ? "delivery_only" : "local",
+      });
+      setView("search");
+    },
     setRecovery,
     setResetting,
     retryCatalog: () => fetchCatalog(language),

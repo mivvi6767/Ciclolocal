@@ -13,13 +13,24 @@ from app.services.matching import CATEGORIES
 from app.services.plans import authorized_plan, insert_once, insert_record, local_month
 
 MINIMUM_COHORT = 10
-REGIONS = ("sample-santa-cruz", "sample-nicoya", "sample-liberia")
-CATEGORIES_IN_REPORT = ("disposable_pad", "reusable_pad", "other", "either", "unsure")
+REGIONS = ("sample-santa-cruz", "sample-nicoya", "sample-liberia", "sample-tamarindo")
+CATEGORIES_IN_REPORT = (
+    "disposable_pad",
+    "reusable_pad",
+    "tampon",
+    "menstrual_cup",
+    "period_underwear",
+    "other",
+    "either",
+    "unsure",
+)
 
 
 def contribute(db: Session, plan: SavedPlan, now: datetime) -> str:
     preferences = Preferences.model_validate(plan.data["preferences"])
-    category = CATEGORIES.get(preferences.product_preference, preferences.product_preference)
+    category = preferences.category or CATEGORIES.get(
+        preferences.product_preference, preferences.product_preference
+    )
     outcome = plan.data["result"]["outcome"]
     insert = insert_record(
         db,

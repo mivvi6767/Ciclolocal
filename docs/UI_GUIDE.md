@@ -4,6 +4,8 @@ The Expo and Next.js apps are independent, replaceable presentation layers. Rout
 
 The homepages at `/` and `/en/` share the same landing view and render the corresponding document language. App launch links pass `lang=es` or `lang=en`. The consumer web app stores the chosen language locally and removes the parameter after saving it so the in-app language switch works across refreshes.
 
+The consumer catalogue feature owns filters, results and pagination. `CatalogueView` renders that state and reuses `ListingCard` for source, date, price, stock and conditions. The controller transfers a listing's category and locality into the recommendation workflow. The API provides price comparisons and affordability calculations.
+
 | Concern | Mobile | Web |
 | --- | --- | --- |
 | Thin entry | apps/mobile/index.ts and app/App.tsx | apps/web/app |

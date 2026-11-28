@@ -1,16 +1,20 @@
 import json
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.catalogue.ingest import import_bytes
+from app.catalogue.legacy import SAMPLE_SOURCE, seed_listing, seed_source
 from app.config import Settings
 from app.database import make_engine
 from app.models import CatalogRecord, utcnow
-from app.schemas import DemandBucket, Listing, Material, Region, Supplier
+from app.schemas import DemandBucket, Material, Region, Supplier
 from app.services.plans import insert_once, local_month
 
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "data" / "seed" / "demo.json"
+CATALOGUE_PATH = FIXTURE_PATH.with_name("catalogue-demo.csv")
+CATALOGUE_REFERENCE = datetime(2026, 11, 27, 18, tzinfo=UTC)
 
 
 def seed(db: Session, now: datetime) -> None:
@@ -23,7 +27,6 @@ def seed(db: Session, now: datetime) -> None:
 
     for key, kind, schema in (
         ("regions", "region", Region),
-        ("listings", "listing", Listing),
         ("suppliers", "supplier", Supplier),
         ("lots", "lot", Material),
     ):
@@ -37,6 +40,24 @@ def seed(db: Session, now: datetime) -> None:
                 raise ValueError("Missing seed supplier")
             item = schema.model_validate(row)
             put(kind, item.id, item.model_dump(mode="json"))
+
+    seed_source(db, now)
+    for row in content["listings"]:
+        if row["region_id"] not in valid_regions:
+            raise ValueError("Missing seed listing region")
+        days = row["verified_days_ago"]
+        verified = now - timedelta(days=days) if days is not None else None
+        seed_listing(db, row, verified, now)
+    imported = import_bytes(
+        db,
+        CATALOGUE_PATH.read_bytes(),
+        SAMPLE_SOURCE,
+        "demo",
+        CATALOGUE_REFERENCE,
+        apply=True,
+    )
+    if not imported["applied"]:
+        raise ValueError(f"Catalogue seed failed validation: {imported['errors']}")
 
     year, month = map(int, local_month(now).split("-"))
     for baseline in content["baseline"]:

@@ -47,6 +47,10 @@ function Demand({ model }: { model: Business }) {
       </Select>
     </div>
     <p className="meta">{text.displayRange} · {date(report.start_date)} – {date(report.end_date)}. Se muestran grupos a partir de {report.minimum_cohort} solicitudes.</p>
+    {report.catalogue_coverage && <p className="meta">{text.catalogueCoverage(
+      report.catalogue_coverage.listing_count, report.catalogue_coverage.priced_count,
+      report.catalogue_coverage.current_price_count,
+    )}</p>}
     {busy === "load" && <Notice>{text.loading}</Notice>}
     {filtered.length ? <Table label={text.demand} headers={[text.region, text.category, text.count, text.matched, text.unmatched, text.known, text.action]}>
       {filtered.map((group) => <tr key={group.region_id + group.category}>

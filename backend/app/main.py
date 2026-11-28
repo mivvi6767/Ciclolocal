@@ -10,6 +10,7 @@ from starlette.datastructures import Headers
 from app.ai.assistant import RateLimit
 from app.ai.openai_compatible import OpenAICompatible
 from app.ai.provider import AIProvider
+from app.catalogue.query import ProductQuery, listing_rows
 from app.config import Settings
 from app.database import make_engine, session_factory
 from app.dependencies import DB, demo_only
@@ -83,7 +84,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal Demo API", version="1.0.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal Demo API", version="1.1.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.ai_limit = RateLimit()
     application.add_middleware(RequestLimits)
@@ -115,6 +116,8 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
     def ready(db: DB) -> dict[str, str]:
         db.execute(select(SavedPlan.id).limit(1))
         if not db.scalar(select(CatalogRecord.id).where(CatalogRecord.kind == "region").limit(1)):
+            raise ApiError("unavailable", 503)
+        if not any("demo" in row[4].allowed_uses for row in db.execute(listing_rows(ProductQuery()))):
             raise ApiError("unavailable", 503)
         return {"status": "ready"}
 

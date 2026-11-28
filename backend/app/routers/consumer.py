@@ -1,15 +1,16 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 from sqlalchemy import select
 
 from app.ai.assistant import assist
+from app.catalogue.query import ProductQuery, demo_listings, page
 from app.dependencies import DB, Token
 from app.errors import language
 from app.models import DemandSignal, utcnow
 from app.schemas import (
     Catalog,
-    Category,
     ChatRequest,
     ChatResult,
     ConsumerPlan,
@@ -17,17 +18,15 @@ from app.schemas import (
     ConsumerPlanRequest,
     DemandReceipt,
     DemandRequest,
-    Listing,
     Preferences,
     Recommendations,
     Region,
-    RegionID,
     SessionCreated,
     SessionRequest,
 )
 from app.services import demand, plans
-from app.services.catalog import records
-from app.services.matching import recommend
+from app.services.catalog import age_status, records
+from app.services.matching import recommend, snapshot_stale
 
 router = APIRouter()
 
@@ -38,14 +37,12 @@ def demo_session(payload: SessionRequest, db: DB):
 
 
 @router.get("/products", response_model=Catalog)
-def products(db: DB, region_id: RegionID | None = None, category: Category | None = None):
-    listings = [
-        row
-        for row in records(db, "listing", Listing)
-        if (region_id is None or row.region_id == region_id)
-        and (category is None or row.category == category)
-    ]
-    return Catalog(regions=records(db, "region", Region), listings=listings)
+def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
+    listings, cursor = page(
+        demo_listings(db, utcnow(), request.app.state.settings.stale_days, query),
+        query,
+    )
+    return Catalog(regions=records(db, "region", Region), listings=listings, next_cursor=cursor)
 
 
 @router.post("/chat", response_model=ChatResult)
@@ -55,12 +52,9 @@ async def chat(payload: ChatRequest, request: Request):
 
 
 def match(db: DB, preferences: Preferences, request: Request) -> Recommendations:
-    return recommend(
-        records(db, "listing", Listing),
-        preferences,
-        utcnow(),
-        request.app.state.settings.stale_days,
-    )
+    now = utcnow()
+    stale_days = request.app.state.settings.stale_days
+    return recommend(demo_listings(db, now, stale_days), preferences, now, stale_days)
 
 
 @router.post("/recommendations", response_model=Recommendations)
@@ -83,10 +77,18 @@ def create_plan(payload: ConsumerPlanRequest, request: Request, db: DB, token: T
 
 
 @router.get("/plans/{plan_id}", response_model=ConsumerPlan)
-def get_plan(plan_id: UUID, db: DB, token: Token):
+def get_plan(plan_id: UUID, request: Request, db: DB, token: Token):
     row = plans.authorized_plan(db, plan_id, token, "consumer")
     receipt = db.scalar(select(DemandSignal.id).where(DemandSignal.plan_id == row.id))
-    return {**plans.plan_data(row), "demand_id": receipt}
+    data = plans.plan_data(row)
+    now = utcnow()
+    stale_days = request.app.state.settings.stale_days
+    stale = age_status(data["created_at"], now, stale_days) == "outdated" or snapshot_stale(
+        Recommendations.model_validate(data["result"]),
+        now,
+        stale_days,
+    )
+    return {**data, "demand_id": receipt, "snapshot_stale": stale}
 
 
 @router.post("/demand", response_model=DemandReceipt, status_code=201)

@@ -100,14 +100,17 @@ export const dashboardCopy = {
   reset: "Reiniciar la demo en este dispositivo", resetHelp: "Elimina la sesión y la clave guardada en este navegador.",
   resetConfirm: "Reiniciar demo", cancel: "Cancelar", storageWarning: "La propuesta se guardó. Copia su ID y clave para volver a abrirla.",
   supplierList: "Proveedores de muestra", displayRange: "Período",
+  catalogueCoverage: (listings: number, priced: number, current: number) =>
+    `Cobertura del catálogo de muestra · ${listings} listados, ${priced} con precio y ${current} con precio vigente.`,
 };
 
 export const regions: Record<string, string> = {
-  "sample-santa-cruz": "Santa Cruz", "sample-nicoya": "Nicoya", "sample-liberia": "Liberia",
+  "sample-santa-cruz": "Santa Cruz", "sample-nicoya": "Nicoya", "sample-liberia": "Liberia", "sample-tamarindo": "Tamarindo",
 };
 
 export const terms: Record<string, string> = {
   disposable_pad: "Toallas desechables", reusable_pad: "Toallas reutilizables", other: "Otros productos",
+  tampon: "Tampones", menstrual_cup: "Copas menstruales", period_underwear: "Ropa interior menstrual",
   either: "Cualquier tipo", unsure: "Sin preferencia definida",
   absorbent_core: "Núcleo absorbente", skin_contact: "Capa de contacto", barrier: "Barrera",
   pre_consumer_surplus: "Excedente preconsumo", new: "Nuevo", recycled: "Reciclado", unknown: "Por confirmar",

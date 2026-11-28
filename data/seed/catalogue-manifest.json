@@ -1,0 +1,34 @@
+{
+  "version": "catalogue-demo-1.0",
+  "is_sample": true,
+  "country": "CR",
+  "currency": "CRC",
+  "reference_time": "2026-11-27T18:00:00Z",
+  "default_observation_time": "2026-11-27T12:00:00Z",
+  "legacy_policy": "Existing dates and IDs are preserved; fresh legacy JSON fixtures are dated relative to their first seed run.",
+  "generation": "Invented brands, stores and prices authored for the demo. No external records.",
+  "catalogue_fixture": {
+    "path": "catalogue-demo.csv",
+    "variants": 29,
+    "listings": 30,
+    "observations": 30,
+    "variants_by_category": {
+      "disposable_pad": 7,
+      "reusable_pad": 6,
+      "tampon": 6,
+      "menstrual_cup": 5,
+      "period_underwear": 5
+    }
+  },
+  "legacy_fixture": {
+    "path": "demo.json",
+    "listings": 10,
+    "variants": 9,
+    "observations": 10
+  },
+  "combined": {
+    "variants": 38,
+    "listings": 40,
+    "observations": 40
+  }
+}

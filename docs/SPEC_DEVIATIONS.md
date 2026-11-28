@@ -32,6 +32,7 @@ Baseline: `spec.md` v0.2. This is the separate, durable register required by `AG
 - Verification / rollback: Build and test locally, then apply migrations, seed and verify three authorized HTTPS origins on a fresh physical phone. The local backing DB remains isolated.
 - Files / tests: README.md, backend/Dockerfile, Expo and Next.js export configuration, docs/TEST_RESULTS.md. Commit reference in work log or handoff.
 - Follow-up: Team supplies authorized hosting and confirms acceptance of the phone delivery method before publication.
+- Catalogue addendum follow-up (2026-11-28): Revision 0002 and API v1.1.0 were verified locally. The catalogue release still awaits hosted PostgreSQL and API/Expo/website access, public URL checks, and the physical-phone reload test. See [catalogue verification](TEST_RESULTS.md#catalogue-10-verification).
 
 ### DEV-002 — Close reporting months before releasing contributed requests
 

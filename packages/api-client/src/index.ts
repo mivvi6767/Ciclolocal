@@ -5,6 +5,7 @@ export type API = components["schemas"] & {
 };
 export type Language = "es" | "en";
 export type AccessKey = { id: string; token: string };
+export type CatalogueQuery = NonNullable<paths["/api/v1/products"]["get"]["parameters"]["query"]>;
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -47,7 +48,13 @@ export function client(origin: string, language: Language) {
   const post = <T>(path: string, body: unknown, token?: string) => request<T>(path, { method: "POST", body, token });
   const byId = (id: string) => "/" + encodeURIComponent(id.trim());
   return {
-    catalog: () => get<API["Catalog"]>("/products"),
+    catalog: (filters: CatalogueQuery = {}) => {
+      const query = Object.entries(filters)
+        .filter(([, value]) => value !== undefined)
+        .map(([name, value]) => encodeURIComponent(name) + "=" + encodeURIComponent(String(value)))
+        .join("&");
+      return get<API["Catalog"]>("/products" + (query ? "?" + query : ""));
+    },
     session: (role: API["SessionRequest"]["role"]) => post<API["SessionCreated"]>("/demo/session", { role }),
     recommend: (input: API["Preferences"]) => post<API["Recommendations"]>("/recommendations", input),
     assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),

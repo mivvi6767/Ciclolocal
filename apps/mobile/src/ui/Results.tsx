@@ -1,30 +1,61 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { currency, dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import { copy, label } from "../i18n/copy";
+import { catalogueCopy } from "../i18n/catalogue";
 import { tokens as t } from "../theme/tokens";
 import { Badge, Body, Card, Heading, Status } from "./primitives";
 
-function Listing({ option, language }: { option: API["ProductOption"]; language: Language }) {
+export function ListingCard({ item, option, language, children }: {
+  item: API["Listing"]; option?: API["ProductOption"]; language: Language; children?: ReactNode;
+}) {
   const text = copy(language);
-  const item = option.listing;
+  const catalogue = catalogueCopy(language);
+  const money = (value: string | number | null | undefined) => currency(value, language, text.unknown);
+  const date = (value: string | null | undefined) => dateLabel(value, language, text.unknown);
+  const stock = option ? label(language, option.stock_status)
+    : item.stock_observation_status === "stale" ? label(language, "outdated")
+    : item.stock_observation_status === "unverified" ? catalogue.stockUnverified
+    : label(language, item.availability ?? "unknown");
   const facts = [
-    [text.total, currency(option.total_crc, language, text.unknown)],
-    [text.pack, currency(item.price_crc, language, text.unknown)],
+    [text.pack, money(item.price_crc)],
+    [catalogue.unit, money(item.unit_price_crc)],
     [text.perPack, item.pack_quantity ?? text.unknown],
+    [catalogue.unitKind, label(language, "unit_" + (item.unit_kind ?? "unknown"))],
     [text.access, label(language, item.access_type)],
-    [text.checked, dateLabel(item.verified_at, language, text.unknown)],
+    [catalogue.priceStatus, label(language, "price_" + (item.price_status ?? "unverified"))],
+    [catalogue.priceDate, date(item.price_observed_at ?? item.verified_at)],
+    [catalogue.stockDate, date(item.availability_observed_at ?? (item.observation_id ? null : item.verified_at))],
+    [catalogue.source, item.source_label ?? item.source],
   ];
+  if (option) facts.unshift([text.total, money(option.total_crc)]);
+  if (option?.total_crc == null && option?.pack_subtotal_crc != null) {
+    facts.push([catalogue.subtotal, money(option.pack_subtotal_crc)]);
+  }
+  if (item.promotion_expires_at) facts.push([catalogue.expiry, date(item.promotion_expires_at)]);
+  if (item.delivery) facts.push([catalogue.delivery, money(item.shipping_included ? 0 : item.delivery_fee_crc)]);
+  if (item.observation_id) {
+    facts.push([catalogue.service, money(item.mandatory_fee_crc)]);
+    facts.push([catalogue.tax, label(language, item.tax_included == null ? "unknown" : item.tax_included ? "yes" : "no")]);
+  }
   return <Card>
-    <Heading level={4}>{item.name[language]}</Heading>
+    <Heading level={option ? 4 : 3}>{item.name[language]}</Heading>
     <Body muted>{item.location[language]}</Body>
-    <Badge>{label(language, option.stock_status)}</Badge>
+    {!item.region_id && <Body muted>{catalogue.locationUnknown}</Body>}
+    <View style={styles.badges}><Badge>{catalogue.sample}</Badge><Badge>{stock}</Badge></View>
     <View style={styles.facts}>
       {facts.map(([name, value]) => <View key={name} style={styles.fact}>
         <Body muted>{name}</Body>
         <Body>{value}</Body>
       </View>)}
     </View>
-    {option.reasons.map((reason) => <Body key={reason} muted>{label(language, reason)}</Body>)}
+    {!!item.conditions?.length && <>
+      <Body>{catalogue.terms}</Body>
+      {item.conditions.map((condition, index) => <Body key={index} muted>{condition}</Body>)}
+    </>}
+    {item.pickup_notes && <Body muted>{item.pickup_notes}</Body>}
+    {option?.reasons.map((reason) => <Body key={reason} muted>{label(language, reason)}</Body>)}
+    {children}
   </Card>;
 }
 
@@ -41,7 +72,7 @@ export function Results({ result, language }: { result: API["Recommendations"]; 
       {groups.filter(([, options]) => options.length > 0).map(([title, options]) => (
         <View key={title} style={styles.group}>
           <Heading level={3}>{title}</Heading>
-          {options.map((option) => <Listing key={option.listing.id} option={option} language={language} />)}
+          {options.map((option) => <ListingCard key={option.listing.id} item={option.listing} option={option} language={language} />)}
         </View>
       ))}
       {result.alternatives.length > 0 && result.matches.length === 0 &&
@@ -53,6 +84,7 @@ export function Results({ result, language }: { result: API["Recommendations"]; 
 const styles = StyleSheet.create({
   results: { gap: t.space.lg },
   group: { gap: t.space.sm },
+  badges: { flexDirection: "row", flexWrap: "wrap", gap: t.space.xs },
   facts: { flexDirection: "row", flexWrap: "wrap", gap: t.space.sm, borderTopWidth: 1,
     borderTopColor: t.color.line, paddingTop: t.space.sm },
   fact: { flexBasis: 130, flexGrow: 1 },

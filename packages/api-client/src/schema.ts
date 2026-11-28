@@ -292,6 +292,23 @@ export interface components {
             regions: components["schemas"]["Region"][];
             /** Listings */
             listings: components["schemas"]["Listing"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** CatalogueCoverage */
+        CatalogueCoverage: {
+            /**
+             * Is Sample
+             * @default true
+             * @constant
+             */
+            is_sample: true;
+            /** Listing Count */
+            listing_count: number;
+            /** Priced Count */
+            priced_count: number;
+            /** Current Price Count */
+            current_price_count: number;
         };
         /** ChatRequest */
         ChatRequest: {
@@ -337,6 +354,11 @@ export interface components {
             result: components["schemas"]["Recommendations"];
             /** Demand Id */
             demand_id?: string | null;
+            /**
+             * Snapshot Stale
+             * @default false
+             */
+            snapshot_stale: boolean;
         };
         /** ConsumerPlanCreated */
         ConsumerPlanCreated: {
@@ -360,6 +382,11 @@ export interface components {
             result: components["schemas"]["Recommendations"];
             /** Demand Id */
             demand_id?: string | null;
+            /**
+             * Snapshot Stale
+             * @default false
+             */
+            snapshot_stale: boolean;
             /** Token */
             token: string;
         };
@@ -384,12 +411,12 @@ export interface components {
              * Region Id
              * @enum {string}
              */
-            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia";
+            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo";
             /**
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "other" | "either" | "unsure";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "period_underwear" | "other" | "either" | "unsure";
             /** Period */
             period: string;
             /**
@@ -445,6 +472,7 @@ export interface components {
             coverage: "synthetic_baseline" | "published_sample" | "none";
             /** Groups */
             groups: components["schemas"]["DemandBucket"][];
+            catalogue_coverage?: components["schemas"]["CatalogueCoverage"] | null;
         };
         /** DemandRequest */
         DemandRequest: {
@@ -466,7 +494,7 @@ export interface components {
             /** Budget Crc */
             budget_crc: number | null;
             /** Region Id */
-            region_id: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia") | null;
+            region_id: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
             /** Care Access */
             care_access: ("yes" | "no" | "unknown") | null;
             /** Quantity */
@@ -491,17 +519,16 @@ export interface components {
             id: string;
             /** Product Id */
             product_id: string;
+            /** Canonical Product Id */
+            canonical_product_id?: string | null;
             name: components["schemas"]["LocalText"];
             /**
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "other";
-            /**
-             * Region Id
-             * @enum {string}
-             */
-            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "period_underwear" | "other";
+            /** Region Id */
+            region_id: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
             location: components["schemas"]["LocalText"];
             /** Price Crc */
             price_crc: number | null;
@@ -524,6 +551,60 @@ export interface components {
             verified_at: string | null;
             /** Source */
             source: string;
+            /** Variant Id */
+            variant_id?: string | null;
+            /** Retailer Name */
+            retailer_name?: string | null;
+            /** Brand */
+            brand?: string | null;
+            /** Variant Label */
+            variant_label?: string | null;
+            /** Reusable */
+            reusable?: boolean | null;
+            /** Unit Kind */
+            unit_kind?: ("pad" | "tampon" | "cup" | "garment" | "kit" | "other") | null;
+            /** Unit Price Crc */
+            unit_price_crc?: string | null;
+            /**
+             * Availability
+             * @default unknown
+             * @enum {string}
+             */
+            availability: "in_stock" | "out_of_stock" | "unknown";
+            /** Stock Observation Status */
+            stock_observation_status?: ("current" | "stale" | "unverified") | null;
+            /** Price Status */
+            price_status?: ("current" | "stale" | "unverified" | "unknown" | "conditional" | "expired") | null;
+            /** Observation Id */
+            observation_id?: string | null;
+            /** Price Observed At */
+            price_observed_at?: string | null;
+            /** Availability Observed At */
+            availability_observed_at?: string | null;
+            /** Price Type */
+            price_type?: ("regular" | "promo" | "subsidized" | "donated" | "unknown") | null;
+            /** Promotion Expires At */
+            promotion_expires_at?: string | null;
+            /** Conditions */
+            conditions?: string[];
+            /** Access Conditions */
+            access_conditions?: string | null;
+            /** Pickup Notes */
+            pickup_notes?: string | null;
+            /** Pickup Available */
+            pickup_available?: boolean | null;
+            /** Source Label */
+            source_label?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Tax Included */
+            tax_included?: boolean | null;
+            /** Shipping Included */
+            shipping_included?: boolean | null;
+            /** Mandatory Fee Crc */
+            mandatory_fee_crc?: number | null;
+            /** Delivery Fee Crc */
+            delivery_fee_crc?: number | null;
         };
         /** LocalText */
         LocalText: {
@@ -618,12 +699,12 @@ export interface components {
              * Region Id
              * @enum {string}
              */
-            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia";
+            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo";
             /**
              * Category
              * @enum {string}
              */
-            category: "disposable_pad" | "reusable_pad" | "other";
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "period_underwear" | "other";
             /** Period */
             period: string;
             /** Production Quantity */
@@ -635,7 +716,7 @@ export interface components {
              * Region Id
              * @enum {string}
              */
-            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia";
+            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo";
             /**
              * Product Preference
              * @default unsure
@@ -662,6 +743,8 @@ export interface components {
              * @enum {string}
              */
             pickup: "local" | "nearby" | "delivery_only";
+            /** Category */
+            category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "period_underwear" | "other") | null;
         };
         /** ProductOption */
         ProductOption: {
@@ -683,6 +766,8 @@ export interface components {
             stock_status: "available" | "insufficient" | "unknown" | "outdated";
             /** Reasons */
             reasons: string[];
+            /** Pack Subtotal Crc */
+            pack_subtotal_crc?: number | null;
         };
         /** ProductionPlan */
         ProductionPlan: {
@@ -780,7 +865,7 @@ export interface components {
             /** Community */
             community: components["schemas"]["ProductOption"][];
             /** Alternatives */
-            alternatives: ("disposable_pad" | "reusable_pad" | "other")[];
+            alternatives: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "period_underwear" | "other")[];
             /**
              * Outcome
              * @enum {string}
@@ -799,7 +884,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia";
+            id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo";
             /** Name */
             name: string;
         };
@@ -894,7 +979,7 @@ export interface components {
              * Region Id
              * @enum {string}
              */
-            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia";
+            region_id: "sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo";
             /** Source */
             source: string;
         };
@@ -1000,8 +1085,16 @@ export interface operations {
     products_api_v1_products_get: {
         parameters: {
             query?: {
-                region_id?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia") | null;
-                category?: ("disposable_pad" | "reusable_pad" | "other") | null;
+                q?: string | null;
+                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "period_underwear" | "other") | null;
+                region_id?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
+                max_price_crc?: number | null;
+                reusable?: boolean | null;
+                access_type?: ("retail" | "subsidized" | "donated") | null;
+                availability?: ("in_stock" | "out_of_stock" | "unknown") | null;
+                sort?: "id" | "price_asc" | "price_desc" | "unit_price_asc" | "newest";
+                limit?: number;
+                cursor?: string | null;
             };
             header?: never;
             path?: never;
@@ -1286,7 +1379,7 @@ export interface operations {
     suppliers_api_v1_suppliers_get: {
         parameters: {
             query?: {
-                region_id?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia") | null;
+                region_id?: ("sample-santa-cruz" | "sample-nicoya" | "sample-liberia" | "sample-tamarindo") | null;
             };
             header?: never;
             path?: never;

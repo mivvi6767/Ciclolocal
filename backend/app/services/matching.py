@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from app.catalogue.pricing import payable
 from app.schemas import Listing, Preferences, ProductOption, Recommendations
 from app.services.catalog import age_status
 
@@ -12,12 +13,17 @@ def assess(listing: Listing, preferences: Preferences, now: datetime, stale_days
     packs = None
     if quantity is not None and listing.pack_quantity is not None:
         packs = (quantity + listing.pack_quantity - 1) // listing.pack_quantity
-    total = packs * listing.price_crc if packs is not None and listing.price_crc is not None else None
-    verification = age_status(listing.verified_at, now, stale_days)
+    delivery_requested = preferences.pickup == "delivery_only"
+    subtotal, total = payable(listing, packs, delivery_requested)
+    verification = age_status(listing.availability_observed_at, now, stale_days)
     status = "available"
     if verification == "outdated":
         status = "outdated"
-    elif verification or listing.stock_units is None or packs is None:
+    elif verification or listing.availability == "unknown":
+        status = "unknown"
+    elif listing.availability == "out_of_stock":
+        status = "insufficient"
+    elif listing.stock_units is None or packs is None:
         status = "unknown"
     elif listing.stock_units < packs * listing.pack_quantity:
         status = "insufficient"
@@ -27,11 +33,15 @@ def assess(listing: Listing, preferences: Preferences, now: datetime, stale_days
         reasons.append(f"stock_{status}")
     if listing.price_crc is None:
         reasons.append("price_unknown")
+    elif listing.price_status != "current":
+        reasons.append(f"price_{listing.price_status or 'unverified'}")
+    if subtotal is not None and total is None:
+        reasons.append("cost_incomplete")
     if listing.pack_quantity is None or quantity is None:
         reasons.append("quantity_unknown")
     if preferences.budget_crc is None:
         reasons.append("budget_unknown")
-    if listing.category == "reusable_pad":
+    if listing.reusable:
         reasons.append(
             {
                 "yes": "care_available",
@@ -39,8 +49,14 @@ def assess(listing: Listing, preferences: Preferences, now: datetime, stale_days
                 "unknown": "care_unknown",
             }[preferences.care_access]
         )
-    if preferences.pickup == "delivery_only" and listing.delivery is not True:
+    if delivery_requested and listing.delivery is not True:
         reasons.append("delivery_unknown")
+    if not delivery_requested and listing.pickup_available is not True:
+        reasons.append("pickup_unknown")
+    if listing.region_id is None:
+        reasons.append("location_unknown")
+    if listing.access_conditions:
+        reasons.append("access_conditions")
     if preferences.absorbency and listing.absorbency is None:
         reasons.append("absorbency_unknown")
     if preferences.size and listing.size is None:
@@ -49,6 +65,7 @@ def assess(listing: Listing, preferences: Preferences, now: datetime, stale_days
         listing=listing,
         packs_required=packs,
         total_crc=total,
+        pack_subtotal_crc=subtotal,
         stock_status=status,
         reasons=reasons,
     )
@@ -62,13 +79,14 @@ def recommend(
 ) -> Recommendations:
     confirmed, over_budget, verify_first, community = [], [], [], []
     categories = set()
-    selected = CATEGORIES.get(preferences.product_preference)
+    selected = preferences.category or CATEGORIES.get(preferences.product_preference)
+    requested_reuse = {"disposable": False, "reusable": True}.get(preferences.product_preference)
     for listing in listings:
-        if preferences.pickup != "nearby" and listing.region_id != preferences.region_id:
+        if preferences.pickup != "nearby" and listing.region_id not in (None, preferences.region_id):
             continue
         if preferences.pickup == "delivery_only" and listing.delivery is False:
             continue
-        if listing.category == "reusable_pad" and preferences.care_access == "no":
+        if listing.reusable and preferences.care_access == "no":
             continue
         if preferences.absorbency and listing.absorbency not in (None, preferences.absorbency):
             continue
@@ -77,8 +95,14 @@ def recommend(
         option = assess(listing, preferences, now, stale_days)
         if listing.access_type != "retail":
             community.append(option)
-        if selected and listing.category != selected:
-            if option.stock_status == "available" and option.total_crc is not None:
+        if (selected and listing.category != selected) or (
+            requested_reuse is not None and listing.reusable is not requested_reuse
+        ):
+            if (
+                option.stock_status == "available"
+                and option.total_crc is not None
+                and listing.price_status == "current"
+            ):
                 categories.add(listing.category)
             continue
 
@@ -121,3 +145,17 @@ def recommend(
         alternatives=sorted(categories),
         outcome=outcome,
     )
+
+
+def snapshot_stale(result: Recommendations, now: datetime, stale_days: int) -> bool:
+    for option in result.matches:
+        listing = option.listing
+        for observed in (
+            listing.price_observed_at or listing.verified_at,
+            listing.availability_observed_at or listing.verified_at,
+        ):
+            if age_status(observed, now, stale_days) == "outdated":
+                return True
+        if listing.promotion_expires_at and listing.promotion_expires_at <= now:
+            return True
+    return False

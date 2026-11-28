@@ -58,7 +58,10 @@ def save_plan(
     request: BaseModel,
     build: Callable[[], dict],
 ) -> tuple[SavedPlan, str]:
-    fingerprint = digest(json.dumps(request.model_dump(mode="json"), sort_keys=True))
+    request_data = request.model_dump(mode="json")
+    if kind == "consumer" and request_data["preferences"].get("category") is None:
+        request_data["preferences"].pop("category", None)
+    fingerprint = digest(json.dumps(request_data, sort_keys=True))
     criterion = select(SavedPlan).where(
         SavedPlan.owner_id == actor.id,
         SavedPlan.kind == kind,

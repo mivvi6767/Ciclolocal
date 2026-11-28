@@ -7,8 +7,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 Language = Literal["es", "en"]
 Role = Literal["consumer", "business"]
-RegionID = Literal["sample-santa-cruz", "sample-nicoya", "sample-liberia"]
-Category = Literal["disposable_pad", "reusable_pad", "other"]
+RegionID = Literal["sample-santa-cruz", "sample-nicoya", "sample-liberia", "sample-tamarindo"]
+Category = Literal["disposable_pad", "reusable_pad", "tampon", "menstrual_cup", "period_underwear", "other"]
+AccessType = Literal["retail", "subsidized", "donated"]
+UnitKind = Literal["pad", "tampon", "cup", "garment", "kit", "other"]
+Availability = Literal["in_stock", "out_of_stock", "unknown"]
+PriceStatus = Literal["current", "stale", "unverified", "unknown", "conditional", "expired"]
+PriceType = Literal["regular", "promo", "subsidized", "donated", "unknown"]
 Preference = Literal["disposable", "reusable", "either", "unsure"]
 Care = Literal["yes", "no", "unknown"]
 Absorbency = Literal["light", "moderate", "heavy"]
@@ -43,19 +48,45 @@ class Region(Sample):
 class Listing(Sample):
     id: str
     product_id: str
+    canonical_product_id: str | None = None
     name: LocalText
     category: Category
-    region_id: RegionID
+    region_id: RegionID | None
     location: LocalText
     price_crc: Budget | None
     pack_quantity: ProductQuantity | None
     stock_units: Annotated[int, Field(ge=0)] | None
-    access_type: Literal["retail", "subsidized", "donated"]
+    access_type: AccessType
     absorbency: Absorbency | None
     size: Size | None
     delivery: bool | None
     verified_at: datetime | None
     source: str
+    variant_id: str | None = None
+    retailer_name: str | None = None
+    brand: str | None = None
+    variant_label: str | None = None
+    reusable: bool | None = None
+    unit_kind: UnitKind | None = None
+    unit_price_crc: Decimal | None = None
+    availability: Availability = "unknown"
+    stock_observation_status: Literal["current", "stale", "unverified"] | None = None
+    price_status: PriceStatus | None = None
+    observation_id: str | None = None
+    price_observed_at: datetime | None = None
+    availability_observed_at: datetime | None = None
+    price_type: PriceType | None = None
+    promotion_expires_at: datetime | None = None
+    conditions: list[str] = Field(default_factory=list)
+    access_conditions: str | None = None
+    pickup_notes: str | None = None
+    pickup_available: bool | None = None
+    source_label: str | None = None
+    source_url: str | None = None
+    tax_included: bool | None = None
+    shipping_included: bool | None = None
+    mandatory_fee_crc: Budget | None = None
+    delivery_fee_crc: Budget | None = None
 
 
 class Preferences(Contract):
@@ -67,6 +98,7 @@ class Preferences(Contract):
     absorbency: Absorbency | None = None
     size: Size | None = None
     pickup: Literal["local", "nearby", "delivery_only"] = "local"
+    category: Category | None = None
 
 
 class ProductOption(Sample):
@@ -75,6 +107,7 @@ class ProductOption(Sample):
     total_crc: int | None
     stock_status: Literal["available", "insufficient", "unknown", "outdated"]
     reasons: list[str]
+    pack_subtotal_crc: int | None = None
 
 
 class Recommendations(Sample):
@@ -97,6 +130,7 @@ class ConsumerPlan(Sample):
     preferences: Preferences
     result: Recommendations
     demand_id: UUID | None = None
+    snapshot_stale: bool = False
 
 
 class ConsumerPlanCreated(ConsumerPlan):
@@ -128,7 +162,16 @@ class DemandReceipt(Sample):
     id: UUID
 
 
-DemandCategory = Literal["disposable_pad", "reusable_pad", "other", "either", "unsure"]
+DemandCategory = Literal[
+    "disposable_pad",
+    "reusable_pad",
+    "tampon",
+    "menstrual_cup",
+    "period_underwear",
+    "other",
+    "either",
+    "unsure",
+]
 
 
 class DemandBucket(Sample):
@@ -142,6 +185,12 @@ class DemandBucket(Sample):
     known_outcomes: int | None = None
 
 
+class CatalogueCoverage(Sample):
+    listing_count: int
+    priced_count: int
+    current_price_count: int
+
+
 class DemandReport(Sample):
     period: Period
     periods: list[Period]
@@ -150,6 +199,7 @@ class DemandReport(Sample):
     minimum_cohort: int
     coverage: Literal["synthetic_baseline", "published_sample", "none"]
     groups: list[DemandBucket]
+    catalogue_coverage: CatalogueCoverage | None = None
 
 
 class Supplier(Sample):
@@ -238,6 +288,7 @@ class ProductionPlanCreated(ProductionPlan):
 class Catalog(Sample):
     regions: list[Region]
     listings: list[Listing]
+    next_cursor: str | None = None
 
 
 class ChatRequest(Contract):

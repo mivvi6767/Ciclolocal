@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal Demo API",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/health": {
@@ -93,24 +93,21 @@
         "operationId": "products_api_v1_products_get",
         "parameters": [
           {
-            "name": "region_id",
+            "name": "q",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "enum": [
-                    "sample-santa-cruz",
-                    "sample-nicoya",
-                    "sample-liberia"
-                  ],
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Region Id"
+              "title": "Q"
             }
           },
           {
@@ -123,6 +120,9 @@
                   "enum": [
                     "disposable_pad",
                     "reusable_pad",
+                    "tampon",
+                    "menstrual_cup",
+                    "period_underwear",
                     "other"
                   ],
                   "type": "string"
@@ -132,6 +132,151 @@
                 }
               ],
               "title": "Category"
+            }
+          },
+          {
+            "name": "region_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "sample-santa-cruz",
+                    "sample-nicoya",
+                    "sample-liberia",
+                    "sample-tamarindo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region Id"
+            }
+          },
+          {
+            "name": "max_price_crc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100000000,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Price Crc"
+            }
+          },
+          {
+            "name": "reusable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reusable"
+            }
+          },
+          {
+            "name": "access_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "retail",
+                    "subsidized",
+                    "donated"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Type"
+            }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "in_stock",
+                    "out_of_stock",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Availability"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "id",
+                "price_asc",
+                "price_desc",
+                "unit_price_asc",
+                "newest"
+              ],
+              "type": "string",
+              "default": "id",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
             }
           }
         ],
@@ -536,7 +681,8 @@
                   "enum": [
                     "sample-santa-cruz",
                     "sample-nicoya",
-                    "sample-liberia"
+                    "sample-liberia",
+                    "sample-tamarindo"
                   ],
                   "type": "string"
                 },
@@ -731,6 +877,17 @@
             },
             "type": "array",
             "title": "Listings"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
           }
         },
         "additionalProperties": false,
@@ -740,6 +897,36 @@
           "listings"
         ],
         "title": "Catalog"
+      },
+      "CatalogueCoverage": {
+        "properties": {
+          "is_sample": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Sample",
+            "default": true
+          },
+          "listing_count": {
+            "type": "integer",
+            "title": "Listing Count"
+          },
+          "priced_count": {
+            "type": "integer",
+            "title": "Priced Count"
+          },
+          "current_price_count": {
+            "type": "integer",
+            "title": "Current Price Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "listing_count",
+          "priced_count",
+          "current_price_count"
+        ],
+        "title": "CatalogueCoverage"
       },
       "ChatRequest": {
         "properties": {
@@ -831,6 +1018,11 @@
               }
             ],
             "title": "Demand Id"
+          },
+          "snapshot_stale": {
+            "type": "boolean",
+            "title": "Snapshot Stale",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -878,6 +1070,11 @@
               }
             ],
             "title": "Demand Id"
+          },
+          "snapshot_stale": {
+            "type": "boolean",
+            "title": "Snapshot Stale",
+            "default": false
           },
           "token": {
             "type": "string",
@@ -927,7 +1124,8 @@
             "enum": [
               "sample-santa-cruz",
               "sample-nicoya",
-              "sample-liberia"
+              "sample-liberia",
+              "sample-tamarindo"
             ],
             "title": "Region Id"
           },
@@ -936,6 +1134,9 @@
             "enum": [
               "disposable_pad",
               "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "period_underwear",
               "other",
               "either",
               "unsure"
@@ -1079,6 +1280,16 @@
             },
             "type": "array",
             "title": "Groups"
+          },
+          "catalogue_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogueCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1154,7 +1365,8 @@
                 "enum": [
                   "sample-santa-cruz",
                   "sample-nicoya",
-                  "sample-liberia"
+                  "sample-liberia",
+                  "sample-tamarindo"
                 ]
               },
               {
@@ -1252,6 +1464,17 @@
             "type": "string",
             "title": "Product Id"
           },
+          "canonical_product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Product Id"
+          },
           "name": {
             "$ref": "#/components/schemas/LocalText"
           },
@@ -1260,16 +1483,27 @@
             "enum": [
               "disposable_pad",
               "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "period_underwear",
               "other"
             ],
             "title": "Category"
           },
           "region_id": {
-            "type": "string",
-            "enum": [
-              "sample-santa-cruz",
-              "sample-nicoya",
-              "sample-liberia"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sample-santa-cruz",
+                  "sample-nicoya",
+                  "sample-liberia",
+                  "sample-tamarindo"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Region Id"
           },
@@ -1380,6 +1614,311 @@
           "source": {
             "type": "string",
             "title": "Source"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
+          },
+          "retailer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retailer Name"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "variant_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Label"
+          },
+          "reusable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reusable"
+          },
+          "unit_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pad",
+                  "tampon",
+                  "cup",
+                  "garment",
+                  "kit",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Kind"
+          },
+          "unit_price_crc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price Crc"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "in_stock",
+              "out_of_stock",
+              "unknown"
+            ],
+            "title": "Availability",
+            "default": "unknown"
+          },
+          "stock_observation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "stale",
+                  "unverified"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Observation Status"
+          },
+          "price_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "stale",
+                  "unverified",
+                  "unknown",
+                  "conditional",
+                  "expired"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Status"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          },
+          "price_observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Observed At"
+          },
+          "availability_observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Observed At"
+          },
+          "price_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "regular",
+                  "promo",
+                  "subsidized",
+                  "donated",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Type"
+          },
+          "promotion_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion Expires At"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "access_conditions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Conditions"
+          },
+          "pickup_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup Notes"
+          },
+          "pickup_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup Available"
+          },
+          "source_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Label"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "tax_included": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Included"
+          },
+          "shipping_included": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipping Included"
+          },
+          "mandatory_fee_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mandatory Fee Crc"
+          },
+          "delivery_fee_crc": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Crc"
           }
         },
         "additionalProperties": false,
@@ -1721,7 +2260,8 @@
             "enum": [
               "sample-santa-cruz",
               "sample-nicoya",
-              "sample-liberia"
+              "sample-liberia",
+              "sample-tamarindo"
             ],
             "title": "Region Id"
           },
@@ -1730,6 +2270,9 @@
             "enum": [
               "disposable_pad",
               "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "period_underwear",
               "other"
             ],
             "title": "Category"
@@ -1763,7 +2306,8 @@
             "enum": [
               "sample-santa-cruz",
               "sample-nicoya",
-              "sample-liberia"
+              "sample-liberia",
+              "sample-tamarindo"
             ],
             "title": "Region Id"
           },
@@ -1854,6 +2398,25 @@
             ],
             "title": "Pickup",
             "default": "local"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "disposable_pad",
+                  "reusable_pad",
+                  "tampon",
+                  "menstrual_cup",
+                  "period_underwear",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
           }
         },
         "additionalProperties": false,
@@ -1912,6 +2475,17 @@
             },
             "type": "array",
             "title": "Reasons"
+          },
+          "pack_subtotal_crc": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Subtotal Crc"
           }
         },
         "additionalProperties": false,
@@ -2167,6 +2741,9 @@
               "enum": [
                 "disposable_pad",
                 "reusable_pad",
+                "tampon",
+                "menstrual_cup",
+                "period_underwear",
                 "other"
               ]
             },
@@ -2208,7 +2785,8 @@
             "enum": [
               "sample-santa-cruz",
               "sample-nicoya",
-              "sample-liberia"
+              "sample-liberia",
+              "sample-tamarindo"
             ],
             "title": "Id"
           },
@@ -2445,7 +3023,8 @@
             "enum": [
               "sample-santa-cruz",
               "sample-nicoya",
-              "sample-liberia"
+              "sample-liberia",
+              "sample-tamarindo"
             ],
             "title": "Region Id"
           },

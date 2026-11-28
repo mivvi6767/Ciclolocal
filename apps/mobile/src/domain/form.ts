@@ -2,7 +2,7 @@ import type { API } from "@ciclolocal/api-client";
 
 export type Preferences = API["Preferences"];
 export type Draft = Omit<Preferences, "budget_crc" | "quantity"> & { budget: string; units: string };
-export type View = "search" | "plan";
+export type View = "search" | "catalogue" | "plan";
 
 export const initialDraft: Draft = {
   region_id: "sample-santa-cruz",
@@ -31,6 +31,7 @@ export function fillDraft(draft: Draft, details: API["Extraction"]): Draft {
   return {
     ...draft,
     product_preference: details.product_preference ?? draft.product_preference,
+    category: details.product_preference ? null : draft.category,
     care_access: details.care_access ?? draft.care_access,
     region_id: details.region_id ?? draft.region_id,
     budget: details.budget_crc == null ? draft.budget : String(details.budget_crc),
