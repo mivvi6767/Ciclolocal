@@ -20,6 +20,7 @@ Mode = Literal["demo", "live"]
 RegionCode = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
 BudgetBand = Literal["free", "low", "medium", "high"]
 Count = Annotated[int, Field(ge=0)]
+GeographyLevel = Literal["country", "administrative_area_1", "locality"]
 PublicCount = Annotated[int, Field(ge=10)]
 
 
@@ -27,6 +28,8 @@ class MarketFilter(Contract):
     mode: Mode = "demo"
     country: CentralCountry = "CR"
     region: RegionCode | None = None
+    administrative_area_1: str | None = Field(None, min_length=1, max_length=200)
+    geography_level: GeographyLevel = "locality"
     category: DemandCategory | None = None
     start: Period | None = None
     end: Period | None = None
@@ -41,6 +44,7 @@ class MarketFilter(Contract):
 class MarketRegion(Contract):
     id: RegionCode
     name: str
+    administrative_area_1: str | None = Field(None, max_length=200)
 
 
 class BudgetCount(Contract):
@@ -85,6 +89,8 @@ class SupplyEvidence(Contract):
     kind: Literal["retailer", "listing", "community"]
     retailer: str | None = None
     site_reference: str | None = None
+    retailer_location_id: str | None = None
+    administrative_area_1: str | None = Field(None, max_length=200)
     scope: Literal["branch", "chain", "area", "unknown"] = "unknown"
     price: Annotated[Decimal, Field(ge=0)] | None = None
     currency: BudgetCurrency | None = None
@@ -183,6 +189,14 @@ class MarketOpportunity(Contract):
     sources: list[SupplyEvidence]
 
 
+class GeographicCoverage(Contract):
+    id: str
+    name: str
+    requests: PublicCount | None = None
+    observed_listings: Count | None = None
+    retailer_locations: Count | None = None
+
+
 class MarketOverview(Contract):
     filters: MarketFilter
     minimum_cohort: int
@@ -194,6 +208,8 @@ class MarketOverview(Contract):
     trends: list[MetricGroup]
     categories: list[MetricGroup]
     geography: list[MetricGroup]
+    geographic_coverage: list[GeographicCoverage] = Field(default_factory=list)
+    administrative_areas: list[str] = Field(default_factory=list)
     budgets: list[BudgetCount]
     prices: list[MarketPriceRange]
     supply: list[SupplyEvidence]

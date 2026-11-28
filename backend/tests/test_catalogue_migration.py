@@ -8,12 +8,12 @@ from uuid import uuid4
 import pytest
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import MetaData, Table, select
+from sqlalchemy import MetaData, Table, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from alembic import command
-from app.catalogue.models import RetailListing
+from app.catalogue.models import RetailerLocation, RetailListing
 from app.config import Settings
 from app.database import make_engine
 from app.main import create_app
@@ -138,13 +138,21 @@ def test_upgrade_from_0001_keeps_existing_listing_and_plan_contract(migration_ur
         )
         db.commit()
 
-    command.upgrade(config, "0003")
+    command.upgrade(config, "0004")
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE catalogue_listings SET coverage_scope='branch', store_reference='Recorded store', "
+                          "locality_id='3621607' WHERE dataset_scope='demo' AND id=:listing"), {"listing":listing["id"]})
     command.upgrade(config, "head")
     command.upgrade(config, "head")
     command.check(config)
     with Session(engine) as db:
         found = db.get(RetailListing, {"id": listing["id"], "dataset_scope": "demo"})
         assert found.legacy_product_id == listing["product_id"]
+        assert found.region_id == "sample-santa-cruz"
+        branch = db.get(RetailerLocation, ("demo", found.retailer_location_id))
+        assert branch.branch_name == "Recorded store" and branch.locality_id == "3621607"
+        assert branch.latitude is None and branch.longitude is None and branch.location_verified_at is None
+        assert db.get(RetailListing, ("demo", "sample-ni-disposable")).retailer_location_id is None
         two = db.scalars(
             select(RetailListing).where(
                 RetailListing.id.in_(["sample-ni-disposable", "sample-li-disposable"])

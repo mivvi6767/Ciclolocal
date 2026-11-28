@@ -54,6 +54,7 @@ class NearbyRetailer(Contract):
     name: str
     directions_url: str
     availability: Literal["unknown"] = "unknown"
+    retailer_location_id: str | None = None
 
 
 class GooglePlaces:

@@ -6,13 +6,22 @@ from decimal import Decimal
 from typing import Literal
 
 from pydantic import Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.catalogue.models import PackVariant, PriceObservation, Product, Retailer, RetailListing, Source
+from app.catalogue.models import (
+    PackVariant,
+    PriceObservation,
+    Product,
+    Retailer,
+    RetailerLocation,
+    RetailListing,
+    Source,
+)
 from app.catalogue.normalize import as_utc, key, normalized
 from app.catalogue.pricing import payable, payable_original, price_status, unit_price
 from app.errors import ApiError
+from app.geography import GeoFilters, location_value, name_filters, search_center, spatial_expressions
 from app.schemas import (
     AccessArea,
     AccessType,
@@ -20,11 +29,11 @@ from app.schemas import (
     BudgetCurrency,
     Category,
     CentralCountry,
-    Contract,
     Listing,
     LocalityID,
     LocalText,
     RegionID,
+    RetailerBranch,
     SearchCoverage,
 )
 from app.services.catalog import age_status
@@ -33,7 +42,7 @@ DEMO = "demo"
 EARLIEST = datetime.min.replace(tzinfo=UTC)
 
 
-class ProductQuery(Contract):
+class ProductQuery(GeoFilters):
     q: str | None = Field(default=None, min_length=1, max_length=100)
     category: Category | None = None
     categories: list[Category] | None = Field(default=None, min_length=1, max_length=9)
@@ -42,7 +51,7 @@ class ProductQuery(Contract):
     reusable: bool | None = None
     access_type: AccessType | None = None
     availability: Availability | None = None
-    sort: Literal["id", "price_asc", "price_desc", "unit_price_asc", "newest"] = "id"
+    sort: Literal["id", "price_asc", "price_desc", "unit_price_asc", "newest", "distance"] = "id"
     limit: int = Field(default=100, ge=1, le=100)
     cursor: str | None = Field(default=None, min_length=1, max_length=256)
     country: CentralCountry | None = None
@@ -55,10 +64,13 @@ class ProductQuery(Contract):
 
     @model_validator(mode="after")
     def validate_discovery(self):
-        if self.country is None and (self.locality_id or self.radius_km):
-            raise ValueError("Specify a country for the locality or radius")
-        if self.radius_km and self.locality_id is None:
-            raise ValueError("Specify a locality for the radius")
+        scoped_geo = self.locality_id or self.radius_km or self.center_latitude is not None or any(self.area_names().values())
+        if self.country is None and scoped_geo:
+            raise ValueError("Specify a country for geographical search")
+        if self.radius_km and self.locality_id is None and self.center_latitude is None:
+            raise ValueError("Specify a locality or point for the radius")
+        if self.sort == "distance" and not (self.locality_id or self.center_latitude is not None):
+            raise ValueError("Specify a locality or point for distance sorting")
         if (self.budget_amount is None) != (self.budget_currency is None):
             raise ValueError("Specify both a budget amount and currency")
         if self.budget_amount is not None and self.max_price_crc is not None:
@@ -74,7 +86,8 @@ class ProductQuery(Contract):
     def access_area(self) -> AccessArea | None:
         if not self.country:
             return None
-        return AccessArea(country=self.country, locality_id=self.locality_id, radius_km=self.radius_km)
+        return AccessArea(country=self.country, locality_id=self.locality_id,
+                          radius_km=self.radius_km if self.locality_id else None)
 
 
 def published(scope: str = DEMO) -> tuple:
@@ -138,7 +151,11 @@ def listing_rows(query: ProductQuery, sample_regions: list[RegionID] | None = No
 
 
 def project(row, observation, now: datetime, stale_days: int) -> Listing:
-    listing, variant, product, store, source = row
+    listing, variant, product, store, source = row[:5]
+    branch = row[5] if len(row) > 5 else None
+    distance = row[6] if len(row) > 6 else None
+    public_branch = location_value(RetailerBranch, branch, distance, retailer_id=store.id,
+        retailer_name=store.display_name, branch_name=branch.branch_name) if branch else None
     price = observation.price_crc if observation else None
     amount = observation.price_amount if observation else None
     observed = as_utc(observation.observed_at) if observation else None
@@ -166,7 +183,10 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
         mandatory_fee_amount=observation.mandatory_fee_amount if observation else None,
         delivery_fee_amount=observation.delivery_fee_amount if observation else None,
         country_code=listing.country_code,
-        locality_id=listing.locality_id,
+        locality_id=(branch.locality_id or listing.locality_id) if branch else listing.locality_id,
+        retailer_location_id=listing.retailer_location_id,
+        retailer_location=public_branch,
+        distance_km=distance,
         coverage_scope=listing.coverage_scope,
         product_id=listing.legacy_product_id or product.id,
         canonical_product_id=product.id,
@@ -174,7 +194,8 @@ def project(row, observation, now: datetime, stale_days: int) -> Listing:
         category=product.category,
         name=LocalText(es=product.name_es, en=product.name_en or product.name_es),
         region_id=listing.region_id,
-        location=listing.location,
+        location=(LocalText(es=branch.formatted_address, en=branch.formatted_address)
+                  if branch and branch.formatted_address else listing.location),
         access_type=listing.access_type,
         retailer_name=store.display_name,
         store_reference=listing.store_reference,
@@ -249,11 +270,32 @@ def catalogue_listings(
     *,
     sample_regions: list[RegionID] | None = None,
     estimated_ceiling: Decimal | None = None,
+    default_radius: int = 25,
     scope: str = DEMO,
     coverage: SearchCoverage | None = None,
 ) -> list[Listing]:
     query = query or ProductQuery()
     statement = listing_rows(query, sample_regions, scope=scope)
+    if scope == "live":
+        statement = statement.outerjoin_from(RetailListing, RetailerLocation,
+            (RetailListing.dataset_scope == RetailerLocation.dataset_scope)
+            & (RetailListing.retailer_location_id == RetailerLocation.id)).add_columns(RetailerLocation)
+        explicit_center = query.center_latitude is not None
+        center = search_center(query.country or (coverage.country if coverage else None),
+            query.locality_id or (coverage.locality.id if coverage and coverage.locality else None),
+            query.center_latitude, query.center_longitude)
+        radius = query.radius_km or (coverage.radius_km if coverage else None)
+        if explicit_center and center is None:
+            raise ApiError("invalid_input", 422)
+        if explicit_center and radius is None:
+            radius = default_radius
+        if explicit_center or any(query.area_names().values()):
+            statement = statement.where(RetailerLocation.id.is_not(None), *name_filters(RetailerLocation, query))
+        distance, within = spatial_expressions(db, RetailerLocation, center, radius)
+        if distance is not None:
+            statement = statement.add_columns(distance)
+        if within is not None:
+            statement = statement.where(within if explicit_center else or_(within, RetailerLocation.latitude.is_(None)))
     observations = selected_observations(db, statement, now, scope)
     rows = [
         project(row, observations.get(row[0].id), now, stale_days)
@@ -262,7 +304,7 @@ def catalogue_listings(
     ]
     if scope == "live" and query.availability:
         rows = [row for row in rows if known_availability(row) == query.availability]
-    if scope == "live" and coverage and coverage.status != "country":
+    if scope == "live" and query.center_latitude is None and coverage and coverage.status != "country":
         rows = [row for row in rows if in_area(row, coverage)]
     words = normalized(query.q).split()
     if words:
@@ -321,22 +363,15 @@ def known_availability(row: Listing) -> Availability:
 
 
 def in_area(row: Listing, coverage: SearchCoverage) -> bool:
-    from app.services.discovery import distance, gazetteer
-
     if row.coverage_scope in ("online", "chain"):
         return True
-    if not coverage.locality or not row.locality_id:
+    if not coverage.locality:
         return False
+    if coverage.radius_km and row.distance_km is not None:
+        return row.distance_km <= coverage.radius_km
     if row.locality_id == coverage.locality.id:
         return True
-    if not coverage.radius_km:
-        return False
-    places = gazetteer()[coverage.country]
-    center, destination = places.get(coverage.locality.id), places.get(row.locality_id)
-    if not destination or not center or center.latitude is None or center.longitude is None:
-        return False
-    kilometers = distance(center.latitude, center.longitude, destination)
-    return kilometers is not None and kilometers <= coverage.radius_km
+    return False
 
 
 def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tuple[list[Listing], str | None]:
@@ -345,6 +380,8 @@ def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tupl
         price = row.price_crc if row.is_sample else row.price_amount
         unit = row.unit_price_crc if row.is_sample else row.unit_price_amount
         currency = row.currency or ""
+        if query.sort == "distance":
+            return (row.distance_km is None, row.distance_km or 0, row.id)
         if query.sort == "unit_price_asc":
             return (
                 row.category,
@@ -371,7 +408,8 @@ def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tupl
 
     rows = sorted(rows, key=order)
     filters = query.model_dump(exclude={"cursor", "limit"})
-    for field in ("categories", "display_currency", "free_only"):
+    for field in ("categories", "display_currency", "free_only", "administrative_area_1", "administrative_area_2",
+                  "administrative_area_3", "locality", "neighborhood", "center_latitude", "center_longitude"):
         if filters[field] is None:
             filters.pop(field)
     fingerprint = (key("search", filters) if scope == DEMO else key("search", scope, filters))[:16]

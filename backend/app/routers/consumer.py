@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query, Request, Response
 
 from app.ai.assistant import assist
 from app.ai.education import GuideRequest, GuideResponse, answer
+from app.catalogue.locations import approved_google_matches
 from app.catalogue.query import ProductQuery, catalogue_listings, page
 from app.dependencies import DB, Token, demo_only
 from app.errors import ApiError, language
@@ -65,6 +66,8 @@ def create_session(payload: SessionRequest, request: Request, db: DB):
 
 
 def coverage_for(request, area):
+    if area and area.radius_km and area.radius_km > request.app.state.settings.geo_max_radius_km:
+        raise ApiError("invalid_input", 422)
     return discovery.resolve(area, request.app.state.location_provider,
                              sample=request.app.state.settings.catalogue_scope == "demo")
 
@@ -73,6 +76,9 @@ def coverage_for(request, area):
 def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
     scope = request.app.state.settings.catalogue_scope
     sample = scope == "demo"
+    settings = request.app.state.settings
+    if query.radius_km is not None and query.radius_km > settings.geo_max_radius_km:
+        raise ApiError("invalid_input", 422)
     coverage = coverage_for(request, query.access_area())
     sample_regions = None
     if sample and coverage and (coverage.country != "CR" or coverage.status != "country"):
@@ -88,6 +94,7 @@ def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
             utcnow(),
             request.app.state.settings.stale_days,
             query,
+            default_radius=min(settings.geo_default_radius_km, settings.geo_max_radius_km),
             sample_regions=sample_regions,
             estimated_ceiling=estimate.amount_crc if estimate else None,
             scope=scope,
@@ -156,16 +163,18 @@ class NearbyArea(Contract):
 
 
 @router.post("/retailers/nearby", response_model=list[NearbyRetailer])
-async def nearby_retailers(payload: NearbyArea, request: Request):
+async def nearby_retailers(payload: NearbyArea, request: Request, db: DB):
     places = places_for(request)
     if places is None:
         raise ApiError("unavailable", 503)
     locality = discovery.gazetteer()[payload.country].get(payload.locality_id)
-    if not locality or locality.latitude is None or locality.longitude is None or payload.radius_km > 50:
+    if not locality or locality.latitude is None or locality.longitude is None or payload.radius_km > min(50, request.app.state.settings.geo_max_radius_km):
         raise ApiError("invalid_input", 422)
     try:
-        return await places.nearby(NearbyRequest(country=payload.country, latitude=locality.latitude,
+        retailers = await places.nearby(NearbyRequest(country=payload.country, latitude=locality.latitude,
             longitude=locality.longitude, radius_km=payload.radius_km), language(request))
+        matches = approved_google_matches(db, payload.country, [store.id for store in retailers])
+        return [store.model_copy(update={"retailer_location_id": matches.get(store.id)}) for store in retailers]
     except (httpx.HTTPError, ValueError, TypeError, AttributeError):
         raise ApiError("unavailable", 503) from None
 

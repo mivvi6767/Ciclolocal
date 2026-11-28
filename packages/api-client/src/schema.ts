@@ -396,6 +396,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/retailer-locations/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retailer Locations */
+        post: operations["retailer_locations_api_v1_retailer_locations_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/demand": {
         parameters: {
             query?: never;
@@ -516,6 +533,15 @@ export interface components {
             /** Radius Km */
             radius_km?: number | null;
         };
+        /** BranchSearchResult */
+        BranchSearchResult: {
+            /** Branches */
+            branches: components["schemas"]["RetailerBranch"][];
+            /** Radius Km */
+            radius_km?: number | null;
+            /** Is Sample */
+            is_sample: boolean;
+        };
         /** BudgetCount */
         BudgetCount: {
             /**
@@ -635,6 +661,46 @@ export interface components {
             preferences?: components["schemas"]["Extraction"] | null;
             /** Message */
             message: string;
+        };
+        /** CommunitySite */
+        CommunitySite: {
+            /** Administrative Area 1 */
+            administrative_area_1?: string | null;
+            /** Administrative Area 2 */
+            administrative_area_2?: string | null;
+            /** Administrative Area 3 */
+            administrative_area_3?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Locality Id */
+            locality_id?: string | null;
+            /** Neighborhood */
+            neighborhood?: string | null;
+            /** Street Address */
+            street_address?: string | null;
+            /** Postal Code */
+            postal_code?: string | null;
+            /** Formatted Address */
+            formatted_address?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Location Source Url */
+            location_source_url?: string | null;
+            /** Location Verified At */
+            location_verified_at?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Country Code
+             * @enum {string}
+             */
+            country_code: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Site Name */
+            site_name?: string | null;
+            /** Distance Km */
+            distance_km?: number | null;
         };
         /** ConsumerPlan */
         ConsumerPlan: {
@@ -837,6 +903,50 @@ export interface components {
             /** Clarifying Question */
             clarifying_question: ("region" | "budget" | "quantity" | "preference" | "care") | null;
         };
+        /** GeoSearch */
+        GeoSearch: {
+            /** Administrative Area 1 */
+            administrative_area_1?: string | null;
+            /** Administrative Area 2 */
+            administrative_area_2?: string | null;
+            /** Administrative Area 3 */
+            administrative_area_3?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Neighborhood */
+            neighborhood?: string | null;
+            /** Center Latitude */
+            center_latitude?: number | null;
+            /** Center Longitude */
+            center_longitude?: number | null;
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Locality Id */
+            locality_id?: string | null;
+            /** Radius Km */
+            radius_km?: number | null;
+            /**
+             * Limit
+             * @default 50
+             */
+            limit: number;
+        };
+        /** GeographicCoverage */
+        GeographicCoverage: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Requests */
+            requests?: number | null;
+            /** Observed Listings */
+            observed_listings?: number | null;
+            /** Retailer Locations */
+            retailer_locations?: number | null;
+        };
         /** GoogleChoice */
         GoogleChoice: {
             /**
@@ -978,6 +1088,11 @@ export interface components {
             locality_id?: string | null;
             /** Coverage Scope */
             coverage_scope?: ("branch" | "locality" | "chain" | "online" | "unknown") | null;
+            /** Retailer Location Id */
+            retailer_location_id?: string | null;
+            retailer_location?: components["schemas"]["RetailerBranch"] | null;
+            /** Distance Km */
+            distance_km?: number | null;
             /** Pack Quantity */
             pack_quantity: number | null;
             /** Stock Units */
@@ -1117,6 +1232,14 @@ export interface components {
             country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
             /** Region */
             region?: string | null;
+            /** Administrative Area 1 */
+            administrative_area_1?: string | null;
+            /**
+             * Geography Level
+             * @default locality
+             * @enum {string}
+             */
+            geography_level: "country" | "administrative_area_1" | "locality";
             /** Category */
             category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure") | null;
             /** Start */
@@ -1204,6 +1327,10 @@ export interface components {
             categories: components["schemas"]["MetricGroup"][];
             /** Geography */
             geography: components["schemas"]["MetricGroup"][];
+            /** Geographic Coverage */
+            geographic_coverage?: components["schemas"]["GeographicCoverage"][];
+            /** Administrative Areas */
+            administrative_areas?: string[];
             /** Budgets */
             budgets: components["schemas"]["BudgetCount"][];
             /** Prices */
@@ -1250,6 +1377,8 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** Administrative Area 1 */
+            administrative_area_1?: string | null;
         };
         /** MarketReportCreated */
         MarketReportCreated: {
@@ -1454,6 +1583,8 @@ export interface components {
              * @constant
              */
             availability: "unknown";
+            /** Retailer Location Id */
+            retailer_location_id?: string | null;
         };
         /** Opportunity */
         Opportunity: {
@@ -1838,6 +1969,52 @@ export interface components {
             starts_at?: string | null;
             /** Ends At */
             ends_at?: string | null;
+            /** Distribution Sites */
+            distribution_sites?: components["schemas"]["CommunitySite"][];
+        };
+        /** RetailerBranch */
+        RetailerBranch: {
+            /** Administrative Area 1 */
+            administrative_area_1?: string | null;
+            /** Administrative Area 2 */
+            administrative_area_2?: string | null;
+            /** Administrative Area 3 */
+            administrative_area_3?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Locality Id */
+            locality_id?: string | null;
+            /** Neighborhood */
+            neighborhood?: string | null;
+            /** Street Address */
+            street_address?: string | null;
+            /** Postal Code */
+            postal_code?: string | null;
+            /** Formatted Address */
+            formatted_address?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Location Source Url */
+            location_source_url?: string | null;
+            /** Location Verified At */
+            location_verified_at?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Country Code
+             * @enum {string}
+             */
+            country_code: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            /** Retailer Id */
+            retailer_id: string;
+            /** Retailer Name */
+            retailer_name: string;
+            /** Branch Name */
+            branch_name?: string | null;
+            /** Distance Km */
+            distance_km?: number | null;
         };
         /** SearchCoverage */
         SearchCoverage: {
@@ -1983,6 +2160,10 @@ export interface components {
             retailer?: string | null;
             /** Site Reference */
             site_reference?: string | null;
+            /** Retailer Location Id */
+            retailer_location_id?: string | null;
+            /** Administrative Area 1 */
+            administrative_area_1?: string | null;
             /**
              * Scope
              * @default unknown
@@ -2159,6 +2340,13 @@ export interface operations {
     products_api_v1_products_get: {
         parameters: {
             query?: {
+                administrative_area_1?: string | null;
+                administrative_area_2?: string | null;
+                administrative_area_3?: string | null;
+                locality?: string | null;
+                neighborhood?: string | null;
+                center_latitude?: number | null;
+                center_longitude?: number | null;
                 q?: string | null;
                 category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other") | null;
                 categories?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[] | null;
@@ -2167,7 +2355,7 @@ export interface operations {
                 reusable?: boolean | null;
                 access_type?: ("retail" | "subsidized" | "donated") | null;
                 availability?: ("in_stock" | "out_of_stock" | "unknown") | null;
-                sort?: "id" | "price_asc" | "price_desc" | "unit_price_asc" | "newest";
+                sort?: "id" | "price_asc" | "price_desc" | "unit_price_asc" | "newest" | "distance";
                 limit?: number;
                 cursor?: string | null;
                 country?: ("BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA") | null;
@@ -2600,6 +2788,8 @@ export interface operations {
                 mode?: "demo" | "live";
                 country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
                 region?: string | null;
+                administrative_area_1?: string | null;
+                geography_level?: "country" | "administrative_area_1" | "locality";
                 category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure") | null;
                 start?: string | null;
                 end?: string | null;
@@ -2750,8 +2940,18 @@ export interface operations {
     directory_api_v1_community_resources_get: {
         parameters: {
             query?: {
+                administrative_area_1?: string | null;
+                administrative_area_2?: string | null;
+                administrative_area_3?: string | null;
+                locality?: string | null;
+                neighborhood?: string | null;
+                center_latitude?: number | null;
+                center_longitude?: number | null;
                 country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
                 locality_id?: string | null;
+                radius_km?: number | null;
+                limit?: number;
+                access_type?: ("donated" | "subsidized") | null;
             };
             header?: never;
             path?: never;
@@ -2799,6 +2999,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartnershipReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retailer_locations_api_v1_retailer_locations_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeoSearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchSearchResult"];
                 };
             };
             /** @description Validation Error */

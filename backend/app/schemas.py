@@ -75,6 +75,38 @@ class Region(Sample):
     name: str
 
 
+class GeographicAddress(Contract):
+    administrative_area_1: str | None = Field(None, max_length=200)
+    administrative_area_2: str | None = Field(None, max_length=200)
+    administrative_area_3: str | None = Field(None, max_length=200)
+    locality: str | None = Field(None, max_length=200)
+    locality_id: LocalityID | None = None
+    neighborhood: str | None = Field(None, max_length=200)
+    street_address: str | None = Field(None, max_length=300)
+    postal_code: str | None = Field(None, max_length=32)
+    formatted_address: str | None = Field(None, max_length=500)
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+    location_source_url: str | None = Field(None, max_length=1000)
+    location_verified_at: datetime | None = None
+
+
+class RetailerBranch(GeographicAddress):
+    id: str
+    country_code: CentralCountry
+    retailer_id: str
+    retailer_name: str
+    branch_name: str | None = None
+    distance_km: float | None = None
+
+
+class CommunitySite(GeographicAddress):
+    id: str
+    country_code: CentralCountry
+    site_name: str | None = None
+    distance_km: float | None = None
+
+
 class Listing(ScopedResult):
     id: str
     product_id: str
@@ -92,6 +124,9 @@ class Listing(ScopedResult):
     country_code: CentralCountry | None = None
     locality_id: LocalityID | None = None
     coverage_scope: Literal["branch", "locality", "chain", "online", "unknown"] | None = None
+    retailer_location_id: str | None = None
+    retailer_location: RetailerBranch | None = None
+    distance_km: float | None = None
     pack_quantity: ProductQuantity | None
     stock_units: Annotated[int, Field(ge=0)] | None
     access_type: AccessType

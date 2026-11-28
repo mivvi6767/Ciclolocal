@@ -247,3 +247,25 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - Status: DONE for the Alembic command and the previously authorized hosted schema upgrade. The configured Supabase target is redacted as `https://[redacted].supabase.co`. Revision 0004 is applied. The repeat upgrade and Alembic check succeeded.
 - WHAT and HOW: Enabled validation of the existing Google selector while retaining the independent local gazetteer and live/key requirements. Used the project interpreter from PowerShell. Corrected and verified the ignored DSN's login before migration. Verified 18 managed tables, protected reads and zero records in the sampled application tables. Ran Ruff and all 61 local backend tests and three read-only live-scope HTTP endpoint checks against the hosted database.
 - WHY: Keep Windows commands reproducible and preserve truthful empty states on a freshly migrated project. No demo seed, data collection or public deploy was performed. See the [database runbook](DATABASE_SCHEMA.md) and [test results](TEST_RESULTS.md).
+
+### 2026-11-28T15:05:58-05:00 — Codex — Retailer branches and geographical precision
+
+- Status: IN PROGRESS. Started from main at 5fa15dd with unrelated .gitignore and editor edits.
+- WHAT: Add one-to-many retailer branches, community distribution locations, branch-scoped product listings, radius search, reviewed ingestion and coarse market geography.
+- HOW: Reuse the existing catalogue tables and scope keys. Use additive Alembic operations and PostGIS geography indexes on supported PostgreSQL. Preserve legacy location facts and keep Google content transient except permitted place IDs. Rehearse with existing PostgreSQL and SQLite fixtures before applying to Supabase.
+- WHY: Physical branch evidence and online product availability need independent records. Verified local distance improves discovery without retaining precise consumer locations.
+- Preflight: The configured Supabase session pooler authenticated. Public schema is at 0004, and existing retailer, listing, community, plan and demand tables are empty. PostGIS 3.3.7 is available and was absent. The configured role can create in the existing extensions schema. See DEV-011.
+
+#### Migration rehearsal and live preflight
+
+- WHAT: Added revision 0005 for scoped branches, distribution sites, listing foreign keys and PostGIS geography indexes. Local SQLite and PostgreSQL migration tests preserved a legacy branch reference, locality, region and an online listing. The rehearsed PostgreSQL library does not include PostGIS.
+- HOW: PostgreSQL uses additive schema operations. The migration copies only explicitly recorded branch references and leaves missing addresses, coordinates and verification dates null. The expression GiST indexes use the actual PostGIS extension schema. The configured Supabase target was confirmed at 0004 with extension availability and no existing branch-dependent records.
+- WHY: Verified source records need stable, independent identities. Unknown positions stay outside measured radius results and online offers cannot inherit branch inventory. Applying the explicitly authorized 0005 upgrade to the confirmed hosted target.
+
+#### Hosted verification and handoff
+
+- Status: DONE for the schema migration, geographic API, reviewed ingestion and client changes. Remaining provider operations still require approved source records and operating permissions per DEV-009. DEV-011 records the scope revision, local distance fallback and online migration requirement.
+- WHAT: Applied and verified 0005 on the configured Supabase database. PostGIS 3.3.7 and both geography GiST indexes are active. The listing and community foreign keys, constraints and role protections were verified. Existing managed counts were preserved. Hosted branch, offer and community results remain empty.
+- HOW: Ran Alembic current, upgrade, repeat upgrade and check. The comparison now recognizes the PostGIS extension-owned spatial reference table. Verified index query planning, actual hosted distance in kilometres, and read-only routes. Ran Ruff, 65 backend tests, TypeScript checks, both frontend exports and 17 Playwright cases on separate local schemas. Updated the baseline, data dictionary, API, operations and handoff. See [test evidence](TEST_RESULTS.md).
+- WHY: Preserve existing coverage while letting verified locations drive distance and branch-specific availability. Roll up only released demand and clearly differentiate physical retailer observations, online offers and missing evidence.
+- Handoff: Start with [the geography contracts](GEOGRAPHY.md) and [migration evidence](DATABASE_SCHEMA.md). Register only approved branch and public distribution evidence. The local preview fixture is fictional. Real provider calls and public frontend deployment were not performed.

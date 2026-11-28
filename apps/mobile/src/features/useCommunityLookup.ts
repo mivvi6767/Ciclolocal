@@ -4,6 +4,7 @@ import { apiFor } from "../api/demo";
 
 export function useCommunityLookup(coverage: API["SearchCoverage"] | null | undefined, language: Language) {
   const [programs, setPrograms] = useState<API["Resource"][] | null>(null);
+  const [branches, setBranches] = useState<API["RetailerBranch"][] | null>(null);
   const [retailers, setRetailers] = useState<API["NearbyRetailer"][] | null>(null);
   const [pending, setPending] = useState<"directory" | "retailers" | null>(null);
   const [error, setError] = useState(false);
@@ -16,6 +17,7 @@ export function useCommunityLookup(coverage: API["SearchCoverage"] | null | unde
     generation.current += 1;
     setPrograms(null);
     setRetailers(null);
+    setBranches(null);
     setPending(null);
     setError(false);
     return () => { generation.current += 1; };
@@ -29,10 +31,20 @@ export function useCommunityLookup(coverage: API["SearchCoverage"] | null | unde
     try {
       const api = apiFor(language);
       if (kind === "retailers" && locality) {
-        const result = await api.nearbyRetailers({ country, locality_id: locality, radius_km: radius });
-        if (id === generation.current) setRetailers(result);
+        const query = { country, locality_id: locality, radius_km: radius };
+        const [verified, suggestions] = await Promise.allSettled([
+          api.retailerLocations({ ...query, limit: 25 }), radius <= 50 ? api.nearbyRetailers(query) : Promise.resolve(null),
+        ]);
+        if (id !== generation.current) return;
+        if (verified.status === "fulfilled") setBranches(verified.value.branches);
+        if (suggestions.status === "fulfilled") {
+          const known = new Set(verified.status === "fulfilled" ? verified.value.branches.map((branch) => branch.id) : []);
+          setRetailers(suggestions.value?.filter((store) =>
+            !store.retailer_location_id || !known.has(store.retailer_location_id)) ?? null);
+        }
+        if (verified.status === "rejected" && suggestions.status === "rejected") setError(true);
       } else {
-        const result = await api.community(country, locality);
+        const result = await api.community(country, locality, coverage?.radius_km ?? undefined);
         if (id === generation.current) setPrograms(result.programs);
       }
     } catch {
@@ -42,5 +54,5 @@ export function useCommunityLookup(coverage: API["SearchCoverage"] | null | unde
     }
   }
 
-  return { country, programs, retailers, pending, error, lookupNearby: !!locality && radius <= 50, load };
+  return { country, programs, branches, retailers, pending, error, lookupNearby: !!locality, load };
 }

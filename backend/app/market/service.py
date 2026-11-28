@@ -1,3 +1,4 @@
+import re
 from collections import Counter, defaultdict
 from datetime import timedelta
 from functools import lru_cache
@@ -5,16 +6,20 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+from app.catalogue.locations import branch_rows
+from app.catalogue.models import RetailerLocation
+from app.catalogue.normalize import as_utc, key, normalized
 from app.catalogue.query import ProductQuery, catalogue_listings
 from app.errors import ApiError
 from app.models import CatalogRecord, DemandRelease
 from app.services.demand import BUDGET_BREAKS, MINIMUM_COHORT
-from app.services.discovery import gazetteer
+from app.services.discovery import DEMO_LOCALITIES, gazetteer
 from app.services.plans import local_month
 from app.services.search_evidence import GAP_OUTCOMES
 
 from .contracts import (
     BudgetCount,
+    GeographicCoverage,
     LiveMarketSnapshot,
     MarketMetrics,
     MarketOpportunity,
@@ -142,14 +147,25 @@ def demo_supply(db, regions, now, stale_days):
     return [*evidence, *locations.values()]
 
 
+def market_region(country, locality_id, locality_name=None, division=None):
+    place = gazetteer()[country].get(locality_id)
+    if place:
+        return MarketRegion(id=place.id, name=place.name, administrative_area_1=division or place.division)
+    if locality_name and division:
+        id_ = key("locality", country, normalized(division), normalized(locality_name))
+        return MarketRegion(id=id_, name=locality_name, administrative_area_1=division)
+    return None
+
+
 def live_supply(db, country, now, stale_days):
-    places = gazetteer()[country]
     evidence = []
     for row in catalogue_listings(db, now, stale_days, ProductQuery(country=country), scope="live"):
         date = row.price_observed_at or row.availability_observed_at
         if not date or not row.source_url:
             continue
-        locality = places.get(row.locality_id) if row.locality_id else None
+        branch = row.retailer_location
+        division = branch.administrative_area_1 if branch else None
+        region = market_region(country, row.locality_id, branch.locality if branch else None, division)
         scope = {"online": "chain", "locality": "area", "branch": "branch", "chain": "chain"}.get(
             row.coverage_scope, "unknown"
         )
@@ -159,7 +175,7 @@ def live_supply(db, country, now, stale_days):
         )
         evidence.append(SupplyEvidence(
             id=row.id, name=row.name, country=country,
-            region=MarketRegion(id=locality.id, name=locality.name) if locality else None,
+            region=region, administrative_area_1=division, retailer_location_id=row.retailer_location_id,
             category=row.category, kind="listing" if row.access_type == "retail" else "community",
             retailer=row.retailer_name, site_reference=row.store_reference, scope=scope,
             price=row.price_amount, currency=row.currency, unit="pack",
@@ -171,7 +187,75 @@ def live_supply(db, country, now, stale_days):
             stock_observed_at=row.availability_observed_at.date() if row.availability_observed_at else None,
             source=row.source_label or row.source, source_url=row.source_url, is_sample=False,
         ))
+    statement = branch_rows("live", country).where(RetailerLocation.location_verified_at <= now,
+        RetailerLocation.location_source_url.is_not(None))
+    for branch, retailer, source in db.execute(statement):
+        if "live" not in source.allowed_uses:
+            continue
+        evidence.append(SupplyEvidence(
+            id=f"location-{branch.id}", name={"es": retailer.display_name, "en": retailer.display_name},
+            country=country, region=market_region(country, branch.locality_id, branch.locality, branch.administrative_area_1),
+            administrative_area_1=branch.administrative_area_1, retailer_location_id=branch.id,
+            kind="retailer", retailer=retailer.display_name, site_reference=branch.branch_name,
+            scope="branch", observed_at=as_utc(branch.location_verified_at).date(),
+            source=source.attribution, source_url=branch.location_source_url, is_sample=False,
+        ))
     return evidence
+
+
+def administrative_label(country, region, recorded=None):
+    if recorded or (region and region.administrative_area_1):
+        return recorded or region.administrative_area_1
+    if region:
+        place = gazetteer()[country].get(DEMO_LOCALITIES.get(region.id, region.id))
+        if place:
+            return place.division
+    return None
+
+
+def area_token(name):
+    # Match generic English/Spanish qualifiers within a country's first level.
+    return re.sub(r"^(?:provincia|departamento|distrito) de(?:l)? | (?:province|department|district)$",
+                  "", normalized(name))
+
+
+def area_group(level, country, region, recorded=None):
+    if level == "country":
+        return country, country
+    if level == "administrative_area_1":
+        name = administrative_label(country, region, recorded)
+        return (key("administrative-area", country, area_token(name)), name) if name else None
+    return (region.id, region.name) if region else None
+
+
+def retailer_identity(row):
+    return row.retailer_location_id or (row.retailer or row.id, row.region.id if row.region else None,
+                                       row.site_reference)
+
+
+def geographic_coverage(cells, supply, level):
+    demand_counts = Counter()
+    observed = defaultdict(list)
+    names = {}
+    for cell in cells:
+        group = area_group(level, cell.country, cell.region)
+        if group:
+            id_, name = group
+            names.setdefault(id_, name)
+            demand_counts[id_] += cell.requests
+    for row in supply:
+        group = area_group(level, row.country, row.region, row.administrative_area_1)
+        if group:
+            id_, name = group
+            names[id_] = min(name, names.get(id_, name), key=lambda item: (len(item), normalized(item)))
+            observed[id_].append(row)
+    return [
+        GeographicCoverage(id=id_, name=name, requests=demand_counts[id_] or None,
+            observed_listings=sum(row.kind != "retailer" for row in observed[id_]) if observed[id_] else None,
+            retailer_locations=len({retailer_identity(row) for row in observed[id_]
+                                    if row.kind == "retailer" or row.scope == "branch"}) if observed[id_] else None)
+        for id_, name in sorted(names.items(), key=lambda entry: (normalized(entry[1]), entry[0]))
+    ]
 
 
 def totals(cells):
@@ -290,6 +374,19 @@ def overview(db, filters, settings, now):
             supply = list(combined.values())
     countries_cells = [cell for cell in cells if cell.country == filters.country]
     countries_supply = [row for row in supply if row.country == filters.country]
+    area_labels = {}
+    for name in ([administrative_label(cell.country, cell.region) for cell in countries_cells]
+                 + [administrative_label(row.country, row.region, row.administrative_area_1) for row in countries_supply]):
+        if name:
+            token = area_token(name)
+            area_labels[token] = min(name, area_labels.get(token, name), key=lambda item: (len(item), normalized(item)))
+    administrative_areas = sorted(area_labels.values(), key=normalized)
+    if filters.administrative_area_1:
+        area = area_token(filters.administrative_area_1)
+        countries_cells = [cell for cell in countries_cells
+                           if area_token(administrative_label(cell.country, cell.region)) == area]
+        countries_supply = [row for row in countries_supply
+                            if area_token(administrative_label(row.country, row.region, row.administrative_area_1)) == area]
     available = {
         region.id: region
         for region in (
@@ -329,6 +426,13 @@ def overview(db, filters, settings, now):
     for cell in cells:
         for item in cell.budgets:
             budgets[(item.currency, item.band)] += item.requests
+    coverage_rows = geographic_coverage(cells, supply, filters.geography_level)
+    labels = {row.id: row.name for row in coverage_rows}
+
+    def released_geography(cell):
+        area_id, _ = area_group(filters.geography_level, cell.country, cell.region)
+        return area_id, labels[area_id]
+
     return MarketOverview(
         filters=selected,
         minimum_cohort=MINIMUM_COHORT,
@@ -345,7 +449,7 @@ def overview(db, filters, settings, now):
             listings=sum(row.kind != "retailer" for row in supply) if supply else None,
             retailer_locations=len(
                 {
-                    (row.retailer or row.id, row.region.id if row.region else None, row.site_reference)
+                    retailer_identity(row)
                     for row in supply
                     if row.kind == "retailer" or row.scope == "branch"
                 }
@@ -358,7 +462,12 @@ def overview(db, filters, settings, now):
         outcomes=outcomes,
         trends=series(cells, lambda cell: (cell.period, cell.period)),
         categories=series(cells, lambda cell: (cell.category, cell.category)),
-        geography=series(cells, lambda cell: (cell.region.id, cell.region.name)),
+        geography=series(
+            [cell for cell in cells if area_group(filters.geography_level, cell.country, cell.region)],
+            released_geography,
+        ),
+        geographic_coverage=coverage_rows,
+        administrative_areas=administrative_areas,
         budgets=[budget_count(currency, band, count) for (currency, band), count in sorted(budgets.items())],
         prices=prices_for(supply),
         supply=supply,

@@ -4,7 +4,7 @@ CicloLocal combines a free menstrual access app with a market intelligence works
 
 Menstrual hygiene access under SDG 6 Target 6.2 is the primary goal. Responsible sourcing and suitable reuse support SDG 12. The demo reports workflow and fictional request information. Official indicator 6.2.1 concerns safely managed sanitation and handwashing facilities with soap and water. [UN Goal 6](https://sdgs.un.org/goals/goal6) · [UN Goal 12](https://sdgs.un.org/goals/goal12)
 
-[Product specification](spec.md) · [Live catalogue operations](docs/LIVE_OPERATIONS.md) · [Database migration](docs/DATABASE_SCHEMA.md) · [Market intelligence](docs/MARKET_INTELLIGENCE.md) · [Product context](PRODUCT.md) · [API](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [UI guide](docs/UI_GUIDE.md) · [Evidence](docs/EVIDENCE.md) · [Test results](docs/TEST_RESULTS.md)
+[Product specification](spec.md) · [Live catalogue operations](docs/LIVE_OPERATIONS.md) · [Database migration](docs/DATABASE_SCHEMA.md) · [Branch geography](docs/GEOGRAPHY.md) · [Market intelligence](docs/MARKET_INTELLIGENCE.md) · [Product context](PRODUCT.md) · [API](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [UI guide](docs/UI_GUIDE.md) · [Evidence](docs/EVIDENCE.md) · [Test results](docs/TEST_RESULTS.md)
 
 ## Local setup
 
@@ -123,7 +123,7 @@ docker run --rm --env-file /secure/path/judging-backend.env ciclolocal-api pytho
 4. Build the independently hosted app with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` set to the HTTPS origins. From the repository root run `npm run build -w @ciclolocal/mobile`. Publish `apps/mobile/dist` independently. On Vercel, use a second project rooted at `apps/mobile`, the Other framework preset, `npm run build` as the build command and `dist` as the output directory. Include shared source files from the monorepo root. If using an Expo Hosting project, link the app to its Expo project before running `eas deploy --prod` from `apps/mobile`. The optional APK uses `eas build --platform android --profile preview`. Verify organizer acceptance of the phone delivery method.
 5. From a phone on cellular data or another network, open both public frontend URLs in a fresh browser. Check both plan flows and keys after reload. Record tested URLs and observed results in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
-This repository currently records local verification. The configured Supabase database is at revision 0004. Authorized data collection, scheduled operation, public deployment and an off-network phone test are pending. See [live operations](docs/LIVE_OPERATIONS.md). The team should confirm hosting limits and APK feasibility using its accounts.
+This repository currently records local verification. The configured Supabase database is at revision 0005 with PostGIS. Authorized data collection, scheduled operation, public deployment and an off-network phone test are pending. See [live operations](docs/LIVE_OPERATIONS.md). The team should confirm hosting limits and APK feasibility using its accounts.
 
 [Expo web publishing](https://docs.expo.dev/guides/publishing-websites/) · [Vercel monorepo deployment](https://vercel.com/docs/monorepos) · [Railway pre-deploy command](https://docs.railway.com/deployments/pre-deploy-command) · [Next.js static export](https://nextjs.org/docs/app/guides/static-exports) · [Alembic migrations](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
 

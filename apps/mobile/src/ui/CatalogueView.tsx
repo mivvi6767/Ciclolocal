@@ -27,7 +27,8 @@ export function CatalogueView({ model, language, onPlan, onGuide, live }: {
       <Heading>{discovery.where}</Heading>
       <AreaFields language={language} live={live} value={filters.area} disabled={busy}
         onChange={(area) => setFilters(area.country === filters.area.country ? { ...filters, area }
-          : { ...filters, area, budget: defaultBudget(area.country), display_currency: countryCurrency(area.country) })} />
+          : { ...filters, area, budget: defaultBudget(area.country), display_currency: countryCurrency(area.country),
+            administrative_area_1: undefined, neighborhood: undefined })} />
     </Card>
     <Card>
       <Heading>{discovery.budgetQuestion}</Heading>
@@ -51,10 +52,18 @@ export function CatalogueView({ model, language, onPlan, onGuide, live }: {
       {!live && <DisplayCurrencyField language={language} country={filters.area.country} disabled={busy}
         value={filters.display_currency ?? countryCurrency(filters.area.country)}
         onChange={(display_currency) => setFilters({ ...filters, display_currency })} />}
-      <ChoiceGroup label={text.sort} value={filters.sort} disabled={busy}
+      {live && <>
+        <Input label={language === "en" ? "Administrative area" : "Área administrativa"}
+          value={filters.administrative_area_1 ?? ""} editable={!busy} maxLength={200}
+          onChangeText={(administrative_area_1) => setFilters({ ...filters, administrative_area_1 })} />
+        <Input label={language === "en" ? "Neighborhood" : "Barrio"} value={filters.neighborhood ?? ""}
+          editable={!busy} maxLength={200} onChangeText={(neighborhood) => setFilters({ ...filters, neighborhood })} />
+      </>}
+      <ChoiceGroup label={text.sort} value={filters.sort === "distance" && !filters.area.locality ? "id" : filters.sort} disabled={busy}
         options={[
           { id: "id", label: text.defaultSort }, { id: "price_asc", label: text.priceSort },
           { id: "unit_price_asc", label: text.unitSort },
+          ...(live && filters.area.locality ? [{ id: "distance" as const, label: language === "en" ? "Distance" : "Distancia" }] : []),
         ]}
         onChange={(sort) => setFilters({ ...filters, sort })} />
       {filters.sort === "unit_price_asc" && <Body muted>{text.unitHint}</Body>}

@@ -11,14 +11,21 @@ from starlette.datastructures import Headers
 from app.ai.assistant import RateLimit
 from app.ai.openai_compatible import OpenAICompatible
 from app.ai.provider import AIProvider
-from app.catalogue.models import CommunityProgram, PartnershipInquiry, PriceObservation, Source
+from app.catalogue.models import (
+    CommunityProgram,
+    DistributionLocation,
+    PartnershipInquiry,
+    PriceObservation,
+    RetailerLocation,
+    Source,
+)
 from app.catalogue.query import ProductQuery, listing_rows
 from app.config import Settings
 from app.database import make_engine, session_factory
 from app.dependencies import DB, demo_only
 from app.errors import ApiError, language, response
 from app.models import CatalogRecord, SavedPlan
-from app.routers import business, community, consumer, market
+from app.routers import business, community, consumer, locations, market
 from app.services.discovery import LocalLocationProvider
 from app.services.google_places import GooglePlaces
 
@@ -93,7 +100,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal API", version="1.5.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal API", version="1.6.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = LocalLocationProvider()
     application.state.ai_limit = RateLimit()
@@ -129,6 +136,8 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
     @application.get("/ready")
     def ready(db: DB) -> dict[str, str]:
         db.execute(select(SavedPlan.dataset_scope).limit(1))
+        db.execute(select(RetailerLocation.id).limit(1))
+        db.execute(select(DistributionLocation.id).limit(1))
         if settings.catalogue_scope == "live":
             db.execute(select(Source.enabled).limit(1))
             db.execute(select(PriceObservation.price_amount).limit(1))
@@ -141,7 +150,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             raise ApiError("unavailable", 503)
         return {"status": "ready"}
 
-    for router in (consumer.router, market.router, community.router):
+    for router in (consumer.router, market.router, community.router, locations.router):
         application.include_router(router, prefix="/api/v1")
     application.include_router(business.router, prefix="/api/v1", dependencies=[Depends(demo_only)])
     return application

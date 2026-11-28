@@ -30,6 +30,6 @@ Run `npm run typecheck`, `npm run build` and the browser acceptance suite after 
 
 ### Live-mode additions
 
-The consumer budget uses a browser range input, a separate exact value and currency-specific presets. Native uses adjustable step controls alongside the exact entry. Existing country controls and the public gazetteer work independently of the Places key. Google suggestions and nearby stores are optional and ephemeral. The catalogue and saved plan render scope, source, freshness and original currency returned by the API. Staff review controls remain in the trusted operator CLI.
+The consumer budget uses a browser range input, a separate exact value and currency-specific presets. Native uses adjustable step controls alongside the exact entry. Existing country controls and the public gazetteer work independently of the Places key. Google suggestions and nearby stores are optional and ephemeral. The catalogue and saved plan render scope, source, freshness and original currency returned by the API. Verified branch and distribution locations show straight-line distance in kilometres when available. The business dashboard can group published coverage by country, administrative area and locality. Staff review controls remain in the trusted operator CLI.
 
 The public partnership page uses the shared SiteFrame, English/Spanish routes and an accessible consent form. The live and demo builds point at separate API origins. The live catalogue and provider controls show missing evidence without using demo data.

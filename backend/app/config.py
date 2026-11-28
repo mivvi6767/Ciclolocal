@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     google_places_api_key: SecretStr = SecretStr("")
     catalogue_research_database_url: SecretStr | None = None
     allowed_origins: str = "http://localhost:3000,http://localhost:8081"
+    geo_default_radius_km: int = Field(25, ge=1, le=500)
+    geo_max_radius_km: int = Field(500, ge=1, le=500)
     stale_days: int = Field(30, ge=1, le=180)
     # Keep both settings compatible. The Google lookup supplements the local fallback.
     location_provider: Literal["local", "google"] = "local"

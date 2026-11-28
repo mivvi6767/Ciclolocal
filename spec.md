@@ -1,9 +1,9 @@
 # Menstrual Access & Circular Supply Platform — Product Specification
 
-- > The [November 28 live-catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs live catalogue, ingestion and community access. The baseline below also defines compatible demo, sourcing and recovery behavior.
+> The [November 28 live-catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs live catalogue, ingestion and community access. The baseline below also defines compatible demo, sourcing and recovery behavior.
 
 - **Working name** CicloLocal (provisional)
-- **Version** 0.4, consumer discovery and market intelligence
+- **Version** 0.5, verified branch and distribution geography
 - **Date** 2026-11-28
 - **Proposed pilot** Guanacaste, Costa Rica. Target localities still need validation.
 - **Primary SDG** 6 — Clean Water and Sanitation, Target 6.2
@@ -127,6 +127,15 @@ The default market overview presents date, country, region, category and mode fi
 | X03 | Reliability | Explicit loading/error states; retain draft on failure; no false success |
 
 ## 8. Matching and analytics rules
+
+### Verified branch geography
+
+- Treat retailer organizations and physical branches as separate scoped records. Preserve legacy region and locality data. New location evidence uses ISO country codes for BZ, GT, HN, SV, NI, CR and PA, generic administrative areas 1–3, locality, neighborhood, postal and street fields, source and verification dates. Unconfirmed fields remain null.
+- A product listing may link to one branch within the same retailer, country and dataset. Keep website offers independent of physical availability. Apply the same location structure to publicly approved community distribution sites.
+- Use WGS 84 PostGIS geography and spatial indexes for configurable radius and kilometre searches. Provide country, administrative division, locality and neighborhood filters and distance sorting. Display location provenance and distinguish measured branch results from coarse or online coverage.
+- Store independently published and verified retailer or distribution addresses and coordinates. Google Places may supply transient suggestions and an allowed Place ID. Use explicitly approved publisher pages and record conflicts for review rather than creating assumed branches.
+- Aggregate demand only from previously released threshold-safe cohorts. Report observed supply and retailer coverage by country, first-level administrative area and locality. No consumer addresses or coordinates enter the coverage reports.
+- Verify migration 0005 against the configured database and test geographic discovery, missing evidence, provider compatibility and existing clients. [Geography contracts and intake](docs/GEOGRAPHY.md)
 
 ### Consumer matching
 

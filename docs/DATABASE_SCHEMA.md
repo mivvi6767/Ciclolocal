@@ -1,6 +1,6 @@
 # Database schema and migration
 
-The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. On November 28, 2026, the configured Supabase PostgreSQL 17 database was confirmed through its session pooler. Its public schema had no existing tables. Alembic applied revisions 0001 through 0004 and verified the head, schema and access controls. All 18 application tables are present. The hosted catalogue, saved plans, demand and inquiries were empty after migration.
+The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. On November 28, 2026, the configured Supabase PostgreSQL 17 database was confirmed through its session pooler. Its public schema had no existing tables. Alembic applied revisions 0001 through 0004 and verified the head, schema and access controls. Revision 0005 subsequently added retailer branches, distribution locations and PostGIS. All existing records and counts were retained. The hosted listing, retailer, program, plan and demand tables were empty at verification.
 
 ## Revision 0004
 
@@ -21,6 +21,14 @@ The chain is `0001 → 0002 → 0003 → 0004`. The upgrade preserves the demo a
 | `catalog_records`, `demand_signals`, `demand_releases` | Existing fictional fixtures, revocable sample events and sealed aggregates. Live market reads reviewed aggregate inputs and never consumes these synthetic request rows. |
 
 PostgreSQL enables RLS on application tables and revokes public and standard Data API role privileges. No policies grant those roles access. The existing SQL service should use a direct/session role that owns the application tables or a reviewed dedicated server role. Verify the runtime identity before upgrade. Keep operator DSNs server-side. Keep backups, monitor scoped table counts, and use a forward repair or reviewed backup restore if needed. Revision 0004 deliberately rejects a destructive downgrade.
+
+## Revision 0005
+
+- Adds `catalogue_retailer_locations` and `community_distribution_locations`. Adds the nullable `catalogue_listings.retailer_location_id` composite foreign key and its index. Distribution sites reference the program in the same dataset and country. Retailer branches reference the existing scoped retailer organization.
+- Adds country and coordinate/provenance checks, unique external and Google identifiers per owner, and B-tree indexes for country and area lookups. The GiST indexes use the derived SRID 4326 geography point in the installed PostGIS namespace. Both new tables use RLS and deny Data API role access.
+- Preserves the existing region and locality evidence. Only explicitly recorded historical branch references become linked branch records. The migration does not infer addresses, verification dates or coordinates.
+- The migration runs online so it can inspect extension availability and backfill recorded location references. Review the [revision](../backend/alembic/versions/0005_retailer_geography.py) before running. The existing hosted Supabase PostgreSQL 17 project enabled PostGIS 3.3.7 in `extensions`. Installations without PostGIS use portable distance calculation.
+- The Alembic comparison excludes the two custom expression indexes and the PostGIS-owned spatial reference table. Verify the indexes independently after upgrades. See the [geography contracts](GEOGRAPHY.md).
 
 ## Hosted preflight and upgrade
 

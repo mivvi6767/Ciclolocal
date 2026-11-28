@@ -70,10 +70,12 @@ export function client(origin: string, language: Language) {
       request<API["GoogleSuggestions"]>("/localities/google", { method: "POST", body, signal }),
     googleResolve: (body: API["GoogleChoice"], signal: AbortSignal) =>
       request<API["GoogleResolution"]>("/localities/google/resolve", { method: "POST", body, signal }),
+    retailerLocations: (body: API["GeoSearch"]) => post<API["BranchSearchResult"]>("/retailer-locations/search", body),
     nearbyRetailers: (body: API["NearbyArea"]) => post<API["NearbyRetailer"][]>("/retailers/nearby", body),
-    community: (country: API["AccessArea"]["country"], locality?: string) =>
+    community: (country: API["AccessArea"]["country"], locality?: string, radius?: number) =>
       get<API["Directory"]>("/community-resources?country=" + country +
-        (locality ? "&locality_id=" + encodeURIComponent(locality) : "")),
+        (locality ? "&locality_id=" + encodeURIComponent(locality) : "") +
+        (locality && radius ? "&radius_km=" + radius : "")),
     partnership: (body: API["PartnershipRequest"]) => post<API["PartnershipReceipt"]>("/partnership-inquiries", body),
     reverseLocality: (input: API["LocalityReverse"]) => post<API["PublicLocality"] | null>("/localities/reverse", input),
     guide: (input: API["GuideRequest"]) => post<API["GuideResponse"]>("/guide", input),

@@ -73,6 +73,12 @@ def save_plan(
         ):
             if request_data["preferences"].get(field) is None:
                 request_data["preferences"].pop(field, None)
+    if kind == "market":
+        filters = request_data["filters"]
+        if filters.get("administrative_area_1") is None:
+            filters.pop("administrative_area_1", None)
+        if filters.get("geography_level") == "locality":
+            filters.pop("geography_level")
     fingerprint = digest(json.dumps(request_data, sort_keys=True))
     criterion = select(SavedPlan).where(
         SavedPlan.owner_id == actor.id,

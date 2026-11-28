@@ -55,17 +55,27 @@ class ApprovedPage(Contract):
         return normalized(value) == normalized(self.expected_name)
 
 
+class ApprovedBranchPage(Contract):
+    url: str = Field(max_length=1000)
+    branch_external_id: str = Field(min_length=1, max_length=200)
+    expected_name: str = Field(min_length=3, max_length=200)
+    independent_coordinates_verified: bool = False
+
+
 class CollectionConfig(Contract):
     interval_days: int = Field(default=7, ge=1, le=90)
     stale_days: int = Field(default=30, ge=1, le=180)
     max_pages: int = Field(default=10, ge=1, le=10)
-    pages: list[ApprovedPage] = Field(min_length=1, max_length=10)
+    pages: list[ApprovedPage | ApprovedBranchPage] = Field(min_length=1, max_length=10)
 
     @model_validator(mode="after")
     def validate_pages(self):
         urls = [approved_url(page.url) for page in self.pages]
         if len(set(urls)) != len(urls):
             raise ValueError("Approved URLs must be unique")
+        branch_ids = [page.branch_external_id for page in self.pages if isinstance(page, ApprovedBranchPage)]
+        if len(set(branch_ids)) != len(branch_ids):
+            raise ValueError("Approved branch identifiers must be unique")
         return self
 
 
@@ -94,7 +104,7 @@ class ReviewedSource(Contract):
             for page in self.config.pages:
                 if urlsplit(page.url).hostname != urlsplit(self.homepage).hostname:
                     raise ValueError("Approved pages must use the reviewed homepage hostname")
-                if not set(page.currencies) <= set(COUNTRY_CURRENCIES[self.country_code]):
+                if isinstance(page, ApprovedPage) and not set(page.currencies) <= set(COUNTRY_CURRENCIES[self.country_code]):
                     raise ValueError("Use an approved currency for the source country")
         return self
 
@@ -154,7 +164,7 @@ def valid_config(source: Source) -> CollectionConfig | None:
         config = CollectionConfig.model_validate(source.collector_config)
         if any(
             urlsplit(page.url).hostname != urlsplit(source.homepage or "").hostname
-            or not set(page.currencies) <= set(COUNTRY_CURRENCIES.get(source.country_code, ()))
+            or (isinstance(page, ApprovedPage) and not set(page.currencies) <= set(COUNTRY_CURRENCIES.get(source.country_code, ())))
             for page in config.pages
         ):
             return None

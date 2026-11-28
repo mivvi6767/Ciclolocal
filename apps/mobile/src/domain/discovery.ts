@@ -72,6 +72,11 @@ export function budgetInput({ amount, currency, mode }: BudgetDraft) {
   return { amount: value, currency };
 }
 
+export function formatDistance(km: number, language: Language) {
+  const distance = new Intl.NumberFormat(language, { maximumFractionDigits: km < 1 ? 2 : 1 }).format(km);
+  return language === "en" ? `${distance} km straight-line distance` : `${distance} km en línea recta`;
+}
+
 export function formatMoney(value: string | number, currency: Currency, language: Language, code = false) {
   return new Intl.NumberFormat(language + "-CR", {
     style: "currency", currency, currencyDisplay: code ? "code" : "symbol",

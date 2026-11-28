@@ -19,8 +19,11 @@ def make_engine(url: URL | str) -> Engine:
     if engine.dialect.name == "sqlite":
 
         @event.listens_for(engine, "connect")
-        def enable_foreign_keys(connection, _):
+        def configure_sqlite(connection, _):
+            from app.geography import great_circle_km
+
             connection.execute("PRAGMA foreign_keys=ON")
+            connection.create_function("ciclolocal_distance_km", 4, great_circle_km, deterministic=True)
 
     return engine
 

@@ -2,6 +2,7 @@ import hashlib
 from collections import defaultdict
 from datetime import datetime
 from difflib import SequenceMatcher
+from types import SimpleNamespace
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -15,14 +16,16 @@ from app.catalogue.models import (
     PriceObservation,
     Product,
     Retailer,
+    RetailerLocation,
     RetailListing,
     Source,
 )
 from app.catalogue.normalize import as_utc, key, normalized, product_identity, variant_identity
+from app.geography import BranchEvidence, same_location
 from app.models import utcnow
 from app.services.plans import insert_once
 
-MODELS = (Product, PackVariant, Retailer, RetailListing, PriceObservation, AvailabilityObservation, DuplicateCandidate)
+MODELS = (Product, PackVariant, Retailer, RetailerLocation, RetailListing, PriceObservation, AvailabilityObservation, DuplicateCandidate)
 PRICE_FIELDS = (
     "currency",
     "price_crc",
@@ -96,6 +99,53 @@ class Batch:
         if id_ not in self.pending[model]:
             self.patches[model].setdefault(id_, {}).update(patch)
 
+    def locate(self, retailer_id, country, external_id, evidence=None):
+        branches = self.values[RetailerLocation].values()
+        existing = next((branch for branch in branches if branch["retailer_id"] == retailer_id
+                        and branch["external_location_id"] == external_id), None)
+        if evidence and evidence.google_place_id:
+            conflict = any(branch["retailer_id"] == retailer_id
+                           and branch["google_place_id"] == evidence.google_place_id
+                           and branch is not existing for branch in branches)
+            if conflict:
+                raise ValueError("A branch already uses this verified place identifier")
+        if existing:
+            if existing["country_code"] != country or (
+                evidence and not same_location(SimpleNamespace(**existing), evidence)
+            ):
+                raise ValueError("Conflicting branch evidence requires review")
+            return existing
+        if evidence is None:
+            raise ValueError("Unknown independently verified branch")
+        return {**evidence.model_dump(), "id": key("retailer-location", retailer_id, external_id),
+                "retailer_id": retailer_id, "created_at": self.now, "updated_at": self.now}
+
+    def save_branch(self, branch, evidence):
+        self.add(RetailerLocation, branch)
+        verified = as_utc(branch["location_verified_at"])
+        if not evidence or (verified and verified >= evidence.location_verified_at):
+            return
+        patch = {name: value for name, value in evidence.model_dump().items()
+                 if value is not None and branch.get(name) is None}
+        if branch["latitude"] is None or evidence.latitude is not None:
+            patch.update(location_verified_at=evidence.location_verified_at,
+                         location_source_url=evidence.location_source_url)
+        if patch:
+            patch["updated_at"] = self.now
+            self.change(RetailerLocation, branch, patch)
+
+    def record_branch(self, source, evidence: BranchEvidence) -> bool:
+        retailer_id = key("retailer", self.source, normalized(source.name))
+        retailer = self.values[Retailer].get(retailer_id) or {
+            "id": retailer_id, "source_id": self.source, "display_name": source.name,
+            "website": source.homepage, "channel": "online",
+        }
+        branch = self.locate(retailer_id, evidence.country_code, evidence.external_location_id, evidence)
+        fresh = branch["id"] not in self.values[RetailerLocation]
+        self.add(Retailer, retailer)
+        self.save_branch(branch, evidence)
+        return fresh
+
     def record(self, row: CsvRow, raw: dict) -> bool:
         product_key = product_identity(
             row.product_name_es,
@@ -157,6 +207,10 @@ class Batch:
         if retailer["channel"] != channel:
             raise ValueError("Retailer channel differs from the registered retailer")
 
+        branch = self.locate(retailer_id, row.country_code, row.branch_external_id, row.branch_location) \
+            if row.branch_external_id else None
+        if branch and row.locality_id and branch["locality_id"] not in (None, row.locality_id):
+            raise ValueError("The listing locality disagrees with the documented branch")
         external = (self.source, retailer_id, row.external_id)
         listing = self.external.get(external) or {
             **columns(
@@ -178,6 +232,7 @@ class Batch:
             "variant_id": variant["id"],
             "source_id": self.source,
             "retailer_id": retailer_id,
+            "retailer_location_id": branch["id"] if branch else None,
             "external_id": row.external_id,
             "country_code": row.country_code,
             "location": {
@@ -189,6 +244,13 @@ class Batch:
                 self.scope == "live" and row.access_type == "retail"
             ) else "staged",
         }
+        if branch and listing["retailer_location_id"] not in (None, branch["id"]):
+            old_branch = self.values[RetailerLocation].get(listing["retailer_location_id"])
+            if not old_branch or old_branch["external_location_id"] is not None or not (
+                row.branch_location and same_location(SimpleNamespace(**old_branch), row.branch_location)
+                and normalized(old_branch["branch_name"]) == normalized(row.branch_location.branch_name or row.store_reference)
+            ):
+                raise ValueError("An existing offer identifies a different branch")
         if listing["variant_id"] != variant["id"] or any(
             listing[field] != getattr(row, field)
             for field in ("region_id", "access_type", "store_reference", "locality_id", "coverage_scope", "country_code")
@@ -256,6 +318,8 @@ class Batch:
             if not variant["gtin"]:
                 self.change(PackVariant, variant, {"gtin": row.gtin})
         self.add(Retailer, retailer)
+        if branch:
+            self.save_branch(branch, row.branch_location)
         self.add(RetailListing, listing)
         self.external[external] = listing
         if history:
@@ -266,6 +330,8 @@ class Batch:
             for field in ("source_url", "pickup_notes", "access_conditions", "pickup", "delivery")
             if getattr(row, field) is not None and listing[field] is None
         }
+        if branch and listing["retailer_location_id"] != branch["id"]:
+            patch["retailer_location_id"] = branch["id"]
         if new_stock_date and (stock_date is None or new_stock_date > stock_date) and (
             self.scope != "live" or row.availability != "unknown"
         ):

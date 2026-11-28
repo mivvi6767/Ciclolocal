@@ -4,7 +4,7 @@ import { marketMode } from "../api/demo";
 import type { Market } from "../features/useMarket";
 import { dashboardTerm, siteCopyFor } from "../i18n/copy";
 import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
-import { Affordability, DemandCharts, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
+import { Affordability, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
 import { Badge, Button, Input, Notice, Select } from "./primitives";
 
 const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
@@ -30,6 +30,19 @@ function Filters({ model }: { model: Market }) {
         <option value="">{text.allRegions}</option>
         {model.regionOptions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
       </Select>
+      {filters.mode === "live" && <>
+        <Select label={language === "en" ? "Administrative area" : "Área administrativa"}
+          value={filters.administrative_area_1 ?? ""} onChange={(event) => filter({ administrative_area_1: event.target.value || null, region: null })}>
+          <option value="">{language === "en" ? "All administrative areas" : "Todas las áreas administrativas"}</option>
+          {model.data?.administrative_areas?.map((area) => <option key={area} value={area}>{area}</option>)}
+        </Select>
+        <Select label={language === "en" ? "Group coverage by" : "Agrupar cobertura por"}
+          value={filters.geography_level ?? "locality"} onChange={(event) => filter({ geography_level: event.target.value as typeof filters.geography_level })}>
+          <option value="locality">{text.locality}</option>
+          <option value="administrative_area_1">{language === "en" ? "Administrative area" : "Área administrativa"}</option>
+          <option value="country">{text.country}</option>
+        </Select>
+      </>}
       <Select label={text.category} value={filters.category ?? ""}
         onChange={(event) => filter({ category: (event.target.value || null) as typeof filters.category })}>
         <option value="">{text.all}</option>
@@ -196,6 +209,7 @@ export function MarketView({ model, tab, go, sourcing }: {
                 {data.supply_limited && <p className="meta">{text.limited}</p>}
               </>}
               {data.metrics.requests != null && <DemandCharts data={data} language={language} compact={tab === "overview"} />}
+              {data.filters.mode === "live" && <GeographyCoverage data={data} language={language} />}
               {tab === "demand" && data.metrics.requests != null && <Affordability data={data} language={language} />}
               <p className="meta">{text.privacy(data.minimum_cohort)} {text.dataLimits}</p>
             </>}

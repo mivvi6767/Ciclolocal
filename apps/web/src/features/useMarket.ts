@@ -6,7 +6,7 @@ import { marketCopy } from "../i18n/market";
 export function useMarket(language: Language) {
   const api = useMemo(() => websiteApi(language), [language]);
   const text = marketCopy(language);
-  const [filters, setFilters] = useState<API["MarketFilter"]>({ mode: marketMode, country: "CR" });
+  const [filters, setFilters] = useState<API["MarketFilter"]>({ mode: marketMode, country: "CR", geography_level: "locality" });
   const [data, setData] = useState<API["MarketOverview"] | null>(null);
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -66,7 +66,7 @@ export function useMarket(language: Language) {
       setAnswer(null);
       setFilters((previous) => ({
         ...previous,
-        ...(update.country || update.mode ? { region: null } : {}),
+        ...(update.country || update.mode ? { region: null, administrative_area_1: null } : {}),
         ...update,
       }));
     },

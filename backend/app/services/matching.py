@@ -175,7 +175,8 @@ def recommend(
     def rank(option: ProductOption):
         if live:
             locality = coverage.locality.id if coverage and coverage.locality else None
-            return (option.listing.locality_id != locality, option.total_amount is None,
+            return (option.listing.distance_km is None, option.listing.distance_km or 0,
+                    option.listing.locality_id != locality, option.total_amount is None,
                     option.listing.currency or "", option.total_amount or 0, option.listing.id)
         return (
             option.listing.region_id != anchor,

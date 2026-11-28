@@ -63,6 +63,8 @@ python -m app.catalogue.import_csv --scope live --source operator-source-id --fi
 python -m app.catalogue.import_csv --scope live --source operator-source-id --file /secure/path/reviewed.csv --apply
 ```
 
+Approved Firecrawl configurations can also include branch-directory pages. Follow the independent evidence, country and explicit branch identity rules in [branch geography](GEOGRAPHY.md) before using any branch authorization.
+
 ## Scheduled collector
 
 Reuse the root build context and `backend/Dockerfile` for a separate Railway collector service. The API runs continuously. The collector start command is `python -m app.ingestion.run` and must exit when complete. Set the cron to `0 12 * * *` (12:00 UTC, 06:00 Costa Rica) only after the approved source and capped smoke have been verified. Set the collector secrets separately, point to the already migrated live project and give the job no public domain. Keep only one scheduler enabled. Verify actual job exit, audit status, ingest counts and estimated/reported credit usage with `--history`. No scheduler was configured or observed in the current session. [Railway cron jobs](https://docs.railway.com/guides/cron-jobs) · [Firecrawl v2 Scrape](https://docs.firecrawl.dev/api-reference/endpoint/scrape) · [Firecrawl pricing](https://www.firecrawl.dev/pricing)

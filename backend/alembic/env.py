@@ -1,3 +1,5 @@
+from sqlalchemy import text
+
 from alembic import context
 from app.catalogue import models as catalogue_models
 from app.config import Settings
@@ -5,6 +7,32 @@ from app.database import make_engine
 from app.models import Base
 
 assert catalogue_models.Source.metadata is Base.metadata
+
+SPATIAL_INDEXES = {
+    "ix_catalogue_retailer_locations_geography",
+    "ix_community_distribution_locations_geography",
+}
+
+
+def include_objects(connection):
+    postgis_reference_table = connection.dialect.name == "postgresql" and connection.scalar(text("""
+        SELECT EXISTS (
+            SELECT 1 FROM pg_depend d JOIN pg_extension e ON e.oid = d.refobjid
+            WHERE e.extname = 'postgis' AND d.classid = 'pg_class'::regclass
+              AND d.refclassid = 'pg_extension'::regclass AND d.deptype = 'e'
+              AND d.objid = to_regclass('spatial_ref_sys')
+        )
+    """))
+
+    def include_object(obj, name, type_, reflected, compare_to):
+        # The GiST expressions use the installed extension's namespace, which
+        # can vary between installations. Verify these indexes independently.
+        if reflected and type_ == "index" and name in SPATIAL_INDEXES:
+            return False
+        return not (reflected and type_ == "table" and postgis_reference_table and name == "spatial_ref_sys")
+
+    return include_object
+
 
 url = Settings().migration_db_url
 if url is None:
@@ -20,7 +48,10 @@ else:
         if sqlite:
             connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
             connection.commit()
-        context.configure(connection=connection, target_metadata=Base.metadata)
+        include_object = include_objects(connection)
+        if connection.in_transaction():
+            connection.commit()
+        context.configure(connection=connection, target_metadata=Base.metadata, include_object=include_object)
         with context.begin_transaction():
             context.run_migrations()
         if sqlite:

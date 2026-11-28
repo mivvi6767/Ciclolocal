@@ -11,8 +11,8 @@ from sqlalchemy import case, delete, func, or_, select
 from app.catalogue.ingest import Batch
 from app.catalogue.models import CollectorLease, IngestionRun, Source
 from app.catalogue.normalize import key
-from app.ingestion.firecrawl import FetchError, check_origin, normalized_offer, scrape
-from app.ingestion.registry import valid_config
+from app.ingestion.firecrawl import FetchError, check_origin, normalized_branch, normalized_offer, scrape
+from app.ingestion.registry import ApprovedBranchPage, valid_config
 from app.models import utcnow
 from app.services.plans import insert_record
 
@@ -211,7 +211,8 @@ def collect_page(db, run, settings, source, page, config, mode, client, deadline
             pause(delay)
     observed = clock()
     try:
-        row, raw = normalized_offer(response, source, page, observed)
+        branch = normalized_branch(response, source, page, observed) if isinstance(page, ApprovedBranchPage) else None
+        offer = normalized_offer(response, source, page, observed) if branch is None else None
         try:
             with db.begin_nested():
                 current = db.scalar(
@@ -223,7 +224,7 @@ def collect_page(db, run, settings, source, page, config, mode, client, deadline
                 if not current or not current.enabled or valid_config(current) != config:
                     return "source_changed", response.credits
                 batch = Batch(db, source.id, "live", clock())
-                inserted = batch.record(row, raw)
+                inserted = batch.record_branch(current, branch) if branch else batch.record(*offer)
                 if mode == "apply":
                     batch.write(db)
         except ValueError:

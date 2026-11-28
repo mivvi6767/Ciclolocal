@@ -1,8 +1,10 @@
-# CicloLocal API v1 · contract 1.5.0
+# CicloLocal API v1 · contract 1.6.0
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. The operator configures the dataset. The demo preserves the 1.4 workflows. Live provides reviewed catalogue, community and market evidence, private plans and partnership inquiries.
 
 ## Endpoints
+
+Contract 1.6 adds scoped branch links, geographic filters, distance in kilometres, approved distribution sites and coarse geographic coverage. For new requests and nullable fields, see [geography](GEOGRAPHY.md).
 
 | Method and path | Body / query | Authorization | Result |
 | --- | --- | --- | --- |
@@ -15,6 +17,7 @@ FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.
 | POST /api/v1/localities/reverse | country, latitude, longitude | public | Approximate public locality or null |
 | POST /api/v1/localities/google | country, query, session_token | public, live with configured provider | Transient Google suggestions or disabled/unavailable status |
 | POST /api/v1/localities/google/resolve | country, id, session_token | public, live with configured provider | Confirmed independently matched public locality or null |
+| POST /api/v1/retailer-locations/search | Country, optional area, center, radius and limit | public | Documented branches sorted by distance when measured |
 | POST /api/v1/retailers/nearby | country, locality_id, radius_km | public, live with configured provider | Transient Google Maps store suggestions with unknown stock |
 | GET /api/v1/community-resources | country, locality_id | public | Approved, active and recently verified programs for the area |
 | POST /api/v1/partnership-inquiries | name, organization, email, country, partner_type, message, consent | public in live mode | Receipt only |

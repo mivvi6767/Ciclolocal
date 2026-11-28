@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 import httpx
 
 from app.catalogue.csv_rows import REQUIRED, decode_row
-from app.catalogue.normalize import CATEGORY_DETAILS, gtin14, key
+from app.catalogue.normalize import CATEGORY_DETAILS, gtin14, key, normalized
+from app.geography import BranchEvidence
 
 ENDPOINT = "https://api.firecrawl.dev/v2/scrape"
 MAX_RESPONSE = 2_000_000
@@ -128,11 +129,12 @@ def scrape(
         raise FetchError("invalid_provider_response") from None
 
 
-class ProductMarkup(HTMLParser):
-    def __init__(self):
+class StructuredMarkup(HTMLParser):
+    def __init__(self, *types):
         super().__init__()
         self.parts: list[str] = []
-        self.products: list[dict] = []
+        self.records: list[dict] = []
+        self.types = types
         self.reading = False
 
     def handle_starttag(self, tag, attributes):
@@ -158,8 +160,8 @@ class ProductMarkup(HTMLParser):
         if isinstance(data, dict) and isinstance(data.get("@graph"), list):
             candidates = [*candidates, *data["@graph"]]
         for item in candidates:
-            if is_type(item, "Product"):
-                self.products.append(item)
+            if any(is_type(item, kind) for kind in self.types):
+                self.records.append(item)
 
 
 def is_type(value, target):
@@ -170,12 +172,12 @@ def is_type(value, target):
 
 
 def raw_offer(html: str, source, page, url: str, observed_at: datetime) -> dict:
-    parser = ProductMarkup()
+    parser = StructuredMarkup("Product")
     parser.feed(html)
     parser.close()
-    if len(parser.products) != 1:
+    if len(parser.records) != 1:
         raise ValueError("ambiguous_product")
-    product = parser.products[0]
+    product = parser.records[0]
     offer = product.get("offers")
     if isinstance(offer, list) and len(offer) == 1:
         offer = offer[0]
@@ -228,6 +230,44 @@ def raw_offer(html: str, source, page, url: str, observed_at: datetime) -> dict:
         access_type="retail",
     )
     return raw
+
+
+def normalized_branch(response, source, page, observed_at):
+    parser = StructuredMarkup("Store", "Pharmacy", "Supermarket", "LocalBusiness")
+    parser.feed(response.html)
+    parser.close()
+    branches = parser.records
+    if len(branches) != 1:
+        raise ValueError("ambiguous_branch")
+    published = branches[0]
+    name = published.get("name")
+    if not isinstance(name, str) or normalized(name) != normalized(page.expected_name):
+        raise ValueError("unexpected_branch")
+    address = published.get("address") or {}
+    coordinates = (published.get("geo") or {}) if page.independent_coordinates_verified else {}
+    if not isinstance(address, dict) or not isinstance(coordinates, dict):
+        raise ValueError("invalid_branch_evidence")
+    country = address.get("addressCountry")
+    if isinstance(country, dict):
+        country = country.get("identifier")
+    if country is not None and country != source.country_code:
+        raise ValueError("branch_country_requires_review")
+    latitude, longitude = coordinates.get("latitude"), coordinates.get("longitude")
+    if (latitude is None) != (longitude is None):
+        raise ValueError("incomplete_branch_coordinates")
+    try:
+        return BranchEvidence(
+            branch_name=name, external_location_id=page.branch_external_id, country_code=source.country_code,
+            locality=address.get("addressLocality"), administrative_area_1=address.get("addressRegion"),
+            administrative_area_2=address.get("administrativeArea2"),
+            administrative_area_3=address.get("administrativeArea3"),
+            neighborhood=address.get("neighborhood"), formatted_address=address.get("formattedAddress"),
+            street_address=address.get("streetAddress"), postal_code=address.get("postalCode"),
+            latitude=latitude, longitude=longitude, location_source_url=page.url,
+            location_verified_at=observed_at,
+        )
+    except ValueError:
+        raise ValueError("invalid_branch_evidence") from None
 
 
 def normalized_offer(response, source, page, observed_at):

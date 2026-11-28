@@ -7,12 +7,13 @@ from pydantic import AwareDatetime, Field, StringConstraints, model_validator
 from sqlalchemy import or_, select
 
 from app.catalogue.csv_rows import verify_url
-from app.catalogue.models import CommunityProgram, PartnershipInquiry, Source
+from app.catalogue.models import CommunityProgram, DistributionLocation, PartnershipInquiry, Source
 from app.catalogue.normalize import as_utc
 from app.dependencies import DB
 from app.errors import ApiError
+from app.geography import GeoSearch, location_value, name_filters, requested_center, spatial_expressions
 from app.models import utcnow
-from app.schemas import Category, CentralCountry, Contract, LocalityID
+from app.schemas import Category, CentralCountry, CommunitySite, Contract, LocalityID
 from app.services.discovery import gazetteer
 
 router = APIRouter()
@@ -47,7 +48,7 @@ class ProgramDetails(Contract):
     schedule: str | None = Field(default=None, max_length=500)
 
 
-class Resource(Contract):
+class ProgramEvidence(Contract):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
     name: str = Field(min_length=1, max_length=200)
     organization: str = Field(min_length=1, max_length=200)
@@ -72,6 +73,15 @@ class Resource(Contract):
         return self
 
 
+class Resource(ProgramEvidence):
+    distribution_sites: list[CommunitySite] = Field(default_factory=list)
+
+
+class CommunityQuery(GeoSearch):
+    country: CentralCountry = "CR"
+    access_type: Literal["donated", "subsidized"] | None = None
+
+
 class Directory(Contract):
     programs: list[Resource]
     is_sample: bool
@@ -81,11 +91,13 @@ class Directory(Contract):
 def directory(
     request: Request,
     db: DB,
-    country: Annotated[CentralCountry, Query()] = "CR",
-    locality_id: Annotated[LocalityID | None, Query()] = None,
+    query: Annotated[CommunityQuery, Query()],
 ):
-    scope = request.app.state.settings.catalogue_scope
+    settings = request.app.state.settings
+    scope = settings.catalogue_scope
+    country, locality_id = query.country, query.locality_id
     now = utcnow()
+    center, radius = requested_center(query, settings)
     if locality_id and locality_id not in gazetteer()[country]:
         raise ApiError("invalid_input", 422)
     if scope != "live":
@@ -112,21 +124,45 @@ def directory(
             or_(CommunityProgram.ends_at.is_(None), CommunityProgram.ends_at >= now),
         )
     )
-    if locality_id:
-        statement = statement.where(
-            or_(CommunityProgram.locality_id.is_(None), CommunityProgram.locality_id == locality_id)
+    if query.access_type:
+        statement = statement.where(CommunityProgram.access_type == query.access_type)
+    site_clause = DistributionLocation.program_id.in_(statement.with_only_columns(CommunityProgram.id))
+    site_statement = select(DistributionLocation).where(DistributionLocation.dataset_scope == scope,
+        DistributionLocation.country_code == country, site_clause,
+        DistributionLocation.location_verified_at <= now,
+        DistributionLocation.location_verified_at >= now - timedelta(days=settings.stale_days),
+        *name_filters(DistributionLocation, query))
+    # Legacy callers may give a locality without a radius. In that case keep the
+    # existing locality/country-wide program behavior alongside explicit sites.
+    spatial = query.radius_km is not None or query.center_latitude is not None
+    distance, within = spatial_expressions(db, DistributionLocation, center if spatial else None, radius)
+    if within is not None:
+        site_statement = site_statement.where(within).add_columns(distance).order_by(distance.asc())
+    elif locality_id:
+        site_statement = site_statement.where(DistributionLocation.locality_id == locality_id)
+    site_statement = site_statement.order_by(DistributionLocation.id)
+    sites = {}
+    for row in db.execute(site_statement):
+        item = row[0]
+        sites.setdefault(item.program_id, []).append(
+            location_value(CommunitySite, item, row[1] if within is not None else None, site_name=item.site_name)
         )
+    if spatial or any(query.area_names().values()):
+        statement = statement.where(CommunityProgram.id.in_(sites))
+    elif locality_id:
+        statement = statement.where(or_(CommunityProgram.id.in_(sites), CommunityProgram.locality_id.is_(None),
+                                        CommunityProgram.locality_id == locality_id))
     programs = []
-    for program, source in db.execute(
-        statement.order_by(CommunityProgram.name, CommunityProgram.id).limit(100)
-    ):
+    for program, source in db.execute(statement.order_by(CommunityProgram.name, CommunityProgram.id)):
         if "live" not in source.allowed_uses:
             continue
-        fields = {field: getattr(program, field) for field in Resource.model_fields}
+        fields = {field: getattr(program, field) for field in ProgramEvidence.model_fields}
         for field in ("verified_at", "starts_at", "ends_at"):
             fields[field] = as_utc(fields[field])
-        programs.append(Resource.model_validate(fields))
-    return Directory(programs=programs, is_sample=False)
+        programs.append(Resource.model_validate({**fields, "distribution_sites": sites.get(program.id, [])}))
+    if spatial:
+        programs.sort(key=lambda program: program.distribution_sites[0].distance_km)
+    return Directory(programs=programs[:query.limit], is_sample=False)
 
 
 @router.post("/partnership-inquiries", response_model=PartnershipReceipt, status_code=201)

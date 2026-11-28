@@ -1,6 +1,8 @@
 # Data dictionary
 
-See the [physical schema](DATABASE_SCHEMA.md) for revision 0004 and the scope boundary. Live source review, country, coverage and freshness are independently verified. Prices and charges use Decimal in the original currency. Availability and price history are separate. Programs need manual publication review and a current verification date. Partnership contact information is a private operations record with consent notice version.
+See the [physical schema](DATABASE_SCHEMA.md) for revision 0005 and the scope boundary. Live source review, country, coverage and freshness are independently verified. Prices and charges use Decimal in the original currency. Availability and price history are separate. Programs need manual publication review and a current verification date. Partnership contact information is a private operations record with consent notice version.
+
+Branch and distribution address records, their source evidence and nullable coordinates are described in the [geography data dictionary](GEOGRAPHY.md). The retailer organization and community program remain the parent records.
 
 The [legacy fixture](../data/seed/demo.json) and [catalogue fixture](../data/seed/catalogue-demo.csv) use fictional records. Country is CR, currency is CRC and timestamps use ISO 8601 UTC, displayed in America/Costa_Rica. `null` means unknown. Zero stock and fees can be known values. Zero prices require documented free access. The [seed manifest](../data/seed/catalogue-manifest.json) records fixed catalogue dates and the legacy fixture date policy.
 

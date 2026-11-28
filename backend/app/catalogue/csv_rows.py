@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.catalogue.normalize import CATEGORY_DETAILS, gtin14, parse_instant, parse_price
+from app.geography import BranchEvidence
 from app.schemas import (
     Absorbency,
     AccessType,
@@ -39,7 +40,7 @@ OPTIONAL = set(
     "store_reference,pickup_notes,pickup,delivery,stock_units,access_conditions,conditions,"
     "promotion_expires_at,tax_included,shipping_included,mandatory_fee_crc,delivery_fee_crc,"
     "external_observation_id,row_identity,supersedes_id,country_code,locality_id,coverage_scope,"
-    "price_amount,mandatory_fee_amount,delivery_fee_amount".split(",")
+    "price_amount,mandatory_fee_amount,delivery_fee_amount,branch_location,branch_external_id".split(",")
 )
 
 
@@ -66,6 +67,8 @@ class CsvRow(BaseModel):
     retailer_website: str | None = None
     channel: Literal["retail", "ngo", "institution", "online"] | None = None
     store_reference: str | None = None
+    branch_location: BranchEvidence | None = None
+    branch_external_id: str | None = None
     region_id: str | None
     price_crc: int | None
     currency: BudgetCurrency
@@ -138,9 +141,10 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
         "pickup_notes",
         "access_conditions",
         "conditions",
+        "branch_location",
     }
     for field, value in text.items():
-        if len(value) > (MAX_FIELD if field in long_fields else 200):
+        if len(value) > (5000 if field == "branch_location" else MAX_FIELD if field in long_fields else 200):
             raise ValueError(f"{field} exceeds its length limit")
     values = {k: v or None for k, v in text.items()}
     values["country_code"] = text.get("country_code") or "CR"
@@ -185,11 +189,23 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
             raise ValueError(f"{field} requires a dot-decimal amount")
         values[field] = Decimal(value) if value else None
     try:
+        if text.get("branch_location"):
+            values["branch_location"] = BranchEvidence.model_validate_json(text["branch_location"])
         row = CsvRow.model_validate(values)
     except ValidationError as exc:
         fields = ", ".join(str(error["loc"][0]) for error in exc.errors(include_input=False))
         raise ValueError(f"Invalid field values: {fields}") from None
 
+    if row.branch_location or row.branch_external_id:
+        if scope != "live" or row.coverage_scope != "branch":
+            raise ValueError("Location evidence requires an explicitly branch-scoped live offer")
+        branch = row.branch_location
+        if branch:
+            if branch.country_code != row.country_code or (
+                row.locality_id and branch.locality_id and row.locality_id != branch.locality_id
+            ) or (row.branch_external_id and row.branch_external_id != branch.external_location_id):
+                raise ValueError("Branch evidence disagrees with the listing")
+            row.branch_external_id = branch.external_location_id
     monetary_fields = (
         ("price_crc", "price_amount"),
         ("mandatory_fee_crc", "mandatory_fee_amount"),
@@ -202,9 +218,9 @@ def decode_row(raw: dict, source: str, scope: Scope, price_locale: str | None) -
             raise ValueError("Live rows require a country and source URL and cannot use demo regions")
         if row.locality_id and row.locality_id not in gazetteer()[row.country_code]:
             raise ValueError("Locality must belong to the source country")
-        if row.coverage_scope in ("branch", "locality") and not row.locality_id:
+        if row.coverage_scope in ("branch", "locality") and not (row.locality_id or row.branch_external_id):
             raise ValueError("Local coverage requires a verified locality")
-        if row.coverage_scope == "branch" and not row.store_reference:
+        if row.coverage_scope == "branch" and not (row.store_reference or row.branch_external_id):
             raise ValueError("Branch coverage requires a source-attributed store reference")
         if row.availability != "unknown" and not row.availability_observed_at:
             raise ValueError("Live availability requires an observation date")

@@ -2,7 +2,7 @@ import type { CatalogueQuery } from "@ciclolocal/api-client";
 import { budgetInput, countryCurrency, defaultArea, defaultBudget, type AreaDraft, type BudgetDraft } from "./discovery";
 
 export type ProductCategory = NonNullable<CatalogueQuery["category"]>;
-export type Filters = Pick<CatalogueQuery, "categories" | "sort" | "display_currency"> & {
+export type Filters = Pick<CatalogueQuery, "categories" | "sort" | "display_currency" | "administrative_area_1" | "neighborhood"> & {
   q: string; budget: BudgetDraft; area: AreaDraft;
 };
 
@@ -27,7 +27,9 @@ export function toCatalogueQuery(filters: Filters): CatalogueQuery {
     categories: filters.categories?.length ? filters.categories : undefined,
     free_only: filters.budget.mode === "free" ? true : undefined,
     display_currency: filters.display_currency ?? countryCurrency(area.country),
-    sort: filters.sort,
+    sort: filters.sort === "distance" && !area.locality ? "id" : filters.sort,
+    administrative_area_1: filters.administrative_area_1?.trim() || undefined,
+    neighborhood: filters.neighborhood?.trim() || undefined,
     limit: 8,
   };
 }

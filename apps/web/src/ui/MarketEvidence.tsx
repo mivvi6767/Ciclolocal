@@ -76,6 +76,21 @@ export function DemandCharts({ data, language, compact = false }: {
   </div>;
 }
 
+export function GeographyCoverage({ data, language }: { data: API["MarketOverview"]; language: Language }) {
+  const text = marketCopy(language);
+  const title = language === "en" ? "Demand and observed coverage by area" : "Demanda y cobertura observada por zona";
+  if (!data.geographic_coverage?.length) return null;
+  return <section className="panel">
+    <h3>{title}</h3>
+    <Table label={title} headers={[language === "en" ? "Area" : "Zona", text.requests, text.listings, text.retailer_locations]}>
+      {data.geographic_coverage.map((row) => <tr key={row.id}>
+        <th scope="row">{row.name}</th><td>{row.requests ?? text.unknown}</td>
+        <td>{row.observed_listings ?? text.unknown}</td><td>{row.retailer_locations ?? text.unknown}</td>
+      </tr>)}
+    </Table>
+  </section>;
+}
+
 export function Affordability({ data, language }: { data: API["MarketOverview"]; language: Language }) {
   const text = marketCopy(language);
   return <section className="panel">

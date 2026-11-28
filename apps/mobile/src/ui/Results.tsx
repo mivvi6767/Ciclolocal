@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { dateLabel, type API, type Language } from "@ciclolocal/api-client";
-import { formatMoney } from "../domain/discovery";
+import { formatDistance, formatMoney } from "../domain/discovery";
 import { copy, label } from "../i18n/copy";
 import { catalogueCopy } from "../i18n/catalogue";
 import { discoveryCopy } from "../i18n/discovery";
@@ -26,6 +26,14 @@ export function ListingCard({ item, option, onePack, display, language, children
     return "≈ " + converted + "\n" + discovery.original + " · " + original;
   };
   const isOnline = !item.is_sample && (item.coverage_scope === "online" || item.coverage_scope === "chain");
+  const branch = item.retailer_location;
+  const branchAddress = branch?.formatted_address ?? branch?.street_address;
+  const location = branchAddress ?? item.location[language];
+  const priceLabel = !item.is_sample && item.price_status === "current"
+    ? (language === "en" ? "Recent observed price" : "Precio observado reciente")
+    : !item.is_sample && item.price_status === "stale"
+      ? (language === "en" ? "Price needs updating" : "El precio requiere actualización")
+      : label(language, "price_" + (item.price_status ?? "unverified"));
   const date = (value: string | null | undefined) => dateLabel(value, language, text.unknown);
   const stock = isOnline ? (language === "en" ? "Local stock unknown" : "Existencias locales desconocidas") : option ? label(language, option.stock_status)
     : item.stock_observation_status === "stale" ? label(language, "outdated")
@@ -37,7 +45,7 @@ export function ListingCard({ item, option, onePack, display, language, children
     [text.perPack, item.pack_quantity ?? text.unknown],
     [catalogue.unitKind, label(language, "unit_" + (item.unit_kind ?? "unknown"))],
     [text.access, label(language, item.access_type)],
-    [catalogue.priceStatus, label(language, "price_" + (item.price_status ?? "unverified"))],
+    [catalogue.priceStatus, priceLabel],
     [catalogue.priceDate, date(item.price_observed_at ?? item.verified_at)],
     [catalogue.stockDate, date(item.availability_observed_at ?? (item.observation_id ? null : item.verified_at))],
     [catalogue.source, item.source_label ?? item.source],
@@ -56,8 +64,10 @@ export function ListingCard({ item, option, onePack, display, language, children
   }
   return <Card>
     <Heading level={option ? 4 : 3}>{item.name[language]}</Heading>
-    <Body muted>{item.location[language]}</Body>
     {item.retailer_name && <Body muted>{item.retailer_name}</Body>}
+    {branch?.branch_name && branch.branch_name !== item.retailer_name && <Body>{branch.branch_name}</Body>}
+    {location && location !== item.retailer_name && location !== branch?.branch_name && <Body muted>{location}</Body>}
+    {item.distance_km != null && <Body muted>{formatDistance(item.distance_km, language)}</Body>}
     {item.brand && <Body muted>{item.brand}</Body>}
     {item.variant_label && <Body muted>{item.variant_label}</Body>}
     <Body muted>{label(language, item.category)}</Body>
@@ -76,6 +86,9 @@ export function ListingCard({ item, option, onePack, display, language, children
     </>}
     {item.pickup_notes && <Body muted>{item.pickup_notes}</Body>}
     {option?.reasons.map((reason) => <Body key={reason} muted>{label(language, reason)}</Body>)}
+    {branch?.location_source_url && <Button secondary onPress={() => void Linking.openURL(branch.location_source_url!)}>
+      {language === "en" ? "Branch location source" : "Fuente de la ubicación"}
+    </Button>}
     {item.source_url && !item.is_sample && <Button secondary onPress={() => void Linking.openURL(item.source_url!)}>
       {language === "en" ? "Open source listing" : "Ver la oferta original"}
     </Button>}

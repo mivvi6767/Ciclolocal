@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -16,7 +17,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models import Base
+from app.models import Base, utcnow
 
 
 class Scoped:
@@ -136,11 +137,19 @@ class RetailListing(Scoped, Base):
             name="ck_catalogue_country",
         ),
         Index("ix_catalogue_listing_public", "dataset_scope", "country_code", "publication_status"),
+        Index("ix_listing_retailer_location", "dataset_scope", "retailer_location_id"),
+        ForeignKeyConstraint(
+            ["dataset_scope", "retailer_location_id", "retailer_id", "country_code"],
+            ["catalogue_retailer_locations.dataset_scope", "catalogue_retailer_locations.id",
+             "catalogue_retailer_locations.retailer_id", "catalogue_retailer_locations.country_code"],
+            name="fk_listing_retailer_location",
+        ),
         CheckConstraint("stock_units >= 0", name="ck_catalogue_stock"),
     )
 
     variant_id: Mapped[str] = mapped_column(String(64))
     legacy_product_id: Mapped[str | None] = mapped_column(String(64))
+    retailer_location_id: Mapped[str | None] = mapped_column(String(64))
     retailer_id: Mapped[str] = mapped_column(String(64))
     source_id: Mapped[str] = mapped_column(String(64))
     external_id: Mapped[str] = mapped_column(String(200))
@@ -309,6 +318,7 @@ class CommunityProgram(Scoped, Base):
     __table_args__ = (
         ForeignKeyConstraint(["dataset_scope", "source_id"], ["catalogue_sources.dataset_scope", "catalogue_sources.id"]),
         Index("ix_community_program_country", "dataset_scope", "country", "status"),
+        UniqueConstraint("dataset_scope", "id", "country", name="uq_community_program_country"),
     )
 
     source_id: Mapped[str] = mapped_column(String(64))
@@ -324,6 +334,69 @@ class CommunityProgram(Scoped, Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+COUNTRY_CHECK = "country_code IN ('BZ','GT','HN','SV','NI','CR','PA')"
+COORDINATE_CHECK = (
+    "(latitude IS NULL AND longitude IS NULL) OR "
+    "(latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 "
+    "AND longitude BETWEEN -180 AND 180 AND location_source_url IS NOT NULL "
+    "AND location_verified_at IS NOT NULL)"
+)
+
+
+class GeographicLocation(Scoped):
+    country_code: Mapped[str] = mapped_column(String(2))
+    external_location_id: Mapped[str | None] = mapped_column(String(200))
+    administrative_area_1: Mapped[str | None] = mapped_column(String(200))
+    administrative_area_2: Mapped[str | None] = mapped_column(String(200))
+    administrative_area_3: Mapped[str | None] = mapped_column(String(200))
+    locality: Mapped[str | None] = mapped_column(String(200))
+    locality_id: Mapped[str | None] = mapped_column(String(12))
+    neighborhood: Mapped[str | None] = mapped_column(String(200))
+    street_address: Mapped[str | None] = mapped_column(String(300))
+    postal_code: Mapped[str | None] = mapped_column(String(32))
+    formatted_address: Mapped[str | None] = mapped_column(String(500))
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    google_place_id: Mapped[str | None] = mapped_column(String(255))
+    location_source_url: Mapped[str | None] = mapped_column(String(1000))
+    location_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class RetailerLocation(GeographicLocation, Base):
+    __tablename__ = "catalogue_retailer_locations"
+    __table_args__ = (
+        ForeignKeyConstraint(["dataset_scope", "retailer_id"], ["catalogue_retailers.dataset_scope", "catalogue_retailers.id"]),
+        UniqueConstraint("dataset_scope", "id", "retailer_id", "country_code", name="uq_retailer_location_owner"),
+        UniqueConstraint("dataset_scope", "retailer_id", "external_location_id", name="uq_retailer_location_external"),
+        UniqueConstraint("dataset_scope", "retailer_id", "google_place_id", name="uq_retailer_location_google"),
+        CheckConstraint(COUNTRY_CHECK, name="ck_retailer_location_country"),
+        CheckConstraint(COORDINATE_CHECK, name="ck_retailer_location_coordinates"),
+        Index("ix_catalogue_retailer_locations_area", "dataset_scope", "country_code", "administrative_area_1", "locality_id"),
+    )
+
+    retailer_id: Mapped[str] = mapped_column(String(64))
+    branch_name: Mapped[str | None] = mapped_column(String(200))
+
+
+class DistributionLocation(GeographicLocation, Base):
+    __tablename__ = "community_distribution_locations"
+    __table_args__ = (
+        ForeignKeyConstraint(["dataset_scope", "program_id", "country_code"],
+            ["community_programs.dataset_scope", "community_programs.id", "community_programs.country"],
+            name="fk_distribution_program_country"),
+        UniqueConstraint("dataset_scope", "program_id", "external_location_id", name="uq_distribution_location_external"),
+        UniqueConstraint("dataset_scope", "program_id", "google_place_id", name="uq_distribution_location_google"),
+        CheckConstraint(COUNTRY_CHECK, name="ck_distribution_location_country"),
+        CheckConstraint(COORDINATE_CHECK, name="ck_distribution_location_coordinates"),
+        Index("ix_community_distribution_locations_area", "dataset_scope", "country_code", "administrative_area_1", "locality_id"),
+    )
+
+    program_id: Mapped[str] = mapped_column(String(64))
+    site_name: Mapped[str | None] = mapped_column(String(200))
 
 
 class PartnershipInquiry(Base):
