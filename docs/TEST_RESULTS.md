@@ -341,3 +341,9 @@ The final Playwright runs passed 18 checks across the demo, isolated live fixtur
 - The existing partnership guard returned 503 in fictional scope. On port 3214, a loopback test instance used live scope with the same isolated SQLite fixture, received a synthetic inquiry from the browser with HTTP 201, and persisted the test row. Its scope was local-only. No inquiry was sent to a hosted database.
 - On port 3215 with the existing configured provider enabled for a local fictional process, one Panama market question returned HTTP 200, `assisted`, and 723 provider-reported tokens. Chromium displayed **AI-written answer**. The review preview on 3213 uses the no-key fallback. Native hardware was outside this browser redesign check.
 - From `backend`, with `INGESTION_ENABLED=false` and the local PostgreSQL migration fixture `CICLOLOCAL_MIGRATION_TEST_URL=postgresql+psycopg://rehearsal@127.0.0.1:55433/postgres`, `..\.venv\Scripts\python.exe -m pytest -q --basetemp build/pytest-pink-regression -p no:cacheprovider` passed all 88 checks. The suite emitted three existing library deprecation warnings.
+
+### 2026-11-29 — Catalogue browsing labels
+
+- `npm run typecheck -w @ciclolocal/mobile` and `npm run build -w @ciclolocal/mobile -- --output-dir build/public-demo-mobile` passed using the existing same-origin demo settings.
+- `npm run test:e2e -- --workers=1 --output build/playwright-browse-copy tests/browser.spec.ts --grep 'phone catalogue|phone preview searches'` passed both tests against port 3213. The catalogue test compared pack variants and started a personalized search from an offer. The framed app test saved and reopened a plan after reload.
+- Chromium verified the localized dock label, keyboard activation, selected state and heading at 320 px in English and 390 px in Spanish. Neither view overflowed horizontally and both WCAG-tagged axe checks returned zero violations. Impeccable detector returned `[]`.

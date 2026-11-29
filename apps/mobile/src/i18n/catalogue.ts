@@ -1,8 +1,14 @@
 import type { Language } from "@ciclolocal/api-client";
 
 const es = {
-  title: "Catálogo",
-  intro: "Compara precios de muestra por paquete y por unidad. Confirma el precio y la disponibilidad con la fuente.",
+  tab: "Catálogo",
+  title: "Explora el catálogo",
+  intro: "Compara tamaños de paquete, precios y ofertas de comercios. Usa los filtros para acotar la lista.",
+  liveNote: "Consulta la fuente y la fecha de cada oferta.",
+  location: "Ubicación",
+  price: "Precio",
+  products: "Productos",
+  moreFilters: "Más filtros del catálogo",
   query: "Buscar por producto o marca",
   category: "Categoría del producto",
   budget: "Precio máximo por paquete (CRC)",
@@ -38,8 +44,14 @@ const es = {
   savedStale: "Este plan conserva la información guardada. Busca de nuevo para verificar precios y disponibilidad.",
 };
 const en: typeof es = {
-  title: "Catalogue",
-  intro: "Compare sample pack and unit prices. Check the price and availability with the source.",
+  tab: "Browse",
+  title: "Browse products",
+  intro: "Compare pack sizes, prices, and retailer offers. Use the filters to narrow the list.",
+  liveNote: "Check the source and date of each offer.",
+  location: "Location",
+  price: "Price",
+  products: "Products",
+  moreFilters: "More catalogue filters",
   query: "Search by product or brand",
   category: "Product category",
   budget: "Maximum pack price (CRC)",

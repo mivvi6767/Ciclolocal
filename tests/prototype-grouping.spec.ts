@@ -7,7 +7,7 @@ test("Foemi variants, offers and prices are accessible under one card on mobile 
   const kit = /Kit de toallas de tela mixtas/;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(new URL("?lang=en", mobile).href);
-  await page.getByRole("button", { name: /^(Explore|Catalogue)$/ }).click();
+  await page.getByRole("button", { name: /^(Browse|Explore|Catalogue)$/ }).click();
   await expect(page.getByRole("heading", { name: kit })).toHaveCount(1);
   const card = page.getByRole("heading", { name: kit }).locator("..");
   await card.getByRole("button", { name: "Details and offers" }).click();

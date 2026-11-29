@@ -21,23 +21,23 @@ export function CatalogueView({ model, language, onPlan, onGuide, live }: {
   const discovery = discoveryCopy(language);
   return <>
     <Heading primary>{text.title}</Heading>
-    <Body>{live ? (language === "en" ? "Browse source-attributed offers and check the date on each listing."
-      : "Explora ofertas con sus fuentes y consulta la fecha de cada una.") : text.intro}</Body>
+    <Body>{text.intro}</Body>
+    {live && <Body muted>{text.liveNote}</Body>}
     {!live && <Badge>{text.sample}</Badge>}
     <Card>
-      <Heading>{discovery.where}</Heading>
+      <Heading>{text.location}</Heading>
       <AreaFields language={language} live={live} value={filters.area} disabled={busy}
         onChange={(area) => setFilters(area.country === filters.area.country ? { ...filters, area }
           : { ...filters, area, budget: defaultBudget(area.country), display_currency: countryCurrency(area.country),
             administrative_area_1: undefined, neighborhood: undefined })} />
     </Card>
     <Card>
-      <Heading>{discovery.budgetQuestion}</Heading>
+      <Heading>{text.price}</Heading>
       <BudgetFields language={language} value={filters.budget} disabled={busy} country={filters.area.country}
         onChange={(budget) => setFilters({ ...filters, budget })} />
     </Card>
     <Card>
-      <Heading>{discovery.chooseProducts}</Heading>
+      <Heading>{text.products}</Heading>
       <Input label={text.query} value={filters.q} editable={!busy} maxLength={100}
         onChangeText={(q) => setFilters({ ...filters, q })} />
       <ProductChoices language={language} selected={filters.categories ?? []} disabled={busy}
@@ -45,7 +45,7 @@ export function CatalogueView({ model, language, onPlan, onGuide, live }: {
       <View style={styles.row}><Button secondary onPress={onGuide}>{discovery.askGuide}</Button></View>
     </Card>
     <View style={styles.row}>
-      <Button secondary expanded={advanced} onPress={() => setAdvanced(!advanced)}>{discovery.personalize}</Button>
+      <Button secondary expanded={advanced} onPress={() => setAdvanced(!advanced)}>{text.moreFilters}</Button>
     </View>
     {advanced && <Card>
       <DistanceField language={language} value={filters.area} disabled={busy}

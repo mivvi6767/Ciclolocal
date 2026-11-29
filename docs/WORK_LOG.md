@@ -736,3 +736,11 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Used the isolated same-origin preview on port 3213. Both frontend exports and workspace typechecks passed. Ran the 19-test browser suite and all 88 backend regressions. Chromium also verified 52 visual/layout checks, a real model-written market response with 723 provider-reported tokens, and persistence of a synthetic inquiry on a separate loopback live-scope fixture. The inquiry endpoint returned its existing 503 for fictional scope. See [actual test results](TEST_RESULTS.md).
 - **WHY** These checks exercise the existing data and AI boundaries without deploying code or changing either hosted database. The local screen comparison is `build/soft-pink/visual-review.html` with 22 before and 22 after images. The [local setup and deployment gate](../README.md#local-soft-pink-frontend-review) and [rollback commands](FRONTEND_RESTORE_POINT.md) are ready for handoff.
 - Frontend and browser changes are in commit `337de3e`. Verified frontend-only rollback from this commit in a separate worktree and checked the source archive's CRC. Verified that all 44 captures were also copied beside the bundle. The redesigned app and site are available for local visual approval from port 3213.
+
+### 2026-11-29T13:35:02-05:00 — Codex — Clarify catalogue browsing
+
+- Status IN PROGRESS on `redesign/soft-pink` at `cfd7310`. The working tree was clean.
+- **WHAT** Make the consumer catalogue's browsing purpose explicit in the tab label, page heading, and filter copy in both languages.
+- **HOW** Edit the Expo catalogue and dock copy, update the existing browser checks and UI guide, rebuild the local Expo preview, and exercise the catalogue and its handoff to recommendations.
+- **WHY** The two screens serve different jobs. The catalogue supports browsing and comparing offers. Home provides recommendations based on the consumer's preferences. Deviations from the application specification: None.
+- Status DONE. The English dock now says **Browse** and the Spanish dock says **Catálogo**. `CatalogueView` uses browse and comparison copy with catalogue-specific filter labels. The local consumer export at port 3213 includes the update. The mobile typecheck, export, two workflow tests, and narrow bilingual keyboard and accessibility checks passed. [Verification](TEST_RESULTS.md)

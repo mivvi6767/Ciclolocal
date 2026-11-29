@@ -266,12 +266,13 @@ test("phone catalogue compares like units and starts a category-specific access 
   try {
     const page = await context.newPage();
     await page.goto(mobile);
-    await page.getByRole("button", { name: "Explorar", exact: true }).click();
+    await page.getByRole("button", { name: "Catálogo", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Explora el catálogo", exact: true })).toBeVisible();
     await page.getByRole("textbox", { name: "Buscar por producto o marca" }).fill("toallas de dia");
     await page.getByRole("combobox", { name: "Ciudad o localidad" }).fill("Tamarindo");
     await page.getByRole("option", { name: /^Tamarindo, Guanacaste/ }).click();
     await page.getByRole("checkbox", { name: "Toallas desechables", exact: true }).click();
-    await page.getByRole("button", { name: "Personalizar mis recomendaciones" }).click();
+    await page.getByRole("button", { name: "Más filtros del catálogo" }).click();
     await page.getByRole("button", { name: "Sin preferencia", exact: true }).click();
     await page.getByRole("button", { name: "Precio por unidad", exact: true }).click();
     await page.getByRole("button", { name: "Buscar en el catálogo", exact: true }).click();

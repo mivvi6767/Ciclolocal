@@ -31,7 +31,7 @@ export function ConsumerView({ model }: { model: Consumer }) {
   const spanish = language === "es";
   const tabs = [
     { id: "search", label: spanish ? "Inicio" : "Home", icon: "home" },
-    { id: "catalogue", label: spanish ? "Explorar" : "Explore", icon: "search" },
+    { id: "catalogue", label: catalogueCopy(language).tab, icon: "search" },
     { id: "guide", label: spanish ? "Guía IA" : "AI Guide", icon: "message-circle" },
     { id: "plan", label: spanish ? "Guardado" : "Saved", icon: "bookmark" },
   ] as const;
