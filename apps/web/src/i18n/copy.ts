@@ -95,8 +95,9 @@ const englishSiteCopy: typeof siteCopy = {
 };
 
 export const siteCopyFor = (language: Language) => language === "en" ? englishSiteCopy : siteCopy;
-export const homePath = (language: Language) => language === "en" ? "/en/" : "/";
-export const dashboardPath = (language: Language) => language === "en" ? "/en/business/" : "/negocios/";
+export const sitePath = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "") + path;
+export const homePath = (language: Language) => sitePath(language === "en" ? "/en/" : "/");
+export const dashboardPath = (language: Language) => sitePath(language === "en" ? "/en/business/" : "/negocios/");
 
 const spanishDashboard = {
   title: "Demanda y abastecimiento",

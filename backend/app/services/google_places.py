@@ -62,6 +62,14 @@ class GooglePlaces:
         self.key = key
         self.http = http
 
+    async def branch_place_ids(self, country: CentralCountry, query: str) -> list[str]:
+        data = await self.request(
+            "POST", "/places:searchText", "places.id,places.addressComponents",
+            json={"textQuery": query, "regionCode": country.lower(), "pageSize": 5},
+        )
+        return [item["id"] for item in data.get("places", [])[:5]
+                if isinstance(item.get("id"), str) and country_of(item.get("addressComponents", [])) == country]
+
     async def request(self, method, path, mask, **kwargs):
         response = await self.http.request(
             method,

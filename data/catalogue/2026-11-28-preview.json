@@ -4053,11 +4053,14 @@
           "country_code": "SV",
           "external_location_id": "eco-shop-santa-elena",
           "branch_name": "The Eco Shop",
+          "administrative_area_1": "La Libertad",
           "locality": "Antiguo Cuscatlán",
+          "locality_id": "3587362",
           "neighborhood": "Colonia Santa Elena",
           "street_address": "Calle Conchagua Poniente, Pol. D #2A",
-          "location_source_url": "https://www.theecoshopsv.com/products/toalla-sanitaria-nocturna",
-          "location_verified_at": "2026-11-29T02:20:37.176958+00:00"
+          "formatted_address": "Calle Conchagua Poniente, Pol. D #2A, Colonia Santa Elena, Antiguo Cuscatlán, El Salvador",
+          "location_source_url": "https://www.theecoshopsv.com/pages/contact",
+          "location_verified_at": "2026-11-29T16:38:00+00:00"
         }
       ]
     },

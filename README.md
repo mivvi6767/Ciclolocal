@@ -57,6 +57,27 @@ For the current local rehearsal, use the [tested demo script](docs/DEMO_SCRIPT.m
 
 The business AI analyst loads a [reusable skill](backend/app/market/skills/ciclolocal-market-analyst/SKILL.md) and displays token usage reported by the configured provider. [Market intelligence architecture](docs/MARKET_INTELLIGENCE.md)
 
+### Optional same-origin fictional preview
+
+Use a seeded, isolated SQLite demo file. From the repository root, build separate preview exports with these PowerShell commands. Supply the absolute path to your demo database in place of `C:/path/to/demo.sqlite`.
+
+```powershell
+$env:CICLOLOCAL_PUBLIC_DEMO_DATABASE_URL = 'sqlite:///C:/path/to/demo.sqlite'
+$env:CICLOLOCAL_BUILD_PUBLIC_DEMO = 'true'
+$env:NEXT_PUBLIC_BASE_PATH = '/site'
+$env:NEXT_PUBLIC_API_URL = '/'
+$env:NEXT_PUBLIC_MOBILE_URL = '/'
+$env:NEXT_PUBLIC_MARKET_MODE = 'demo'
+$env:EXPO_PUBLIC_API_URL = '/'
+$env:EXPO_PUBLIC_SITE_URL = '/site'
+$env:EXPO_PUBLIC_DATASET_SCOPE = 'demo'
+npm run build -w @ciclolocal/web
+npm run build -w @ciclolocal/mobile -- --output-dir build/public-demo-mobile
+.venv\Scripts\python.exe scripts/public_demo_host.py
+```
+
+The local preview serves the consumer app at `http://127.0.0.1:8080/`, the website at `/site/`, and FastAPI at `/api/v1`. Run `bash scripts/start-ngrok-demo.sh` instead of starting the host directly when you intend to open a public tunnel and have configured ngrok. `CICLOLOCAL_PUBLIC_DEMO_AI=true` opts the tunnel into using the backend's configured provider. Keep both build variables scoped to this preview shell.
+
 The [regional fictional presentation](http://localhost:3202/en/business/) adds comparable retail prices and history, demand, economic indicators, trade, community pickup, procurement and sourcing examples for all seven countries. Follow the [isolated build and API settings](docs/HANDOFF.md#market-intelligence-previews) to reproduce it.
 
 1. In the phone app, type Santa Cruz and choose the Guanacaste suggestion. Pick Disposable pads, with any other types you want to compare. Enter ₡300 and review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.

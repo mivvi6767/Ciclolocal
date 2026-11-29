@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.15.0"
+    "version": "1.16.0"
   },
   "paths": {
     "/health": {
@@ -5383,6 +5383,36 @@
         ],
         "title": "LocalitySearch"
       },
+      "MapFrame": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "zoom": {
+            "type": "integer",
+            "maximum": 18.0,
+            "minimum": 1.0,
+            "title": "Zoom"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "zoom"
+        ],
+        "title": "MapFrame"
+      },
       "MappedPlace": {
         "properties": {
           "id": {
@@ -5665,6 +5695,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/MarketAIUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketFilter"
               },
               {
                 "type": "null"
@@ -6343,6 +6383,16 @@
               }
             ],
             "title": "Current Month"
+          },
+          "map_frame": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MapFrame"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -10067,6 +10117,64 @@
           "is_sample": {
             "type": "boolean",
             "title": "Is Sample"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "position_approximate": {
+            "type": "boolean",
+            "title": "Position Approximate",
+            "default": false
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "location_source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Source Url"
           }
         },
         "additionalProperties": false,

@@ -22,7 +22,7 @@ Search and Catalogue share `DiscoveryFields` for country, autocomplete, optional
 | Tokens | apps/mobile/src/theme/tokens.ts | apps/web/src/theme/globals.css |
 | Primitives and composition | apps/mobile/src/ui | apps/web/src/ui |
 
-Change the accent, paper, text, focus, spacing and typography tokens in the respective theme. Web aliases map the CSS variables into Tailwind's semantic theme. Update layout and component variants in the UI directories. `SiteHeader` and the app header own the provisional wordmark. The shipped screens use no outside image or typeface requests.
+Change the accent, paper, text, focus, spacing and typography tokens in the respective theme. Web aliases map the CSS variables into Tailwind's semantic theme. Update layout and component variants in the UI directories. `SiteHeader` and the app header own the provisional wordmark. The retailer map bundles Leaflet and fetches attributed base tiles when displayed.
 
 Keep programmatic names, accessible heading levels, live statuses, control focus and the meaning of unknown values when replacing a view. Phone layouts use wrapping controls and stacked results. Business tables have a keyboard-focusable scroll container. All actions preserve an explicit retry path. Keep recovery keys out of URLs.
 
@@ -33,6 +33,8 @@ Run `npm run typecheck`, `npm run build` and the browser acceptance suite after 
 The consumer budget uses a browser range input, a separate exact value and currency-specific presets. Native uses adjustable step controls alongside the exact entry. Existing country controls and the public gazetteer work independently of the Places key. Google suggestions and nearby stores are optional and ephemeral. The catalogue and saved plan render scope, source, freshness and original currency returned by the API. Verified branch and distribution locations show straight-line distance in kilometres when available. The business dashboard can group published coverage by country, administrative area and locality. Staff review controls remain in the trusted operator CLI.
 
 Submitted locality searches can use Nominatim, with visible attribution and an independent GeoNames locality ID. Live results present OpenStreetMap places with a category, straight-line distance, map date and object source. Mapped locations have unconfirmed stock and services. Independently documented stores and verified distribution programmes retain their own supporting evidence.
+
+The business branch map in `MarketMap.tsx` groups the scoped API offers by retailer location. It renders a basemap and source-linked popups. `useMarket.ts` applies the area scope returned by the analyst and `MarketView.tsx` opens the supply map. The independent geographic intelligence canvas continues to show coarse data. Both use the market theme and localized labels.
 
 The prototype catalogue marks source-attributed observations and distinguishes publisher-reported online orderability from branch stock. The catalogue and recommendations show a single card per canonical product. Expand the card to choose a genuine variant, compare retailer offers, and inspect source and price history. The product guide can display those same grouped results from a typed search and retains reviewed education during a provider outage. Pending or historical community suggestions remain visually distinct from verified programs. [Prototype operations](PROTOTYPE_INGESTION.md)
 

@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.15.0
+# CicloLocal API v1 · contract 1.16.0
 
 ## Canonical grouping and guided search
 
@@ -119,7 +119,7 @@ The research archive uses the existing prototype catalogue contract. `GET /api/v
 
 ## Market intelligence extensions
 
-`GET /api/v1/analytics/overview` adds retailer assortment, price freshness, canonical variant comparisons, median released budget bands, affordability comparisons and geographic coverage. Geographic positions belong to public localities. Raw branch coordinates and private demand events are excluded. Existing report snapshots remain readable with defaults for the additional fields.
+`GET /api/v1/analytics/overview` adds retailer assortment, price freshness, canonical variant comparisons, median released budget bands, affordability comparisons and geographic coverage. The geographic coverage layer uses public locality positions. Existing report snapshots remain readable with defaults for the additional fields.
 
 `GET /api/v1/analytics/export` accepts overview filters and returns UTF-8 CSV with the same business session requirement, release thresholds and rate limit. `GET /api/v1/reports/{report_id}/export` accepts the saved report's owner session or valid recovery key. Both omit withheld values and individual events. Report creation also accepts `category`, `affordability` and `pricing`.
 
@@ -156,3 +156,9 @@ On `assist: true`, FastAPI sends the market analyst skill, classified question i
 ## Market question clarification in 1.15.0
 
 Questions without a recognized market topic return `ai_status: "needs_clarification"`, a localized prompt in `text`, empty evidence arrays and null `ai_usage`. Both `assist` modes skip evidence retrieval and the provider in this case. `no_evidence` remains the response for recognized topics with insufficient released evidence.
+
+## Retailer area map in 1.16.0
+
+Market overviews return optional `map_frame` with a public geographic center and zoom. An individual supply row may include a paired `latitude` and `longitude`, a public `address`, and `location_source_url`. Live point data requires an eligible, independently documented branch and retains its own source. `position_approximate: true` is reserved for illustrative fictional branches. Prices remain tied to their original listing and currency. Online offers and mapped places do not establish branch availability.
+
+Recognized market answers include optional `filters` with the business scope used for the answer. An explicit supported locality or administrative area can refine that scope. Clarification responses leave `filters` null. Dates and business publication controls continue to apply.

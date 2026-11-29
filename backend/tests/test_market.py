@@ -184,6 +184,31 @@ def test_unrecognized_market_question_returns_clarification_without_evidence_or_
         assert not provider.calls
 
 
+def test_market_question_selects_area_and_returns_grouped_sample_pins(api, settings, engine):
+    operator = role(api)
+    data = api.post(PREFIX + "/analytics/assistant", headers=operator, json={
+        "filters": {"mode": "demo", "country": "CR", "administrative_area_1": "San José"},
+        "question": "Where can I find pads in Santa Cruze?",
+        "assist": False,
+    }).json()
+    assert data["filters"]["region"] == "sample-santa-cruz"
+    assert "Guanacaste" in data["filters"]["administrative_area_1"] and "Santa Cruz" in data["basis"]
+    assert data["filters"]["category"] == "disposable_pad" and data["sources"]
+    assert not data["demand_sources"]
+    overview = market(api, operator, region="sample-santa-cruz")
+    assert overview["map_frame"]["zoom"] == 12
+    assert all(row["latitude"] is None for row in overview["supply"])
+    with TestClient(create_app(settings.model_copy(update={"market_regional_demo": True}))) as regional:
+        listings = market(regional, role(regional), country="PA")["supply"]
+        positions = {}
+        for row in listings:
+            if row["latitude"] is not None:
+                assert row["is_sample"] and row["position_approximate"]
+                point = (row["latitude"], row["longitude"])
+                assert positions.setdefault(row["retailer_location_id"], point) == point
+        assert len(positions) == 4
+
+
 def test_live_read_uses_only_approved_snapshot_and_masks_stale_stock(settings, engine, tmp_path):
     filename = tmp_path / "market.json"
     today = utcnow().date().isoformat()

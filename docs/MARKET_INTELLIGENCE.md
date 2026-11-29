@@ -48,4 +48,6 @@ The assistant classifies the question by country, category and topic and uses se
 
 Questions without a recognized market topic get a localized prompt to rephrase and example questions. The request ends before retrieving evidence or calling the provider. Editing the question clears the prior answer and cancels any pending browser request.
 
+The overview and supply views include an area map. Named-place questions can refine the dashboard selection and open its map. A retailer marker groups dated offers explicitly linked to the branch. The GeoNames center sets the view when eligible coordinates are missing. Fictional branches are labeled, and the separately released OpenStreetMap discovery layer does not establish stock. Configure a permitted tile URL and matching attribution with the public build variables when needed. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
+
 Live market metrics include the reportable known-outcome denominator and unmatched rate. The same release and complementary suppression rules govern both rates. Live supply can also be read from the scoped catalogue database. Online or chain observations never imply branch stock. See [API contract 1.6](API.md) and [operations](LIVE_OPERATIONS.md).

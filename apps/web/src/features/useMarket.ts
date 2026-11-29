@@ -32,6 +32,15 @@ export function useMarket(language: Language) {
     setEnhancing(false);
   }
 
+  function applyScope(scope: API["MarketFilter"]) {
+    const { country, region, administrative_area_1, category } = scope;
+    if (country === filters.country && (region ?? null) === (filters.region ?? null)
+      && (administrative_area_1 ?? null) === (filters.administrative_area_1 ?? null)
+      && (category ?? null) === (filters.category ?? null)) return;
+    setLoading(true);
+    setFilters({ ...filters, country, region, administrative_area_1, category });
+  }
+
   useEffect(() => {
     let current = true;
     setLoading(true);
@@ -72,7 +81,7 @@ export function useMarket(language: Language) {
     language, filters, data: currentData, enhancing, regionOptions: data?.filters.country === filters.country
       && data?.filters.mode === filters.mode ? data.regions : [], loading, working, loadError, error, answer,
     reports, saved, recovery, notice, setRecovery,
-    clearAnswer: resetAnswer,
+    clearAnswer: resetAnswer, applyScope,
     filter(update: Partial<API["MarketFilter"]>) {
       setLoading(true);
       resetAnswer();
@@ -100,6 +109,11 @@ export function useMarket(language: Language) {
         }
         if (request.signal.aborted) return;
         setAnswer(reviewed);
+        const scope = reviewed.filters;
+        if (scope && (scope.region || scope.administrative_area_1) && (
+          (scope.region ?? null) !== (filters.region ?? null)
+          || (scope.administrative_area_1 ?? null) !== (filters.administrative_area_1 ?? null)
+        )) applyScope(scope);
         if (reviewed.ai_status !== "ready") return;
         setEnhancing(true);
         void loadAnswer(true).then((response) => {

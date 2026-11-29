@@ -6,6 +6,8 @@ Regional demo research carries `is_sample: true` and a null `source_url`. This e
 
 The analyst's `demand_sources` contains threshold-qualified aggregate request counts by category for the answer's selected period and market. It carries no individual requests. `related_text` is a nullable compatibility field. `ai_usage` carries optional provider-reported completion metadata, including model, completion ID and input, output and total tokens. FastAPI returns these fields with the answer without storing them in market reports or catalogue tables.
 
+`MarketOverview.map_frame` uses public gazetteer geometry for map framing. Supply point fields `latitude`, `longitude`, `address` and `location_source_url` describe an eligible retailer branch. `position_approximate` distinguishes illustrative demo placements. Analyst `filters` echo the normalized market selection used to produce the answer.
+
 ## Published market research
 
 `market_research` stores reviewed evidence separate from the catalogue and consumer demand. The stable key combines country, kind, source code, reference period and source URL. Country and kind are indexed and constrained. The application-validated record contains the geographic label, provider, source link, publication or lead status, source reference period, verification date, optional source update date, units, currency, exact decimal amount, bilingual note and limitation, optional reuse terms and a noncommercial restriction. Product and textile supplier leads have separate focus values and omit unverified prices. Supabase row-level security and restricted table grants require access through the business API.

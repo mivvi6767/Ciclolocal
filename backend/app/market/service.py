@@ -1,4 +1,3 @@
-import re
 from collections import Counter, defaultdict
 from datetime import timedelta
 from functools import lru_cache
@@ -31,6 +30,7 @@ from .contracts import (
     SupplyEvidence,
 )
 from .intelligence import affordability_gaps, budget_medians, comparable_prices, retailer_assortment
+from .places import area_token, branch_position, locality, map_frame, sample_position
 from .regional_demo import regional_evidence
 from .research import records_for
 
@@ -88,6 +88,9 @@ def demo_cohorts(db, regions):
 def demo_supply(db, regions, now, stale_days):
     evidence, locations = [], {}
     for row in catalogue_listings(db, now, stale_days):
+        location_id = (key("demo-market-branch", row.region_id, row.retailer_name or "", row.store_reference)
+                       if row.store_reference and row.region_id and row.access_type == "retail" else None)
+        position = sample_position("CR", row.region_id, location_id) if location_id else {}
         verified = (
             row.access_type == "retail"
             and row.store_reference
@@ -108,6 +111,7 @@ def demo_supply(db, regions, now, stale_days):
             category=row.category,
             kind="community" if row.access_type != "retail" else "listing",
             retailer=row.retailer_name,
+            retailer_location_id=location_id,
             site_reference=row.store_reference,
             scope="branch" if row.store_reference else "area" if row.region_id else "unknown",
             price=row.price_crc,
@@ -129,12 +133,12 @@ def demo_supply(db, regions, now, stale_days):
             source=row.source_label or row.source,
             source_url=row.source_url,
             is_sample=True,
+            **position,
         )
         evidence.append(item)
         if row.store_reference and row.retailer_name and row.access_type == "retail":
-            key = (row.store_reference, row.retailer_name, row.region_id)
             locations.setdefault(
-                key,
+                (row.store_reference, row.retailer_name, row.region_id),
                 SupplyEvidence(
                     id="location-" + row.id,
                     name={"en": row.retailer_name, "es": row.retailer_name},
@@ -142,12 +146,14 @@ def demo_supply(db, regions, now, stale_days):
                     region=item.region,
                     kind="retailer",
                     retailer=row.retailer_name,
+                    retailer_location_id=location_id,
                     site_reference=row.store_reference,
                     scope="branch",
                     observed_at=item.observed_at,
                     source=item.source,
                     source_url=item.source_url,
                     is_sample=True,
+                    **position,
                 ),
             )
     return [*evidence, *locations.values()]
@@ -194,6 +200,7 @@ def live_supply(db, country, now, stale_days):
             stock_units=row.stock_units if verified else None, observed_at=date.date(),
             stock_observed_at=row.availability_observed_at.date() if row.availability_observed_at else None,
             source=row.source_label or row.source, source_url=row.source_url, is_sample=False,
+            **(branch_position(branch, now) if scope == "branch" else {}),
         ))
     statement = branch_rows("live", country).where(RetailerLocation.location_verified_at <= now,
         RetailerLocation.location_source_url.is_not(None))
@@ -207,6 +214,7 @@ def live_supply(db, country, now, stale_days):
             kind="retailer", retailer=retailer.display_name, site_reference=branch.branch_name,
             scope="branch", observed_at=as_utc(branch.location_verified_at).date(),
             source=source.attribution, source_url=branch.location_source_url, is_sample=False,
+            **branch_position(branch, now),
         ))
     return [*evidence, *community_supply(db, country, now, stale_days)]
 
@@ -251,12 +259,6 @@ def administrative_label(country, region, recorded=None):
         if place:
             return place.division
     return None
-
-
-def area_token(name):
-    # Match generic English/Spanish qualifiers within a country's first level.
-    return re.sub(r"^(?:provincia|departamento|distrito) de(?:l)? | (?:province|department|district)$",
-                  "", normalized(name))
 
 
 def area_group(level, country, region, recorded=None):
@@ -467,6 +469,10 @@ def overview(db, filters, settings, now):
         if name:
             token = area_token(name)
             area_labels[token] = min(name, area_labels.get(token, name), key=lambda item: (len(item), normalized(item)))
+    if live_workspace:
+        for place in gazetteer()[filters.country].values():
+            if place.division:
+                area_labels.setdefault(area_token(place.division), place.division)
     administrative_areas = sorted(area_labels.values(), key=normalized)
     if filters.administrative_area_1:
         area = area_token(filters.administrative_area_1)
@@ -480,6 +486,10 @@ def overview(db, filters, settings, now):
             [cell.region for cell in countries_cells] + [row.region for row in countries_supply if row.region]
         )
     }
+    if filters.region and (place := locality(filters.country, filters.region)):
+        available.setdefault(filters.region, MarketRegion(
+            id=filters.region, name=place.name, administrative_area_1=place.division or None,
+        ))
     months = sorted(
         {cell.period for cell in countries_cells}
         | {row.observed_at.strftime("%Y-%m") for row in countries_supply if row.observed_at}
@@ -583,4 +593,5 @@ def overview(db, filters, settings, now):
         supply_outside_period=sum(row.kind == "listing" for row in selected_supply)
         - sum(row.kind == "listing" for row in supply),
         current_month=current_month if live_workspace else None,
+        map_frame=map_frame(selected),
     )

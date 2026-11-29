@@ -7,6 +7,7 @@ from app.services.discovery import gazetteer
 from app.services.plans import local_month
 
 from .contracts import MarketRegion, PublicCohort, SupplyEvidence
+from .places import sample_position
 from .research import MarketResearch
 
 COUNTRY_CURRENCY = {"BZ": "BZD", "CR": "CRC", "GT": "GTQ", "HN": "HNL", "NI": "NIO", "PA": "USD", "SV": "USD"}
@@ -117,16 +118,19 @@ def regional_evidence(country, now, make_budget):
                 ))
             for store, retailer in enumerate(("Alba Demo", "Sendero Demo")):
                 ident = f"{product_id}-{region.id}-{store}"
+                location_id = f"demo-{country.lower()}-{region.id}-{store}"
                 price = min(medium, low + max(low // 5, 1) * (1 + product_index + index + store))
                 supply.append(SupplyEvidence(
                     id=ident, country=country, region=region, category=category, kind="listing",
                     name=text(en, es), retailer=retailer,
                     site_reference=f"{retailer} · {region.name}", scope="branch",
+                    retailer_location_id=location_id,
                     product_id=product_id, variant_id=f"{product_id}-{pack}", pack_quantity=pack,
                     unit_kind=unit, access="retail", price=price, currency=currency, unit="pack",
                     price_status="current", stock="confirmed", availability="in_stock",
                     stock_units=12 + variation * 3 + store, observed_at=today, stock_observed_at=today,
                     source=SOURCE, is_sample=True,
+                    **sample_position(country, region.id, location_id),
                 ))
                 history[ident] = [(relative_month(now, ago), price + max(low // 10, 1) * ago) for ago in (1, 2)]
         supply.append(SupplyEvidence(

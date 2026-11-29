@@ -1,4 +1,5 @@
 import type { Language } from "@ciclolocal/api-client";
+import { sitePath } from "./copy";
 
 const en = {
   nav: "Partnerships", title: "Improve access with us",
@@ -39,4 +40,4 @@ const es: typeof en = {
 };
 
 export const partnerCopy = (language: Language) => language === "en" ? en : es;
-export const partnerPath = (language: Language) => language === "en" ? "/en/partners/" : "/partners/";
+export const partnerPath = (language: Language) => sitePath(language === "en" ? "/en/partners/" : "/partners/");

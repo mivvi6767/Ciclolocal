@@ -83,3 +83,23 @@ test("business users compare prices, change map measures and export a saved repo
   await expect(page.getByRole("table", { name: "Demand and observed coverage by area" })).toContainText("Guatemala");
   await expect(page.getByRole("table", { name: "Demand and observed coverage by area" })).not.toContainText("Santa Cruz");
 });
+
+test("a locality question scopes the retailer map and groups fictional branch offers", async ({ page }) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+  await page.route("**/analytics/assistant", (route) => route.request().postDataJSON().assist ? route.abort() : route.continue());
+  await page.goto(new URL("en/business/", preview).href);
+  await page.getByRole("button", { name: "AI analyst", exact: true }).click();
+  await page.getByLabel("Question about this market").fill("Where can I find pads in San Jose?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Locality", exact: true })).toHaveValue("3621849");
+  await page.getByRole("button", { name: "Show retailer area map", exact: true }).click();
+  const map = page.getByRole("region", { name: "Retailer area map" });
+  await expect(map.getByText("Illustrative positions for fictional retailers.").first()).toBeVisible();
+  await expect(map.locator(".retailer-map-pin").first()).toBeVisible();
+  await expect(map.locator(".retailer-map-popup")).toContainText(/CRC/);
+  await page.getByRole("button", { name: "Geographic intelligence", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Geographic intelligence", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});

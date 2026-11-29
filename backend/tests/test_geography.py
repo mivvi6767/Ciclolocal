@@ -319,17 +319,23 @@ def test_community_radius_and_coarse_market_coverage(engine, settings, tmp_path)
                 headers=headers,
             )
             assert report.status_code == 200, report.text
+            pins = [row for row in report.json()["supply"] if row["latitude"] is not None]
+            assert {row["kind"] for row in pins} == {"listing", "retailer"}
+            assert len({row["retailer_location_id"] for row in pins}) == 1
+            assert all(row["latitude"] == 10.64 and not row["position_approximate"] for row in pins)
+            assert all(row["location_source_url"].startswith(SHOP) for row in pins)
             (coverage,) = report.json()["geographic_coverage"]
             assert coverage["name"] == name and coverage["requests"] == 12
             assert coverage["retailer_locations"] == 1 and coverage["observed_listings"] == 1
             assert coverage["assistance"] == 3
             if level != "country":
-                # The map uses the public locality centre and keeps branch/site positions private.
+                # The demand map still uses the public locality center.
                 assert coverage["latitude"] not in (10.64, 11.2)
                 assert 10 < coverage["latitude"] < 11 and -86 < coverage["longitude"] < -85
             else:
                 assert coverage["latitude"] is None and coverage["longitude"] is None
-            assert "latitude" not in json.dumps(report.json()["supply"])
+            assert all(row["latitude"] is None and row["location_source_url"] is None
+                       for row in report.json()["supply"] if row["kind"] == "community")
             assert "street_address" not in json.dumps(report.json())
 
 

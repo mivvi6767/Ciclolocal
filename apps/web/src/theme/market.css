@@ -214,3 +214,10 @@
   background: var(--accent);
   height: 100%;
 }
+.retailer-map-panel { display: grid; gap: var(--space-1); }
+.retailer-map-canvas { height: clamp(17rem, 40vw, 22rem); border: 1px solid var(--soft-line); border-radius: var(--radius); z-index: 0; }
+.retailer-map-pin { display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: white; font-weight: 700; }
+.retailer-map-pin:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.retailer-map-popup { color: var(--ink); }
+.retailer-map-popup ul { padding-inline-start: 1.1rem; }
+.retailer-map-popup li + li { margin-block-start: .35rem; }

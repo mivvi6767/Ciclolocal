@@ -6,6 +6,7 @@ import { dashboardTerm, siteCopyFor } from "../i18n/copy";
 import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
 import { Affordability, BudgetMedian, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
 import { CompetitivePricing, GeographicIntelligence } from "./MarketResearch";
+import { MarketMap } from "./MarketMap";
 import { EvidenceList, RegionalEvidence } from "./RegionalEvidence";
 import { Badge, Button, Input, Notice, Select, Table } from "./primitives";
 
@@ -64,7 +65,7 @@ function Filters({ model }: { model: Market }) {
   </section>;
 }
 
-function Assistant({ model, standalone }: { model: Market; standalone?: boolean }) {
+function Assistant({ model, standalone, openMap }: { model: Market; standalone?: boolean; openMap: () => void }) {
   const [question, setQuestion] = useState("");
   const text = marketCopy(model.language);
   const { working, answer, enhancing } = model;
@@ -116,6 +117,8 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
       {!!answer.sources.length && <details className="market-details">
         <summary>{text.retailEvidence}</summary><SupplyTable rows={answer.sources} language={model.language} />
       </details>}
+      {(answer.filters?.region || answer.filters?.administrative_area_1 || answer.sources.some((row) => row.latitude != null)) &&
+        <Button secondary type="button" onClick={openMap}>{text.openRetailerMap}</Button>}
       {!!answer.research_sources?.length && <details className="market-details">
         <summary>{text.researchEvidence}</summary><EvidenceList rows={answer.research_sources} language={model.language} />
       </details>}
@@ -281,18 +284,26 @@ export function MarketView({ model, tab, go, sourcing }: {
                 <Metrics data={data} language={language} />
                 <BudgetMedian data={data} language={language} />
                 {data.filters.mode === "demo" && data.supply_limited && <p className="meta">{text.limited}</p>}
+                <MarketMap data={data} language={language} />
               </>}
               {data.metrics.requests != null && <DemandCharts data={data} language={language} compact={tab === "overview"} />}
               {tab === "overview" && data.filters.mode === "live" && <GeographyCoverage data={data} language={language} />}
               {tab === "demand" && data.metrics.requests != null && <Affordability data={data} language={language} />}
               <p className="meta">{text.privacy(data.minimum_cohort)} {text.dataLimits}</p>
             </>}
-            {tab === "supply" && <div id="market-supply"><SupplyPanel data={data} language={language} /></div>}
+            {tab === "supply" && <div id="market-supply">
+              <MarketMap data={data} language={language} focusIds={model.answer?.source_ids} />
+              <SupplyPanel data={data} language={language} />
+            </div>}
             {tab === "pricing" && <CompetitivePricing data={data} language={language} />}
             {tab === "geographic" && <GeographicIntelligence data={data} language={language} />}
             {tab === "opportunities" && <Opportunities data={data} model={model} go={go} />}
-            <Assistant model={model} standalone={tab === "analyst"} />
           </>}
+          {(data || model.answer) && <Assistant model={model} standalone={tab === "analyst"} openMap={() => {
+            if (model.answer?.filters) model.applyScope(model.answer.filters);
+            go("supply");
+            requestAnimationFrame(() => document.getElementById("market-supply")?.scrollIntoView({ block: "start" }));
+          }} />}
         </>}
         {tab === "sourcing" && filters.mode === "demo" && (!regionalDemo || filters.country === "CR") &&
           (regionalDemo ? <details className="panel market-details">

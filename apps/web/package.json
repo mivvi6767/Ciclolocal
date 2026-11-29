@@ -9,11 +9,16 @@
   },
   "dependencies": {
     "@ciclolocal/api-client": "0.1.0",
+    "@tailwindcss/postcss": "4.1.18",
+    "leaflet": "1.9.4",
     "next": "16.4.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "tailwindcss": "4.1.18",
-    "@tailwindcss/postcss": "4.1.18"
+    "tailwindcss": "4.1.18"
   },
-  "devDependencies": { "@types/react": "19.2.14", "@types/react-dom": "19.2.3" }
+  "devDependencies": {
+    "@types/leaflet": "1.9.21",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3"
+  }
 }

@@ -1400,6 +1400,15 @@ export interface components {
             /** Query */
             query: string;
         };
+        /** MapFrame */
+        MapFrame: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Zoom */
+            zoom: number;
+        };
         /** MappedPlace */
         MappedPlace: {
             /** Id */
@@ -1494,6 +1503,7 @@ export interface components {
             /** Related Text */
             related_text?: string | null;
             ai_usage?: components["schemas"]["MarketAIUsage"] | null;
+            filters?: components["schemas"]["MarketFilter"] | null;
         };
         /** MarketDemandEvidence */
         MarketDemandEvidence: {
@@ -1664,6 +1674,7 @@ export interface components {
             supply_outside_period: number;
             /** Current Month */
             current_month?: string | null;
+            map_frame?: components["schemas"]["MapFrame"] | null;
         };
         /** MarketPriceRange */
         MarketPriceRange: {
@@ -2763,6 +2774,19 @@ export interface components {
             source_url?: string | null;
             /** Is Sample */
             is_sample: boolean;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /**
+             * Position Approximate
+             * @default false
+             */
+            position_approximate: boolean;
+            /** Address */
+            address?: string | null;
+            /** Location Source Url */
+            location_source_url?: string | null;
         };
         /** ValidationError */
         ValidationError: {

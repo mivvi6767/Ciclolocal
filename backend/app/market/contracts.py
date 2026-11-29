@@ -49,6 +49,12 @@ class MarketRegion(Contract):
     administrative_area_1: str | None = Field(None, max_length=200)
 
 
+class MapFrame(Contract):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    zoom: int = Field(ge=1, le=18)
+
+
 class BudgetCount(Contract):
     currency: BudgetCurrency
     band: BudgetBand
@@ -112,6 +118,11 @@ class SupplyEvidence(Contract):
     source: str
     source_url: HttpUrl | None = None
     is_sample: bool
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+    position_approximate: bool = False
+    address: str | None = Field(None, min_length=1, max_length=500)
+    location_source_url: HttpUrl | None = None
 
     @model_validator(mode="after")
     def validate_scope(self):
@@ -125,6 +136,14 @@ class SupplyEvidence(Contract):
             raise ValueError("Availability and quantities require verified inventory")
         if not self.is_sample and (self.source_url is None or self.observed_at is None):
             raise ValueError("Live evidence requires an observation date and source URL")
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Map coordinates must be provided together")
+        if self.position_approximate and (not self.is_sample or self.latitude is None):
+            raise ValueError("Illustrative positions require sample coordinates")
+        if not self.is_sample and self.latitude is not None and (
+            self.scope != "branch" or not self.retailer_location_id or not self.location_source_url
+        ):
+            raise ValueError("Live map positions require an independently sourced branch")
         return self
 
 
@@ -278,6 +297,7 @@ class MarketOverview(Contract):
     research_preview: bool = False
     supply_outside_period: Count = 0
     current_month: Period | None = None
+    map_frame: MapFrame | None = None
 
 
 class MarketQuestion(Contract):
@@ -311,6 +331,7 @@ class MarketAnswer(Contract):
     demand_sources: list[MarketDemandEvidence] = Field(default_factory=list)
     related_text: str | None = None
     ai_usage: MarketAIUsage | None = None
+    filters: MarketFilter | None = None
 
 
 ReportPurpose = Literal["opportunity", "distribution", "overview", "category", "affordability", "pricing"]

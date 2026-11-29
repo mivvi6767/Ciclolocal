@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { API, Language } from "@ciclolocal/api-client";
+import { sitePath } from "../i18n/copy";
 import { marketCopy } from "../i18n/market";
 import { GeographyCoverage, money } from "./MarketEvidence";
 import { Notice, Select, Table } from "./primitives";
@@ -87,7 +88,7 @@ export function GeographicIntelligence({ data, language }: Overview) {
   const chosen = rows.find((row) => row.id === selected);
   useEffect(() => {
     let active = true;
-    outlines ??= fetch("/market-countries.json").then((response) => {
+    outlines ??= fetch(sitePath("/market-countries.json")).then((response) => {
       if (!response.ok) throw new Error("Country outlines unavailable");
       return response.json() as Promise<Outlines>;
     });

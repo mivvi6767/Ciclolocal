@@ -625,3 +625,31 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Unmocked Chromium verified both dashboard ports. The unsupported case triggered no assisted request. The valid demo request used 885 provider-reported tokens in 10.37 seconds. Ruff, skill validation, 87 backend tests, typecheck, both builds and five browser regressions passed. [Commands and results](TEST_RESULTS.md)
 - **WHY** The clarification avoids misleading conclusions and wasted provider calls. Clear-on-edit keeps a previous answer from appearing under a different question.
 - Hard-refresh an existing local business tab to load the updated export. Public hosting was outside this verification.
+
+### 2026-11-29T11:28:52-05:00 — Codex — Backup and integrate Kdubs-main archive
+
+- Status IN PROGRESS on `main` at `ad416a0`. The local ignore-file and editor settings edits existed before this task.
+- **WHAT** Verify a private repository restore point before integrating `Kdubs-main.zip` from the desktop.
+- **HOW** Use the full local copy and portable Git bundle under the user's Windows LocalAppData CicloLocal backup directory. Robocopy verified 44,825 files with zero comparison differences. SHA-256 matched ten critical files, including local settings and the Git index. `git fsck` and `git bundle verify` passed. Twelve inaccessible generated pytest directories were excluded and documented in `RESTORE.txt`.
+- **WHY** The pre-integration copy retains the current history and uncommitted work. The archive advertises `4d71098` as its base. Compare its source bytes against that known ancestor before applying incoming edits, then run checks appropriate to the changed files.
+
+#### 2026-11-29T11:29:00-05:00 — Three-way comparison and integration boundaries
+
+- The archive matches 202 base source files. Of 27 incoming changes, 18 overlap with newer local edits, four are edits to otherwise unchanged files, and five are additions. All 224 base paths are present. Excluded 50,796 packaged local files, dependencies, Git internals and build artifacts, including the archive environment file.
+- **WHAT** Preserve the current API, analyst skill, clarification, reports and research. Integrate the retailer map, question-level area selection, area seller discovery and same-origin demo host.
+- **HOW** Reconcile changed source with the common ancestor and update generated contracts from FastAPI. Use approved live branches and separately labeled fictional map records. Retain the existing lookup and ingestion gates and document the optional hosting workflow under DEV-022.
+- **WHY** The archive's publication and Google location persistence changes would widen access and violate existing location-source rules.
+
+#### 2026-11-29T11:45:03-05:00 — Integration and regression milestone
+
+- **WHAT** Integrated map geometry and branch popups, named-area assistant scope, the area-discovery CLI, Place ID review, and the optional combined demo host. The official Eco Shop contact page confirmed the address, which stays in the preview manifest. The archive contains no database export of the extra branches described in its logs.
+- **HOW** Reused reviewed branches and the local gazetteer, re-exported API 1.16.0 and bundled the pinned map library. Retained the existing classifier, provider usage and publication controls. The full backend suite passed 88 tests. The isolated market API returned a real, accepted Panama answer with 740 provider-reported tokens in 7.39 seconds. The discovery plan and disabled Google review made no external requests.
+- **WHY** The merged features can use supported source evidence without a database schema change. The first browser passes uncovered country-only questions changing the dashboard scope and a Leaflet animation callback after navigation. Restricted automatic scope changes to named areas and made map framing immediate. The final browser run will verify both corrections.
+
+#### 2026-11-29T11:48:05-05:00 — Backup and archive handoff
+
+- Status DONE for local integration. See DEV-022 for the optional hosting helper and source decisions.
+- **WHAT** Applied incoming source changes against base `4d71098` while retaining the local analyst and research work. The archive SHA-256 was `fe8a8f9834c9ad65a23ecbeebe1150ef7a425cc30c75380811851b60ff43a2ed`. The source archive remains at its original desktop path.
+- **HOW** Verified the restore copy and Git bundle under `%LOCALAPPDATA%/CicloLocal/Backups/Kdubs-pre-integration-20261129-112255-copy`. See its `RESTORE.txt` and bundle checksum. The environment files, `.gitignore` and `.vscode/settings.json` still match the restore copy byte for byte. Ruff, 88 backend tests, workspace typecheck, three web builds, the Expo export, six browser tests and the combined loopback smoke passed. [Commands and limitations](TEST_RESULTS.md)
+- **WHY** The existing ports remain available with the merged API. The map needs an eligible branch source to show a live point. The archive's reported extra branches had no accompanying import artifact and were not assumed present.
+- The local dashboards are on 3202 and 3000. Use the documented optional host commands to rehearse the combined exports again. Public hosting, live Google review and hosted catalogue imports were outside this run.

@@ -9,9 +9,10 @@ export function demoMobileLink(language: Language) {
   return origin ? mobileLink(language, origin) : null;
 }
 export function mobileLink(language: Language, origin = mobileUrl) {
-  const url = new URL(origin);
+  const relative = origin.startsWith("/") && !origin.startsWith("//");
+  const url = relative ? new URL(origin, "http://localhost") : new URL(origin || "http://localhost:8081");
   url.searchParams.set("lang", language);
-  return url.href;
+  return relative ? url.pathname + url.search + url.hash : url.href;
 }
 const storage = marketMode === "live"
   ? { session: "ciclolocal:business:live:session", plan: "ciclolocal:business:live:plan" }

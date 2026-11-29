@@ -33,6 +33,10 @@ The community review file can include a `locations` array. Each entry uses the s
 
 Google Places suggestions and their directions are transient, with Google Maps attribution. The optional Google Place ID can be retained and used to link a discovered suggestion to an already reviewed branch. Never copy Google addresses, coordinates, names or other restricted content into first-party branch records. [Google Places policies and attribution](https://developers.google.com/maps/documentation/places/web-service/policies)
 
+From `backend`, `python -m app.catalogue.import_exact_locations --limit 5` lists candidate IDs for independently documented preview branches if Google Places is enabled. An operator can confirm one candidate with `--apply --branch-id BRANCH_ID --place-id PLACE_ID`. Use the existing CSV or preview-manifest workflow for independently verified addresses and coordinates. The Eco Shop contact record has a published address and an unknown branch point. [Retailer contact page](https://www.theecoshopsv.com/pages/contact)
+
+`python -m app.catalogue.discover_area_sellers --country SV --area "Antiguo Cuscatlán" --offline` prints the bounded locality search plan. The optional `--execute` uses the configured prototype runner, source validation and credit caps.
+
 ## OpenStreetMap discovery
 
 The map layer uses the same PostGIS geography and radius queries, and a separate public result group, `mapped_places`. Coverage uses OSM IDs, licence and snapshot provenance. These locations do not enter verified retail supply or community distribution metrics. The local index remains responsible for autocomplete. Optional submitted Nominatim search resolves to the same locality IDs. [OpenStreetMap operations](OPENSTREETMAP.md)

@@ -1,6 +1,7 @@
 import asyncio
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 from pydantic import Field, ValidationError
@@ -10,6 +11,7 @@ from app.catalogue.normalize import normalized
 from app.schemas import Contract
 
 from .contracts import MarketAIUsage, MarketAnswer
+from .places import question_area
 
 COUNTRIES = {
     "BZ": ("belize", "belice"),
@@ -26,8 +28,9 @@ PRICE_WORDS = ("price", "prices", "precio", "precios")
 PRICE_EXTREMES = ("lowest", "highest", "most expensive", "mas caro", "menor", "mayor")
 HIGHEST = ("highest", "most expensive", "mas caro", "mayor precio")
 PRODUCTS = {
-    "reusable_pad": ("reusable pads", "toallas reutilizables"),
-    "disposable_pad": ("disposable pads", "toallas desechables"),
+    "reusable_pad": ("reusable pads", "reusable pad", "cloth pads", "cloth pad", "toallas reutilizables", "toalla reutilizable"),
+    "disposable_pad": ("disposable pads", "disposable pad", "sanitary pads", "sanitary pad", "pads", "pad",
+                       "toallas desechables", "toalla desechable", "toallas", "toalla"),
     "menstrual_cup": ("cup", "cups", "copa", "copas"),
     "menstrual_disc": ("disc", "discs", "disco", "discos"),
     "tampon": ("tampons", "tampon", "tampones"),
@@ -56,11 +59,15 @@ TOPICS = {
     ),
     "opportunity": ("unmet", "gap", "opportunity", "opportunities", "ngo", "distribution", "distribucion",
                     "oportunidad", "oportunidades", "sin opcion", "brecha", "brechas"),
-    "supply": ("retailer", "retailers", "stock", "inventory", "tienda", "tiendas", "inventario"),
+    "supply": ("retailer", "retailers", "stock", "inventory", "store", "stores", "map", "where can", "where to buy",
+               "buy", "tienda", "tiendas", "inventario", "mapa", "donde encontrar", "comprar", "conseguir"),
     "demand": ("demand", "request", "requests", "requested", "popularity", "most popular", "asked for",
                "demanda", "solicitud", "solicitudes", "solicita", "solicitan", "solicitado", "solicitada",
                "solicitados", "solicitadas", "mas populares", "mas pedidos", "mas pedidas"),
 }
+COUNTRY_NAMES = {name for names in COUNTRIES.values() for name in names}
+PRODUCT_RANKING = ("most needed", "which products are most requested", "most in demand",
+                   "producto mas solicitado", "productos mas solicitados", "productos se solicitan mas")
 
 RESEARCH_KINDS = {
     "research": {"indicator", "finding"},
@@ -89,16 +96,23 @@ def contains(terms, text):
 def question_scope(filters, question):
     text = normalized(question)
     country = next((id_ for id_, names in COUNTRIES.items() if contains(names, text)), filters.country)
-    category = next((id_ for id_, names in PRODUCTS.items() if contains(names, text)), filters.category)
+    category = next((id_ for id_, names in PRODUCTS.items() if contains(names, text)), None)
     topic = next((id_ for id_, terms in TOPICS.items() if contains(terms, text)), None)
     if contains(PRICING, text) or (contains(PRICE_WORDS, text) and contains(PRICE_EXTREMES, text)):
         topic = "pricing_high" if contains(HIGHEST, text) else "pricing"
+    ranking = topic in {None, "demand"} and contains(PRODUCT_RANKING, text)
+    if ranking:
+        topic = "demand"
+    region, area = question_area(country, filters.mode, text, COUNTRY_NAMES) if topic or category else (None, None)
+    if topic is None and category and (region or area):
+        topic = "supply"
+    preserve_area = country == filters.country and not (region or area)
     return filters.model_copy(
         update={
             "country": country,
-            "region": filters.region if country == filters.country else None,
-            "administrative_area_1": filters.administrative_area_1 if country == filters.country else None,
-            "category": category,
+            "region": filters.region if preserve_area else region,
+            "administrative_area_1": filters.administrative_area_1 if preserve_area else area,
+            "category": category or (None if ranking else filters.category),
         }
     ), topic
 
@@ -188,6 +202,13 @@ def demand_evidence(data):
 
 def demand_summary(data, locale, empty):
     if data.metrics.requests is None:
+        es = locale == "es"
+        coverage = Counter(row.category for row in data.supply if row.kind == "listing" and row.category)
+        if coverage:
+            listed = ", ".join(f"{category_name(category, locale)} ({count_label(count, locale)})"
+                               for category, count in coverage.most_common(3))
+            empty += (f" Listados observados por categoría: {listed}." if es else
+                      f" Observed catalogue listings by category: {listed}.")
         return empty, (
             "Consulta la evidencia de oferta o cambia el período." if locale == "es"
             else "Check supply evidence or change the reporting period."
@@ -230,7 +251,9 @@ def demand_summary(data, locale, empty):
 def reviewed_answers(data, locale):
     es = locale == "es"
     metrics = data.metrics
-    scope = f"{data.filters.country}, {data.filters.start} – {data.filters.end}"
+    area = next((region.name for region in data.regions if region.id == data.filters.region),
+                data.filters.administrative_area_1)
+    scope = ", ".join(filter(None, (data.filters.country, area, f"{data.filters.start} – {data.filters.end}")))
     evidence = (
         ("Datos ficticios, " if es else "Fictional demonstration, ")
         if data.filters.mode == "demo"
@@ -247,6 +270,10 @@ def reviewed_answers(data, locale):
             if es
             else f"There are {metrics.listings} observed listings and {metrics.verified_stock_listings} with verified stock."
         )
+    retailers = supply_retailers(data)
+    if retailers:
+        names = ", ".join(retailers)
+        supply += f" Comercios observados: {names}." if es else f" Observed retailers: {names}."
     affordability = (
         "Los rangos de presupuesto publicados se muestran por moneda. "
         if es
@@ -342,7 +369,14 @@ def has_evidence(data, topic):
         return data.metrics.requests is not None
     if topic == "affordability":
         return data.outcomes is not None
+    if topic == "supply":
+        return bool(supply_retailers(data)) or not data.supply_limited
     return not data.supply_limited
+
+
+def supply_retailers(data):
+    return list(dict.fromkeys(row.retailer for row in data.supply
+                              if row.retailer and row.kind in {"listing", "retailer"}))[:3]
 
 
 def released_facts(data, topic, locale, research):
@@ -406,6 +440,10 @@ def released_facts(data, topic, locale, research):
             if value is not None:
                 count = count_label(value, locale)
                 facts[key] = f"Se registraron {count} {names[1]}." if es else f"The dashboard shows {count} {names[0]}."
+        retailers = supply_retailers(data)
+        if retailers:
+            shops = ", ".join(retailers)
+            facts["retailer_names"] = f"Comercios observados: {shops}." if es else f"Observed retailers: {shops}."
         return facts
     return {}
 
@@ -479,7 +517,8 @@ async def answer(data, topic, locale, state, *, assist=True):
     if topic == "opportunity" and data.opportunities:
         sources = data.opportunities[0].sources
     elif topic == "supply":
-        sources = [row for row in data.supply if row.kind == "listing"]
+        sources = [row for row in data.supply if row.kind in {"listing", "retailer"}]
+        sources.sort(key=lambda row: (row.latitude is None, row.kind != "listing"))
     if topic.startswith("pricing"):
         group = comparable_group(data)
         ids = {offer.listing_id for offer in group.current_offers} if group else set()
@@ -499,6 +538,7 @@ async def answer(data, topic, locale, state, *, assist=True):
             {"category": row.id, "requests": row.requests} for row in demand_evidence(data)
         ] if topic == "demand" else [],
         ai_usage=usage,
+        filters=data.filters,
     )
 
 

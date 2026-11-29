@@ -497,7 +497,7 @@ def run_prototype(
     plan = [(code, kind, query) for code, kind, query in search_plan(job) if not country or code == country]
     if plan_override is not None:
         plan = plan_override
-    if job == "discover" and country:
+    if plan_override is None and job == "discover" and country:
         plan = [(country, "product", query) for query in RETAILER_HINTS.get(country, ())] + plan
     if job in ("all", "community"):
         # Leave at least one scrape reservation for combined discovery and collection jobs.
