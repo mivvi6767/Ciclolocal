@@ -72,6 +72,7 @@ export function useMarket(language: Language) {
     language, filters, data: currentData, enhancing, regionOptions: data?.filters.country === filters.country
       && data?.filters.mode === filters.mode ? data.regions : [], loading, working, loadError, error, answer,
     reports, saved, recovery, notice, setRecovery,
+    clearAnswer: resetAnswer,
     filter(update: Partial<API["MarketFilter"]>) {
       setLoading(true);
       resetAnswer();

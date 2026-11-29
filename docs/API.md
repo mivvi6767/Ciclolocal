@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.14.0
+# CicloLocal API v1 · contract 1.15.0
 
 ## Canonical grouping and guided search
 
@@ -152,3 +152,7 @@ Demand answers include `demand_sources`, the leading threshold-qualified product
 On `assist: true`, FastAPI sends the market analyst skill, classified question intent, language, reporting scope and eligible facts to the configured Chat Completions endpoint. The request has an eighteen-second ceiling subject to server configuration and an output cap of 700 tokens subject to the configured limit. The model writes the explanation and action using fact keys. FastAPI resolves the keys, rejects unknown keys and direct numerical claims, and attaches dashboard evidence. `ai_status: "assisted"` indicates an accepted draft. Failure leaves the reviewed answer. `related_text` remains in the response contract and defaults to null.
 
 `ai_usage` is nullable. After a provider response its nullable fields contain the returned `model`, `completion_id`, `input_tokens`, `output_tokens` and `total_tokens`, when present. A rejected draft can still have usage. `assist: false` makes no provider request and returns no usage. The fields reflect the completion response. Provider billing and account history are managed by the provider.
+
+## Market question clarification in 1.15.0
+
+Questions without a recognized market topic return `ai_status: "needs_clarification"`, a localized prompt in `text`, empty evidence arrays and null `ai_usage`. Both `assist` modes skip evidence retrieval and the provider in this case. `no_evidence` remains the response for recognized topics with insufficient released evidence.

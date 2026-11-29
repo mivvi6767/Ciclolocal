@@ -603,3 +603,25 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** The final browser request completed in 8.28 seconds. Upstream reported `gpt-6.1-sol` and 725 total tokens. Skill validation, Ruff, 86 backend tests, API schema generation, workspace typecheck, Next.js build and both targeted browser regressions passed. [Commands, counts and correlation IDs](TEST_RESULTS.md)
 - **WHY** The skill makes the analyst's evidence and writing instructions editable. The usage line gives the demo a provider-reported signal for each completion. A reviewed preview remains available before or without an accepted draft.
 - Refresh `http://localhost:3202/en/business/`, choose Panama, and ask “Which products are most requested?” in **AI analyst**. The separate research server on 3000 and provider billing dashboard were outside this run. No database migration was required.
+
+### 2026-11-29T05:11:48-05:00 — Codex — Clarify unsupported market questions
+
+- Status IN PROGRESS on `main` at `c3c4272`. Existing ignore and editor settings changes remain outside this task.
+- **WHAT** Fix the screenshot case where an unrecognized question produced a demand answer and the old badge appeared. Keep valid questions on the existing live completion path.
+- **HOW** Add a bilingual clarification response before evidence retrieval, clear answers on question edits, rebuild both local web previews and restart their APIs with existing settings. Verify unrecognized and valid questions through FastAPI and Chromium. Run Ruff, API and browser checks, typecheck and builds.
+- **WHY** The earlier classifier defaulted to demand. A retained answer could appear underneath edited input. The local research preview on 3000 still serves the previous badge and runs against API 1.11.0. Fresh port 3202 requests already serve the current badge and API 1.14.0.
+- Specification deviations None. This fixes routing within DEV-021 and adds a response state to the API contract.
+
+#### 2026-11-29T05:14:40-05:00 — Routing and local preview milestone
+
+- **WHAT** Added localized `needs_clarification` responses. The browser clears a previous answer on question edits and exposes example prompts after clarification. The analyst skill limits follow-up actions to aggregates and public evidence.
+- **HOW** FastAPI recognizes explicit demand wording alongside the other market topics. Unrecognized inputs return before overview retrieval and provider use. Regenerated the client contract, rebuilt both website exports and restarted the local APIs on 8316 and 8421. Both report 1.15.0. The database and data mode for each preview stay the same.
+- **WHY** Each answer belongs to the submitted question. A question the classifier cannot route should not acquire unrelated demand evidence or incur model usage.
+
+#### 2026-11-29T05:15:56-05:00 — Clarification and live answer verified
+
+- Status DONE. Specification deviations None.
+- **WHAT** Both local dashboards show clarification for unrecognized questions and offer examples. A valid Panama demand question still displays a model-written answer and provider usage. The local handoff covers the refreshed builds and APIs.
+- **HOW** Unmocked Chromium verified both dashboard ports. The unsupported case triggered no assisted request. The valid demo request used 885 provider-reported tokens in 10.37 seconds. Ruff, skill validation, 87 backend tests, typecheck, both builds and five browser regressions passed. [Commands and results](TEST_RESULTS.md)
+- **WHY** The clarification avoids misleading conclusions and wasted provider calls. Clear-on-edit keeps a previous answer from appearing under a different question.
+- Hard-refresh an existing local business tab to load the updated export. Public hosting was outside this verification.

@@ -111,7 +111,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal API", version="1.14.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal API", version="1.15.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = LocalLocationProvider()
     application.state.ai_limit = RateLimit()

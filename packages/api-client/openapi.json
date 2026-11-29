@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.14.0"
+    "version": "1.15.0"
   },
   "paths": {
     "/health": {
@@ -5630,7 +5630,8 @@
               "ready",
               "assisted",
               "unavailable",
-              "no_evidence"
+              "no_evidence",
+              "needs_clarification"
             ],
             "title": "Ai Status",
             "default": "unavailable"

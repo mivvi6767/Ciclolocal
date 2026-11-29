@@ -30,9 +30,29 @@ test("reviewed market answer appears while optional AI is still pending", async 
     await expect(page.getByText("Writing an answer from the evidence…")).toBeVisible();
     release();
     await expect(page.getByText("AI answer unavailable.", { exact: false })).toBeVisible();
+    await page.getByLabel("Question about this market").fill("Another question");
+    await expect(page.getByText("Reviewed pricing evidence.")).toHaveCount(0);
   } finally {
     release();
   }
+});
+
+test("unrecognized input gets clarification and skips the provider", async ({ page }) => {
+  await page.goto(new URL("en/business/", preview).href);
+  await expect(page.getByText("Fictional baseline", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "AI analyst", exact: true }).click();
+  await page.getByLabel("Question about this market").fill("klsakslak");
+  const result = page.waitForResponse((response) => response.url().endsWith("/analytics/assistant"));
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  const response = await result;
+  expect(response.request().postDataJSON().assist).toBe(false);
+  expect(await response.json()).toMatchObject({ ai_status: "needs_clarification", ai_usage: null });
+  await expect(page.getByRole("status").filter({ hasText: /Rephrase your question/ })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Requests by product type" })).toHaveCount(0);
+  await expect(page.getByText("AI-written answer", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Which products are most requested?", exact: true }).click();
+  await expect(page.getByLabel("Question about this market")).toHaveValue("Which products are most requested?");
+  await expect(page.getByText(/Rephrase your question/)).toHaveCount(0);
 });
 
 test("business users compare prices, change map measures and export a saved report", async ({ page }) => {

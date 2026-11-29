@@ -159,6 +159,31 @@ def test_panama_demand_answer_uses_released_counts_instead_of_stock_citations(se
         assert "Copas menstruales" in spanish["text"] and "1.530" in spanish["text"]
 
 
+def test_unrecognized_market_question_returns_clarification_without_evidence_or_ai(settings, engine):
+    provider = MockProvider()
+    with TestClient(create_app(settings.model_copy(update={"market_regional_demo": True}), provider)) as api:
+        operator = role(api)
+        path = PREFIX + "/analytics/assistant"
+        filters = {"mode": "demo", "country": "PA"}
+        assert market(api, operator, country="PA")["metrics"]["requests"] > 0
+        cases = [
+            ("klsakslak", "en", True, "Rephrase your question"),
+            ("What is the weather in Panama?", "en", False, "Rephrase your question"),
+            ("¿Cómo uso una copa menstrual?", "es", True, "Reformula tu pregunta"),
+        ]
+        for question, locale, assist, guidance in cases:
+            response = api.post(path, headers={**operator, "Accept-Language": locale}, json={
+                "filters": filters, "question": question, "assist": assist,
+            })
+            assert response.status_code == 200
+            result = response.json()
+            assert result["ai_status"] == "needs_clarification" and result["text"].startswith(guidance)
+            assert not any(result[field] for field in (
+                "basis", "next_action", "sources", "research_sources", "demand_sources", "ai_usage",
+            ))
+        assert not provider.calls
+
+
 def test_live_read_uses_only_approved_snapshot_and_masks_stale_stock(settings, engine, tmp_path):
     filename = tmp_path / "market.json"
     today = utcnow().date().isoformat()

@@ -57,6 +57,9 @@ TOPICS = {
     "opportunity": ("unmet", "gap", "opportunity", "opportunities", "ngo", "distribution", "distribucion",
                     "oportunidad", "oportunidades", "sin opcion", "brecha", "brechas"),
     "supply": ("retailer", "retailers", "stock", "inventory", "tienda", "tiendas", "inventario"),
+    "demand": ("demand", "request", "requests", "requested", "popularity", "most popular", "asked for",
+               "demanda", "solicitud", "solicitudes", "solicita", "solicitan", "solicitado", "solicitada",
+               "solicitados", "solicitadas", "mas populares", "mas pedidos", "mas pedidas"),
 }
 
 RESEARCH_KINDS = {
@@ -87,7 +90,7 @@ def question_scope(filters, question):
     text = normalized(question)
     country = next((id_ for id_, names in COUNTRIES.items() if contains(names, text)), filters.country)
     category = next((id_ for id_, names in PRODUCTS.items() if contains(names, text)), filters.category)
-    topic = next((id_ for id_, terms in TOPICS.items() if contains(terms, text)), "demand")
+    topic = next((id_ for id_, terms in TOPICS.items() if contains(terms, text)), None)
     if contains(PRICING, text) or (contains(PRICE_WORDS, text) and contains(PRICE_EXTREMES, text)):
         topic = "pricing_high" if contains(HIGHEST, text) else "pricing"
     return filters.model_copy(
@@ -98,6 +101,21 @@ def question_scope(filters, question):
             "category": category,
         }
     ), topic
+
+
+def clarify_question(locale):
+    return MarketAnswer(
+        text=(
+            "Reformula tu pregunta sobre demanda, precios, comercios o investigación de mercado."
+            if locale == "es" else "Rephrase your question about demand, prices, retailers, or market research."
+        ),
+        basis="",
+        next_action="",
+        source_ids=[],
+        sources=[],
+        mode="reviewed",
+        ai_status="needs_clarification",
+    )
 
 
 def comparable_group(data):

@@ -62,8 +62,11 @@ async def ask(payload: MarketQuestion, request: Request, db: DB, token: Token):
     if not request.app.state.market_question_limit.allow():
         raise ApiError("rate_limited", 429)
     filters, topic = assistant.question_scope(payload.filters, payload.question)
+    locale = language(request)
+    if topic is None:
+        return assistant.clarify_question(locale)
     data = service.overview(db, filters, request.app.state.settings, utcnow())
-    return await assistant.answer(data, topic, language(request), request.app.state, assist=payload.assist)
+    return await assistant.answer(data, topic, locale, request.app.state, assist=payload.assist)
 
 
 @router.get("/reports", response_model=list[MarketReportSummary])

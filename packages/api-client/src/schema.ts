@@ -1486,7 +1486,7 @@ export interface components {
              * @default unavailable
              * @enum {string}
              */
-            ai_status: "ready" | "assisted" | "unavailable" | "no_evidence";
+            ai_status: "ready" | "assisted" | "unavailable" | "no_evidence" | "needs_clarification";
             /** Research Sources */
             research_sources?: components["schemas"]["MarketResearch"][];
             /** Demand Sources */

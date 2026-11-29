@@ -68,6 +68,11 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
   const [question, setQuestion] = useState("");
   const text = marketCopy(model.language);
   const { working, answer, enhancing } = model;
+  const needsClarification = answer?.ai_status === "needs_clarification";
+  function editQuestion(value: string) {
+    setQuestion(value);
+    model.clearAnswer();
+  }
   const usage = answer?.ai_usage;
   const formatCount = new Intl.NumberFormat(model.language);
   const tokenUsage = usage && [
@@ -79,15 +84,16 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
     <summary>{text.ask}</summary>
     <form className="form" onSubmit={(event) => { event.preventDefault(); void model.ask(question.trim()); }}>
       <Input label={text.question} value={question} maxLength={500} placeholder={text.askHint}
-        onChange={(event) => setQuestion(event.target.value)} required />
+        onChange={(event) => editQuestion(event.target.value)} required />
       <Button type="submit" disabled={!question.trim() || !!working}>{working === "ask" ? text.asking : text.send}</Button>
     </form>
-    {standalone && !answer && !working && <div className="actions">
+    {needsClarification && <p className="market-answer" role="status">{answer.text}</p>}
+    {!working && ((standalone && !answer) || needsClarification) && <div className="actions">
       {[text.demandPrompt, text.pricesPrompt].map((prompt) =>
-        <Button key={prompt} type="button" secondary onClick={() => setQuestion(prompt)}>{prompt}</Button>)}
+        <Button key={prompt} type="button" secondary onClick={() => editQuestion(prompt)}>{prompt}</Button>)}
     </div>}
     {working === "ask" && <p className="meta" role="status">{text.asking}</p>}
-    {answer && <section className="market-answer">
+    {answer && !needsClarification && <section className="market-answer">
       <div className="market-answer-copy" role="status">
         <Badge>{text[answer.mode]}</Badge>
         <p className="market-answer-takeaway">{answer.text}</p>

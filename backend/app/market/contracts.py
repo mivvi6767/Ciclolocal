@@ -306,7 +306,7 @@ class MarketAnswer(Contract):
     source_ids: list[str]
     sources: list[SupplyEvidence]
     mode: Literal["reviewed", "assisted"]
-    ai_status: Literal["ready", "assisted", "unavailable", "no_evidence"] = "unavailable"
+    ai_status: Literal["ready", "assisted", "unavailable", "no_evidence", "needs_clarification"] = "unavailable"
     research_sources: list[MarketResearch] = Field(default_factory=list)
     demand_sources: list[MarketDemandEvidence] = Field(default_factory=list)
     related_text: str | None = None
