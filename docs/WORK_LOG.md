@@ -566,3 +566,18 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** API 1.12.0 generates sample evidence only when `MARKET_REGIONAL_DEMO=true` in demo scope. Served the independent build on port 3202 with API 8421 using the existing demo SQLite database. Kept the original Costa Rica sourcing and pricing fixtures and their saved records.
 - **WHY** Country switching, reports and the analyst can exercise the full presentation without adding sample records to the live workspace.
 - **Verification** All 85 backend tests passed, including isolated PostgreSQL migration coverage. Workspace typecheck and dedicated Next.js build passed. Chromium verified the seven country overviews, section data, report recovery, Spanish at 390 px and accepted live pricing and research selections. Existing pricing, map and reporting browser tests passed after preserving the original pricing comparison as the default. [Observed results](TEST_RESULTS.md)
+
+### 2026-11-29T04:26:45-05:00 — Codex — Refine market analyst answers
+
+- Status IN PROGRESS on main at cf4f28a.
+- **WHAT** Improve the market analyst takeaway, evidence citations and follow-up for the Panama fictional scenario and equivalent live questions.
+- **HOW** Use the existing publishable aggregates and offer evidence for each question topic, add concise category evidence, and verify fallback and provider behavior.
+- **WHY** The reviewed demand answer listed requests alongside stock observations that could not substantiate the demand figures.
+
+#### 2026-11-29T04:31:56-05:00 — Analyst refinement verified
+
+- Status DONE. Specification deviations None.
+- **WHAT** The Panama demand answer leads with 522 of 1,530 sample requests for menstrual cups, notes 315 requests above budget and suggests comparing pack and delivery costs in David, where the cited category had 54 above-budget requests.
+- **HOW** API 1.13.0 returns released category aggregates for demand answers and limits offer citations to relevant questions. The optional AI observation appears separately. Rebuilt the fictional site on 3202 and restarted its isolated API on 8421.
+- **WHY** The same evidence and next action remain readable with the provider online or unavailable.
+- **Verification** 86 backend tests, workspace typecheck, dedicated Next.js build, both existing analyst browser regressions and the Panama live and fallback browser checks passed. Axe reported no violations in the analyst at 390 and 1360 px. [Observed results](TEST_RESULTS.md)

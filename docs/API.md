@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.12.0
+# CicloLocal API v1 · contract 1.13.0
 
 ## Canonical grouping and guided search
 
@@ -142,3 +142,7 @@ Live market overviews default to January through the current reporting month in 
 ## Fictional regional market evidence in 1.12.0
 
 Set `MARKET_REGIONAL_DEMO=true` on the dedicated demo API to populate the existing overview and analyst views for all seven countries. The API returns sample cohorts, supply, comparable prices, and research. Synthetic research has `is_sample: true` and a null `source_url`. Published research requires a source URL. The live research importer rejects sample rows. Reports and CSV retain the existing `demo` mode, and the analyst labels the scenario as fictional.
+
+## Market analyst evidence in 1.13.0
+
+Demand answers include `demand_sources`, the leading threshold-qualified product categories and their released request counts. Where visible, the analyst uses the reported above-budget count to suggest a local price check. Offer citations are limited to supply, comparable pricing and explicit opportunity questions. If the provider selects a second reviewed observation, `related_text` carries it separately from the primary answer and action.

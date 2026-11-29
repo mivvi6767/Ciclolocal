@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.12.0"
+    "version": "1.13.0"
   },
   "paths": {
     "/health": {
@@ -5574,6 +5574,24 @@
             },
             "type": "array",
             "title": "Research Sources"
+          },
+          "demand_sources": {
+            "items": {
+              "$ref": "#/components/schemas/MarketDemandEvidence"
+            },
+            "type": "array",
+            "title": "Demand Sources"
+          },
+          "related_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Text"
           }
         },
         "additionalProperties": false,
@@ -5587,6 +5605,39 @@
           "mode"
         ],
         "title": "MarketAnswer"
+      },
+      "MarketDemandEvidence": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "menstrual_disc",
+              "period_underwear",
+              "pantyliner",
+              "menstrual_kit",
+              "other",
+              "either",
+              "unsure"
+            ],
+            "title": "Category"
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 10.0,
+            "title": "Requests"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "requests"
+        ],
+        "title": "MarketDemandEvidence"
       },
       "MarketFilter": {
         "properties": {

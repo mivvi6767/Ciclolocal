@@ -20,6 +20,8 @@ Open the [separate fictional business dashboard](http://localhost:3202/en/busine
 
 The synthetic baseline illustrates the dashboard. Separately, the closed-month privacy fixture verifies nine requests withheld beside a qualifying group of ten.
 
+For a demand-focused example, pick **Panama** and ask **Which products are most requested?** The analyst leads with menstrual cups, explains the above-budget count and suggests checking pack prices and delivery costs in David. The supporting table shows requests by category.
+
 ## Recovery during the demo
 
 Both search and reporting can run with the AI provider disabled. The direct model smoke test and local walkthrough are separate checks. Treat screen captures from a successful run as recorded evidence and use the live badges only when FastAPI confirms a validated provider response. [Verification matrix](DEMO_READINESS.md)

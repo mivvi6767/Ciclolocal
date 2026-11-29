@@ -83,6 +83,9 @@
   gap: .4rem var(--space-2); border-block-end: 1px solid var(--soft-line); padding: .55rem 0;
 }
 .market-answer { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
+.market-answer-copy { display: grid; justify-items: start; gap: var(--space-1); max-width: 68ch; }
+.market-answer-copy p { margin: 0; }
+.market-answer-takeaway { font-size: 1.125rem; font-weight: 650; }
 .market-inline { color: var(--accent-hover); text-decoration: underline; font-weight: 650; cursor: pointer; }
 .market-impact { padding-top: var(--space-1); }
 .market-live-note {

@@ -286,6 +286,11 @@ class MarketQuestion(Contract):
     assist: bool = True
 
 
+class MarketDemandEvidence(Contract):
+    category: DemandCategory
+    requests: PublicCount
+
+
 class MarketAnswer(Contract):
     text: str
     basis: str
@@ -295,6 +300,8 @@ class MarketAnswer(Contract):
     mode: Literal["reviewed", "assisted"]
     ai_status: Literal["ready", "assisted", "unavailable", "no_evidence"] = "unavailable"
     research_sources: list[MarketResearch] = Field(default_factory=list)
+    demand_sources: list[MarketDemandEvidence] = Field(default_factory=list)
+    related_text: str | None = None
 
 
 ReportPurpose = Literal["opportunity", "distribution", "overview", "category", "affordability", "pricing"]

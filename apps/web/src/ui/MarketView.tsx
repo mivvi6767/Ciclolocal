@@ -7,7 +7,7 @@ import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/ma
 import { Affordability, BudgetMedian, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
 import { CompetitivePricing, GeographicIntelligence } from "./MarketResearch";
 import { EvidenceList, RegionalEvidence } from "./RegionalEvidence";
-import { Badge, Button, Input, Notice, Select } from "./primitives";
+import { Badge, Button, Input, Notice, Select, Table } from "./primitives";
 
 const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
   "disposable_pad", "reusable_pad", "tampon", "menstrual_cup", "menstrual_disc",
@@ -75,20 +75,33 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
         onChange={(event) => setQuestion(event.target.value)} required />
       <Button type="submit" disabled={!question.trim() || !!working}>{working === "ask" ? text.asking : text.send}</Button>
     </form>
+    {standalone && !answer && !working && <div className="actions">
+      {[text.demandPrompt, text.pricesPrompt].map((prompt) =>
+        <Button key={prompt} type="button" secondary onClick={() => setQuestion(prompt)}>{prompt}</Button>)}
+    </div>}
     {working === "ask" && <p className="meta" role="status">{text.asking}</p>}
-    {answer && <section className="market-answer" role="status">
-      <Badge>{text[answer.mode]}</Badge>
-      <p>{answer.text}</p>
-      <p className="meta">{text.answerBasis} · {answer.basis}</p>
-      <p>{text.nextAction} · {answer.next_action}</p>
-      {enhancing && <p className="meta">{text.enhancing}</p>}
-      {answer.ai_status === "unavailable" && <p className="meta">{text.aiUnavailable}</p>}
-      {answer.ai_status === "no_evidence" && <p className="meta">{text.noAnswerEvidence}</p>}
+    {answer && <section className="market-answer">
+      <div className="market-answer-copy" role="status">
+        <Badge>{text[answer.mode]}</Badge>
+        <p className="market-answer-takeaway">{answer.text}</p>
+        <p className="meta">{text.answerBasis} · {answer.basis}</p>
+        <p><strong>{text.nextAction}</strong> · {answer.next_action}</p>
+        {answer.related_text && <p><strong>{text.relatedObservation}</strong> · {answer.related_text}</p>}
+        {enhancing && <p className="meta">{text.enhancing}</p>}
+        {answer.ai_status === "unavailable" && <p className="meta">{text.aiUnavailable}</p>}
+        {answer.ai_status === "no_evidence" && <p className="meta">{text.noAnswerEvidence}</p>}
+      </div>
+      {!!answer.demand_sources?.length && <Table label={text.demandEvidence} headers={[text.category, text.requests]}>
+        {answer.demand_sources.map((row) => <tr key={row.category}>
+          <th scope="row">{dashboardTerm(model.language, row.category)}</th>
+          <td>{new Intl.NumberFormat(model.language).format(row.requests)}</td>
+        </tr>)}
+      </Table>}
       {!!answer.sources.length && <details className="market-details">
-        <summary>{text.sources}</summary><SupplyTable rows={answer.sources} language={model.language} />
+        <summary>{text.retailEvidence}</summary><SupplyTable rows={answer.sources} language={model.language} />
       </details>}
       {!!answer.research_sources?.length && <details className="market-details">
-        <summary>{text.sources}</summary><EvidenceList rows={answer.research_sources} language={model.language} />
+        <summary>{text.researchEvidence}</summary><EvidenceList rows={answer.research_sources} language={model.language} />
       </details>}
     </section>}
   </details>;

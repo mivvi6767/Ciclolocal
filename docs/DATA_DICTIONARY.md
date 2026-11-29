@@ -4,6 +4,8 @@ The market overview's `current_month`, `research_preview` and `supply_outside_pe
 
 Regional demo research carries `is_sample: true` and a null `source_url`. This evidence is computed for the presentation and can appear in scoped fictional report snapshots. Live research requires source attribution and rejects sample rows.
 
+The analyst's `demand_sources` contains threshold-qualified aggregate request counts by category for the answer's selected period and market. It carries no individual requests. `related_text` is an optional reviewed observation selected by the provider for that response.
+
 ## Published market research
 
 `market_research` stores reviewed evidence separate from the catalogue and consumer demand. The stable key combines country, kind, source code, reference period and source URL. Country and kind are indexed and constrained. The application-validated record contains the geographic label, provider, source link, publication or lead status, source reference period, verification date, optional source update date, units, currency, exact decimal amount, bilingual note and limitation, optional reuse terms and a noncommercial restriction. Product and textile supplier leads have separate focus values and omit unverified prices. Supabase row-level security and restricted table grants require access through the business API.

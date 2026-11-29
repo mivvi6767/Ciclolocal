@@ -1476,6 +1476,20 @@ export interface components {
             ai_status: "ready" | "assisted" | "unavailable" | "no_evidence";
             /** Research Sources */
             research_sources?: components["schemas"]["MarketResearch"][];
+            /** Demand Sources */
+            demand_sources?: components["schemas"]["MarketDemandEvidence"][];
+            /** Related Text */
+            related_text?: string | null;
+        };
+        /** MarketDemandEvidence */
+        MarketDemandEvidence: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure";
+            /** Requests */
+            requests: number;
         };
         /** MarketFilter */
         MarketFilter: {

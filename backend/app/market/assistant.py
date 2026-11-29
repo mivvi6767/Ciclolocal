@@ -18,7 +18,8 @@ COUNTRIES = {
     "CR": ("costa rica",),
     "PA": ("panama",),
 }
-PRICING = ("cheapest", "mas barato", "menor precio", "mayor precio", "precios comparables", "comparable prices")
+PRICING = ("cheapest", "best price", "mas barato", "mejor precio", "menor precio", "mayor precio",
+           "precios comparables", "comparable prices")
 PRICE_WORDS = ("price", "prices", "precio", "precios")
 PRICE_EXTREMES = ("lowest", "highest", "most expensive", "mas caro", "menor", "mayor")
 HIGHEST = ("highest", "most expensive", "mas caro", "mayor precio")
@@ -51,7 +52,8 @@ TOPICS = {
         "affordability",
         "asequibilidad",
     ),
-    "opportunity": ("unmet", "gap", "ngo", "distribution", "distribucion", "sin opcion", "brecha", "brechas"),
+    "opportunity": ("unmet", "gap", "opportunity", "opportunities", "ngo", "distribution", "distribucion",
+                    "oportunidad", "oportunidades", "sin opcion", "brecha", "brechas"),
     "supply": ("retailer", "retailers", "stock", "inventory", "tienda", "tiendas", "inventario"),
 }
 
@@ -132,6 +134,73 @@ def summarize_research(rows, locale):
     return " ".join(items)
 
 
+def category_name(category, locale):
+    labels = {
+        "menstrual_cup": ("menstrual cups", "copas menstruales"),
+        "menstrual_disc": ("menstrual discs", "discos menstruales"),
+        "pantyliner": ("pantyliners", "protectores diarios"),
+        "menstrual_kit": ("menstrual kits", "kits menstruales"),
+        "either": ("any product type", "cualquier tipo de producto"),
+        "unsure": ("no preference selected", "sin preferencia seleccionada"),
+        "other": ("other products", "otros productos"),
+    }
+    names = labels.get(category) or PRODUCTS.get(category)
+    return names[-1 if locale == "es" else 0] if names else category
+
+
+def count_label(value, locale):
+    result = f"{value:,}"
+    return result.replace(",", ".") if locale == "es" else result
+
+
+def demand_evidence(data):
+    return sorted(
+        (row for row in data.categories if row.requests >= data.minimum_cohort),
+        key=lambda row: (-row.requests, row.id),
+    )[:3]
+
+
+def demand_summary(data, locale, empty):
+    if data.metrics.requests is None:
+        return empty, (
+            "Consulta la evidencia de oferta o cambia el período." if locale == "es"
+            else "Check supply evidence or change the reporting period."
+        )
+    es = locale == "es"
+    sample = data.filters.mode == "demo"
+    total = count_label(data.metrics.requests, locale)
+    requests = ("solicitudes ficticias" if sample else "solicitudes publicadas") if es else (
+        "sample requests" if sample else "released requests"
+    )
+    leading = demand_evidence(data)
+    if leading:
+        name = category_name(leading[0].id, locale)
+        count = count_label(leading[0].requests, locale)
+        summary = (f"{name.capitalize()} concentraron el mayor interés, con {count} de {total} {requests}." if es else
+                   f"{name.capitalize()} drew the most interest, with {count} of {total} {requests}.")
+    else:
+        summary = f"El período registró {total} {requests}." if es else f"This period had {total} {requests}."
+    budget = (data.outcomes or {}).get("outside_budget", 0)
+    if budget:
+        count = count_label(budget, locale)
+        summary += (f" En {count} solicitudes, el precio superó el presupuesto." if es else
+                    f" In {count} requests, the available option exceeded the budget.")
+    pressure = max(data.opportunities, key=lambda row: row.outside_budget or 0, default=None)
+    if pressure and pressure.outside_budget:
+        name = category_name(pressure.category, locale)
+        count = count_label(pressure.outside_budget, locale)
+        action = (
+            f"Compara precios y entrega de {name} en {pressure.region.name}, "
+            f"donde {count} solicitudes superaron el presupuesto." if es else
+            f"Compare pack prices and delivery costs for {name} in {pressure.region.name}, "
+            f"where {count} requests faced a price above budget."
+        )
+    else:
+        action = ("Revisa las zonas con más solicitudes y su cobertura." if es else
+                  "Compare coverage in the areas with the most requests.")
+    return summary, action
+
+
 def reviewed_answers(data, locale):
     es = locale == "es"
     metrics = data.metrics
@@ -144,20 +213,7 @@ def reviewed_answers(data, locale):
     basis = evidence + scope
     no_demand = "Datos de demanda observada insuficientes." if es else "Insufficient observed demand data."
     no_supply = "Cobertura de catálogo limitada." if es else "Limited catalogue coverage."
-    demand = no_demand
-    if metrics.requests is not None:
-        demand = (
-            f"Hay {metrics.requests} solicitudes publicadas."
-            if es
-            else f"There are {metrics.requests} released requests."
-        )
-        if data.categories:
-            leading = sorted(data.categories, key=lambda item: (-item.requests, item.id))[:3]
-            names = ", ".join(
-                f"{(PRODUCTS[row.id][-1] if es else PRODUCTS[row.id][0]) if row.id in PRODUCTS else row.id} ({row.requests})"
-                for row in leading
-            )
-            demand += (" Categorías principales: " if es else " Leading categories: ") + names + "."
+    demand = demand_summary(data, locale, no_demand)
     supply = no_supply
     if not data.supply_limited:
         supply = (
@@ -219,12 +275,7 @@ def reviewed_answers(data, locale):
         )
     price_action = "Comprueba la fecha y los cargos de entrega." if es else "Check observation dates and delivery charges."
     return {
-        "demand": (
-            demand,
-            "Revisa las categorías y localidades publicadas."
-            if es
-            else "Review the released categories and localities.",
-        ),
+        "demand": demand,
         "supply": (
             supply,
             "Confirma disponibilidad con el comercio." if es else "Confirm availability with the retailer.",
@@ -343,9 +394,12 @@ async def answer(data, topic, locale, state, *, assist=True):
         except (TimeoutError, ValidationError, ProviderError):
             pass
     body, next_action = answers[chosen]
-    if extra and extra != chosen:
-        body += " " + answers[extra][0]
-    sources = data.opportunities[0].sources if topic == "opportunity" and data.opportunities else data.supply
+    related_text = answers[extra][0] if extra and extra != chosen else None
+    sources = []
+    if topic == "opportunity" and data.opportunities:
+        sources = data.opportunities[0].sources
+    elif topic == "supply":
+        sources = [row for row in data.supply if row.kind == "listing"]
     if topic.startswith("pricing"):
         group = comparable_group(data)
         ids = {offer.listing_id for offer in group.current_offers} if group else set()
@@ -364,6 +418,10 @@ async def answer(data, topic, locale, state, *, assist=True):
         mode="assisted" if extra else "reviewed",
         ai_status=status,
         research_sources=research,
+        demand_sources=[
+            {"category": row.id, "requests": row.requests} for row in demand_evidence(data)
+        ] if topic == "demand" else [],
+        related_text=related_text,
     )
 
 

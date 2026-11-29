@@ -117,6 +117,33 @@ def test_regional_demo_fills_all_views_without_live_records(settings, engine):
         assert not live["supply"] and not live["research"] and live["metrics"]["requests"] is None
 
 
+def test_panama_demand_answer_uses_released_counts_instead_of_stock_citations(settings, engine):
+    provider = MockProvider("unsupported selection", "opportunity")
+    with TestClient(create_app(settings.model_copy(update={"market_regional_demo": True}), provider)) as api:
+        operator = role(api)
+        payload = {"filters": {"mode": "demo", "country": "PA"}, "question": "Which products are most requested?"}
+        overview = market(api, operator, country="PA")
+        path = PREFIX + "/analytics/assistant"
+        reviewed = api.post(path, headers=operator, json=payload).json()
+        assert reviewed["ai_status"] == "unavailable" and reviewed["mode"] == "reviewed"
+        assert "Menstrual cups" in reviewed["text"] and f'{overview["metrics"]["requests"]:,}' in reviewed["text"]
+        assert f'{overview["outcomes"]["outside_budget"]:,}' in reviewed["text"]
+        assert "delivery costs" in reviewed["next_action"]
+        expected = sorted(overview["categories"], key=lambda row: (-row["requests"], row["id"]))[:3]
+        assert reviewed["demand_sources"] == [
+            {"category": row["id"], "requests": row["requests"]} for row in expected
+        ]
+        assert reviewed["sources"] == reviewed["source_ids"] == []
+        assisted = api.post(path, headers=operator, json=payload).json()
+        assert assisted["ai_status"] == "assisted"
+        assert assisted["text"] == reviewed["text"] and assisted["related_text"]
+        assert assisted["demand_sources"] == reviewed["demand_sources"] and not assisted["sources"]
+        spanish = api.post(path, headers={**operator, "Accept-Language": "es"}, json={
+            **payload, "question": "¿Qué productos se solicitan más?", "assist": False,
+        }).json()
+        assert "Copas menstruales" in spanish["text"] and "1.530" in spanish["text"]
+
+
 def test_live_read_uses_only_approved_snapshot_and_masks_stale_stock(settings, engine, tmp_path):
     filename = tmp_path / "market.json"
     today = utcnow().date().isoformat()
