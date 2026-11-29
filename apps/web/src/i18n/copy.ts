@@ -98,6 +98,7 @@ export const siteCopyFor = (language: Language) => language === "en" ? englishSi
 export const sitePath = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "") + path;
 export const homePath = (language: Language) => sitePath(language === "en" ? "/en/" : "/");
 export const dashboardPath = (language: Language) => sitePath(language === "en" ? "/en/business/" : "/negocios/");
+export const appPreviewPath = (language: Language) => sitePath(language === "en" ? "/en/app/" : "/app/");
 
 const spanishDashboard = {
   title: "Demanda y abastecimiento",

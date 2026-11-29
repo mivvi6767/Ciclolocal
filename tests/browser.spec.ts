@@ -69,9 +69,7 @@ test("no match and a failed save retains the draft", async ({ page }) => {
 test("business report, eligible sourcing and plan recovery after reload", async ({ page, browser }) => {
   await page.goto(web);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Acceso menstrual/);
-  const spanishLaunch = new URL(mobile);
-  spanishLaunch.searchParams.set("lang", "es");
-  await expect(page.getByRole("link", { name: "Abrir la app" }).first()).toHaveAttribute("href", spanishLaunch.href);
+  await expect(page.getByRole("link", { name: "Abrir la app" }).first()).toHaveAttribute("href", new URL("app/", web).pathname);
   await page.goto(dashboard);
   await page.getByRole("button", { name: "Abastecimiento", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Escenarios de abastecimiento" })).toBeVisible();
@@ -102,7 +100,7 @@ test("business report, eligible sourcing and plan recovery after reload", async 
   await fresh.close();
 });
 
-test("homepage switches languages and opens the consumer app in the chosen language", async ({ page }) => {
+test("homepage switches languages and opens the interactive app preview", async ({ page }) => {
   await page.goto(web);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.getByRole("link", { name: /ODS 6, meta 6.2 · Naciones Unidas/ }))
@@ -111,7 +109,7 @@ test("homepage switches languages and opens the consumer app in the chosen langu
   await expect(page).toHaveURL(englishHome);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Menstrual product access/);
-  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How the app works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Our commitment to menstrual dignity" })).toBeVisible();
   await expect(page.getByRole("link", { name: /SDG 6, Target 6.2 · United Nations/ }))
     .toHaveAttribute("href", "https://sdgs.un.org/goals/goal6");
@@ -122,16 +120,36 @@ test("homepage switches languages and opens the consumer app in the chosen langu
 
   await page.getByRole("link", { name: "English", exact: true }).click();
   await page.getByRole("link", { name: "Open the app", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(new URL("en/app/", web).href);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page).toHaveURL(mobile);
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
+  await expect(page.frameLocator('iframe[title="Interactive CicloLocal consumer app"]')
+    .getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the app in a new tab" })).toHaveAttribute("href", new URL("?lang=en", mobile).href);
+  await expect(page.getByRole("link", { name: "App Store", exact: true })).toHaveAttribute("href", "#download-status");
+  await expect(page.getByRole("link", { name: "Google Play", exact: true })).toHaveAttribute("href", "#download-status");
+  await expect(page.getByText("Store links are placeholders for this presentation.")).toBeVisible();
 
-  await page.goto(web);
-  await page.getByRole("link", { name: "Abrir la app", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "Encuentra productos menstruales", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Español", exact: true }).click();
+  await expect(page).toHaveURL(new URL("app/", web).href);
+  await expect(page.frameLocator('iframe[title="App interactiva de CicloLocal"]')
+    .getByRole("heading", { name: "Encuentra productos menstruales", exact: true })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
+});
+
+test("the phone preview searches and persists a fictional consumer plan", async ({ page }) => {
+  await page.goto(new URL("en/app/", web).href);
+  const app = page.frameLocator('iframe[title="Interactive CicloLocal consumer app"]');
+  await app.getByRole("combobox", { name: "City or town", exact: true }).fill("Santa Cruz, Guanacaste");
+  await app.getByRole("checkbox", { name: "Disposable pads", exact: true }).click();
+  await app.getByRole("textbox", { name: "Maximum (optional)", exact: true }).fill("5000");
+  const recommendations = page.waitForResponse((response) => response.url().endsWith("/api/v1/recommendations") &&
+    response.request().method() === "POST");
+  await app.getByRole("button", { name: "Explore my options", exact: true }).click();
+  expect((await recommendations).status()).toBe(200);
+  await app.getByRole("button", { name: "Save plan", exact: true }).click();
+  await expect(app.getByRole("heading", { name: "Plan saved", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(app.getByRole("heading", { name: "Plan saved", exact: true })).toBeVisible();
 });
 
 test("business dashboard switches languages and reopens the same saved proposal", async ({ page }) => {

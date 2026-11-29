@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { Language } from "@ciclolocal/api-client";
 import { homePath, siteCopyFor } from "../i18n/copy";
-import { SiteHeader } from "./SiteHeader";
+import { SiteHeader, type SitePage } from "./SiteHeader";
 
 export function SiteFrame({ children, language, page = "home" }: {
-  children: ReactNode; language: Language; page?: "home" | "business" | "partners";
+  children: ReactNode; language: Language; page?: SitePage;
 }) {
   const text = siteCopyFor(language);
   const home = homePath(language);

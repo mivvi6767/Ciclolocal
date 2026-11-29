@@ -686,3 +686,16 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Updated private service settings through the Railway CLI GraphQL API, verified health paths and pre-deploy command, and reuploaded the reviewed `e2071c8` source with `railway up . --path-as-root --project PROJECT_ID --environment production --service SERVICE_ID --detach --json`. Chromium saved and recovered a consumer plan in a fresh mobile-size context, reopened a saved business report, and showed a real AI response with 763 tokens. Ruff and 88 backend tests passed. [Public endpoints and observed tests](TEST_RESULTS.md)
 - **WHY** A working edge response alone could hide an unseeded database. The final run exercised actual database-backed workflows and preserved the user's separate live project.
 - Use the [hosted demo script](DEMO_SCRIPT.md#hosted-fictional-demo) for rehearsal and the [Railway settings runbook](../README.md#fictional-demo-on-railway) for subsequent releases. The active API deployment is `ec0fc290-cde8-48d5-8ec1-3b2d5548313a`. This deployment used direct source uploads.
+
+### 2026-11-29T12:24:39-05:00 — Codex — Custom domain and presentation app preview
+
+- Status IN PROGRESS on `main` at `1157aba`. Preserve the existing ignore-file and editor edits.
+- **WHAT** Attach `ciclolocal.xyz` to the Railway website and add a bilingual presentation page with the running consumer experience in a phone frame and two clearly labeled download placeholders.
+- **HOW** Use the same deployed consumer export and existing fictional API. Add the preview routes and site navigation, then verify presentation layout, search, persistence and links in Chromium. Register only the website custom domain in Railway and add its exact origin to the API. Verify the domain after the DNS owner configures the required routing and ownership records.
+- **WHY** The user wants to demonstrate the consumer experience from the website without publishing a native app. Separate hosted surfaces and existing demo storage support a working browser presentation. See DEV-024.
+
+#### Domain setup and working preview milestone
+
+- **WHAT** Registered `ciclolocal.xyz` on the Railway website, retrieved the apex routing and verification records, and sent them to the user for the registrar's DNS settings. Redeployed the API with the exact custom origin and verified a successful CORS preflight for it. Google Public DNS still returned status 3 during the initial check.
+- **HOW** A shared app preview component powers `/en/app/` and `/app/`. The existing consumer build runs in an iframe and keeps its existing API and saved-plan controls. The site links to the preview. Both store buttons link to a clear in-page status. The user chose the phone with a short walkthrough layout.
+- **WHY** The frame and walkthrough support a presentation without creating a second app flow or a native store listing. Local Chromium confirmed search and plan persistence inside the frame. The website build and Impeccable detector passed. Full layout and production checks are in progress.

@@ -1,6 +1,6 @@
 import type { Language } from "@ciclolocal/api-client";
-import { demoMobileLink, marketMode, mobileLink } from "../api/demo";
-import { dashboardPath, siteCopyFor } from "../i18n/copy";
+import { demoMobileLink, marketMode } from "../api/demo";
+import { appPreviewPath, dashboardPath, siteCopyFor } from "../i18n/copy";
 import { SiteFrame } from "./SiteFrame";
 import { Badge, LinkButton } from "./primitives";
 
@@ -14,7 +14,7 @@ export function Landing({ language }: { language: Language }) {
         <h1>{text.heroTitle} <em>{text.heroEmphasis}</em></h1>
         <p>{text.intro}</p>
         <div className="actions">
-          <LinkButton href={mobileLink(language)}>{text.open}</LinkButton>
+          <LinkButton href={appPreviewPath(language)}>{text.open}</LinkButton>
           <LinkButton href={dashboardPath(language)} secondary>{text.dashboard}</LinkButton>
           {sample && <LinkButton href={sample} secondary>{language === "en" ? "Try the fictional demo" : "Probar la demo ficticia"}</LinkButton>}
         </div>
@@ -43,7 +43,7 @@ export function Landing({ language }: { language: Language }) {
             <p>{live ? text.appLiveCoverage : text.appDemoCoverage}</p>
             <p>{text.businessSummary} <a href={dashboardPath(language)}>{text.dashboard}</a></p>
           </div>
-          <LinkButton href={mobileLink(language)}>{text.open}</LinkButton>
+          <LinkButton href={appPreviewPath(language)}>{text.open}</LinkButton>
         </div>
       </div>
     </section>

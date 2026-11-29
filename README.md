@@ -147,7 +147,7 @@ From `backend`, activate the project virtual environment and run `python -m app.
 
 ### Fictional demo on Railway
 
-The public demo is available through the [website](https://website-production-ab196316.up.railway.app/en/), [business dashboard](https://website-production-ab196316.up.railway.app/en/business/), and [consumer app](https://consumer-production-e0e5f20b.up.railway.app/?lang=en). See the [hosted walkthrough](docs/DEMO_SCRIPT.md#hosted-fictional-demo) and [verification results](docs/TEST_RESULTS.md).
+The public demo is available through the [website](https://website-production-ab196316.up.railway.app/en/), [business dashboard](https://website-production-ab196316.up.railway.app/en/business/), and [framed app preview](https://website-production-ab196316.up.railway.app/en/app/). The framed preview uses the [independently hosted consumer app](https://consumer-production-e0e5f20b.up.railway.app/?lang=en). See the [hosted walkthrough](docs/DEMO_SCRIPT.md#hosted-fictional-demo) and [verification results](docs/TEST_RESULTS.md).
 
 Use a separate Railway project with PostgreSQL and three services named `api`, `website`, and `consumer`. Set each service's source root to the repository root. Apply the values in [api-demo.toml](deploy/railway/api-demo.toml) and [frontend.toml](deploy/railway/frontend.toml) through the Railway service settings or the `serviceInstanceUpdate` API. Use the Dockerfile path, health endpoint, and, for the API, the pre-deploy command and its timeout. Reserve the three HTTPS service domains before building either frontend. [Railway monorepo setup](https://docs.railway.com/deployments/monorepo) · [Railway service settings API](https://docs.railway.com/integrations/api/manage-services)
 
@@ -158,6 +158,10 @@ Use a separate Railway project with PostgreSQL and three services named `api`, `
 | `consumer` | `CICLOLOCAL_SURFACE=consumer`, `EXPO_PUBLIC_API_URL=https://API_DOMAIN`, `EXPO_PUBLIC_SITE_URL=https://WEBSITE_DOMAIN` |
 
 Use the actual domains in the URLs and the actual database service name in the Railway reference. Keep any optional `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, and `AI_ENABLED` on the API service. The API pre-deploy step applies Alembic and seeds fictional fixtures against private PostgreSQL. After deployment, verify `/ready`, the business demo, and save and reopen a fictional access plan through the consumer URL. [Railway pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
+
+#### Custom website domain
+
+Railway has `ciclolocal.xyz` on the `website` service at port `8080`. In Porkbun, open Domain Management, select the domain, then open Details and DNS Records. Replace the root parking record with an ALIAS to `fz35ttvb.up.railway.app` and leave the Host field blank. Add the ownership TXT at `_railway-verify` using the exact value under the custom domain in Railway. The API accepts `https://ciclolocal.xyz` as a website origin. Once Railway verifies DNS and issues the certificate, check `/en/app/` and `/en/business/` over HTTPS. [Porkbun DNS editing](https://kb.porkbun.com/article/68-how-to-edit-dns-records) · [Railway domain setup](https://docs.railway.com/networking/domains)
 
 ### Live deployment
 

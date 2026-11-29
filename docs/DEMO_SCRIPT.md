@@ -2,7 +2,7 @@
 
 ## Hosted fictional demo
 
-1. Open the [consumer app](https://consumer-production-e0e5f20b.up.railway.app/?lang=en). Enter **Santa Cruz, Guanacaste**, select **Disposable pads**, and set a maximum of **CRC 5,000**. Choose **Explore my options**, save the plan, and reload to show it persists.
+1. Open the [framed app preview](https://website-production-ab196316.up.railway.app/en/app/). Inside the phone frame, enter **Santa Cruz, Guanacaste**, select **Disposable pads**, and set a maximum of **CRC 5,000**. Choose **Explore my options**, save the plan, and reload to show it persists. **Open the app in a new tab** provides the standalone browser view.
 2. Open the [English business dashboard](https://website-production-ab196316.up.railway.app/en/business/). Point out the **Fictional demo** label. Select **Panama**, open **AI analyst**, and ask **Which products are most requested?** The accepted response shows **AI-written answer** and model usage when the provider reports it. The reviewed answer appears when assistance is unavailable.
 3. Return to **Overview**, save the report, reload, and open it from **Reports and saved plans**. Keep plan and report recovery keys out of screen shares.
 

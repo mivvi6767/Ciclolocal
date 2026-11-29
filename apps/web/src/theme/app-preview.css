@@ -1,0 +1,72 @@
+.app-preview {
+  display: grid;
+  grid-template: "intro device" auto "walkthrough device" auto "downloads device" 1fr / minmax(0, 1fr) minmax(28rem, .94fr);
+  align-items: start;
+  gap: var(--space-4) clamp(2.5rem, 6vw, 5.5rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.app-preview-intro { grid-area: intro; }
+.app-preview-intro h1 { max-width: 12ch; font-size: clamp(3rem, 5.6vw, 5rem); }
+.app-preview-intro p { max-width: 44ch; margin-block: var(--space-2); font-size: 1.125rem; color: var(--muted); }
+.app-preview-walkthrough { grid-area: walkthrough; }
+.app-preview-walkthrough ol { list-style: decimal; padding-inline-start: 1.4rem; margin-block-start: var(--space-2); }
+.app-preview-walkthrough li + li { margin-block-start: var(--space-1); }
+.app-preview-walkthrough li::marker { color: var(--accent); font-weight: 700; }
+.app-preview-downloads { grid-area: downloads; padding-top: var(--space-3); border-top: 1px solid var(--soft-line); }
+.app-preview h2 { font-size: clamp(1.375rem, 2.3vw, 1.8rem); }
+.app-preview-downloads p { color: var(--muted); margin-block: var(--space-1) var(--space-2); }
+.app-preview-stage {
+  grid-area: device;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--radius);
+  background: var(--pale);
+}
+
+.app-preview-phone {
+  position: relative;
+  inline-size: min(100%, 25.9rem);
+  block-size: clamp(30rem, 75svh, 42rem);
+  padding: .7rem;
+  border-radius: 2.35rem;
+  background: var(--ink);
+  box-shadow: 0 13px 30px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.app-preview-phone::before {
+  content: "";
+  position: absolute;
+  inset-block-start: .27rem;
+  inset-inline-start: calc(50% - 1rem);
+  inline-size: 2rem;
+  block-size: .16rem;
+  background: var(--line);
+  border-radius: 1rem;
+}
+
+.app-preview-phone iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  border-radius: 1.68rem;
+  background: var(--surface);
+}
+
+.app-preview-stage figcaption { text-align: center; font-weight: 650; }
+
+@media (max-width: 860px) {
+  .app-preview { grid-template: "intro" "device" "walkthrough" "downloads" / minmax(0, 1fr); }
+  .app-preview-intro h1 { max-width: 16ch; }
+}
+
+@media (max-width: 480px) {
+  .app-preview { row-gap: var(--space-3); }
+  .app-preview-stage { margin-inline: calc(-1 * var(--gutter)); padding-inline: .65rem; border-radius: 0; }
+  .app-preview-phone { padding: .52rem; border-radius: 1.8rem; }
+  .app-preview-phone::before { inset-block-start: .19rem; }
+  .app-preview-phone iframe { border-radius: 1.3rem; }
+}
