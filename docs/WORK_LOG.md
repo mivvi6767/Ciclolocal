@@ -492,3 +492,12 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Used ten fictional consumer sessions and repeated the same consent submissions to confirm ten stored events. For the demonstration only, assigned those events to July 2025, verified the dashboard withheld the cohort before release, sealed the closed month, verified ten published requests and saved the resulting opportunity report. No live demand was created.
 - **WHY** This preserves the evidence chain from consent through release, analysis and recovery. The verified local Supabase view reports separate OSM geography and retains existing commercial catalogue gates.
 - **Tests** Ruff, 82 backend tests, frontend typechecks and builds, and three targeted Playwright tests passed. Pricing and map screens had no axe violations at phone and desktop sizes. Real Spur requests returned reviewed fallback answers with two sources. The stubbed provider test verified accepted and rejected evidence selection. Supabase remains at 0009 with no schema drift and no migration ran. [Detailed results](TEST_RESULTS.md)
+
+### 2026-11-29T01:39:12-05:00 — Codex — Public app explainer
+
+- Status IN PROGRESS on main at 6229c19.
+- **WHAT** Explain the consumer app on the existing bilingual homepage.
+- **HOW** Expand the existing “How it works” section with the practical search, comparison and access-plan steps plus a link to try the app. Use the existing navigation and design tokens.
+- **WHY** Give visitors a short path from understanding the app to using it, with coverage described for the active catalogue mode. Verify both languages and phone and desktop layouts.
+
+- Status DONE. Reused the existing home navigation anchor and added a direct app link after the three steps. Source and coverage wording now reflects the active website mode. Both Next.js builds passed. Chromium verified navigation, both language versions, the expected consumer app links and no horizontal overflow at 390 and 1360 px. Axe reported zero violations in the section and the Impeccable detector returned no findings. Specification deviations: None.

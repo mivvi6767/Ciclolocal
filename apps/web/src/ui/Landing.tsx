@@ -29,21 +29,21 @@ export function Landing({ language }: { language: Language }) {
         </dl>
       </aside>
     </section>
-    <section className="band" id="como-funciona">
+    <section className="band" id="como-funciona" aria-labelledby="app-explainer-title">
       <div className="shell">
-        <h2>{text.how}</h2>
+        <h2 id="app-explainer-title">{text.appHeading}</h2>
+        <p className="app-explainer-intro">{text.appIntro}</p>
         <div className="steps">
-          {(live ? language === "en" ? [
-            ["Look up menstrual products", "Choose where you can shop and compare published offers and dates."],
-            ["Save your options", "Reopen an access plan with its ID and private recovery key."],
-            ["Explore local evidence", "Review supply observations and available aggregate market reports."],
-          ] : [
-            ["Busca productos menstruales", "Elige dónde puedes comprar y compara ofertas publicadas y fechas."],
-            ["Guarda tus opciones", "Reabre un plan con su identificador y clave privada."],
-            ["Explora la evidencia local", "Consulta observaciones de oferta e informes agregados disponibles."],
-          ] : text.steps).map(([title, description]) => <article key={title}>
+          {text.steps.map(([title, description]) => <article key={title}>
             <h3>{title}</h3><p>{description}</p>
           </article>)}
+        </div>
+        <div className="app-explainer-footer">
+          <div>
+            <p>{live ? text.appLiveCoverage : text.appDemoCoverage}</p>
+            <p>{text.businessSummary} <a href={dashboardPath(language)}>{text.dashboard}</a></p>
+          </div>
+          <LinkButton href={mobileLink(language)}>{text.open}</LinkButton>
         </div>
       </div>
     </section>
@@ -52,8 +52,8 @@ export function Landing({ language }: { language: Language }) {
       <div>
         <p>{text.evidence}</p>
         <p>{text.secondaryGoal}</p>
-        <h3>{text.limitsHeading}</h3>
-        <p>{text.limits}</p>
+        <h3>{live ? text.liveLimitsHeading : text.limitsHeading}</h3>
+        <p>{live ? text.liveLimits : text.limits}</p>
         <p>{text.indicator}</p>
         <p>{text.hypothesis}</p>
         <ul>
