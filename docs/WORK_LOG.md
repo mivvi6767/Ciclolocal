@@ -451,3 +451,8 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Downloaded the PostgreSQL 17.12 client tools from EDB and verified the supplied SHA-256. Exported a repeatable-read snapshot with `pg_dump --format=custom --schema=public`. Parsed the archive with `pg_restore --list` and decoded all data, matching 26 table counts and 43,462 rows against the same snapshot. No target database was modified.
 - **WHY** The portable archive and Git restore tag preserve the application at a known revision. The local backup directory holds the dump, private configuration, restore instructions and the checksum manifest. The database export covers the application's public schema. Supabase-managed auth, storage and vault are outside that export.
 - Status DONE for backup. GitHub push awaits the remote repository destination. No specification deviation.
+
+#### 2026-11-28 — Private GitHub publication
+
+- Added the checkout to GitHub Desktop and published the committed project to the signed-in account as the private `Kdubs` repository. Verified that Desktop configured `origin` and that the remote-tracking `main` points to the restore-point commit.
+- The restore point and reference files remain in the private local backup directory. The two pre-existing workspace edits remain uncommitted and were saved in the patch.
