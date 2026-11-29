@@ -36,3 +36,5 @@ next-env.d.ts
 .vercel/
 .railway/
 .impeccable/config.local.json
+
+htmlforfun/
