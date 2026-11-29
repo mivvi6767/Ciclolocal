@@ -68,7 +68,7 @@ def affordability_gaps(cells, supply):
                                             row.budget.currency, row.budget.band))
 
 
-def comparable_prices(db, supply, filters, now, history_ids):
+def comparable_prices(db, supply, filters, now, history_ids, sample_history=None):
     listings = {row.id: row for row in supply if row.kind == "listing" and
                 all((row.product_id, row.variant_id, row.retailer, row.pack_quantity, row.unit_kind))}
     history = defaultdict(list)
@@ -86,6 +86,9 @@ def comparable_prices(db, supply, filters, now, history_ids):
     for row in listings.values():
         if row.price_status == "current" and row.observed_at and row.price is not None and row.currency:
             add(current, row, row.currency, row.price, row.observed_at)
+            if sample_history and row.id in sample_history:
+                for date, amount in sample_history[row.id]:
+                    add(history, row, row.currency, amount, date)
 
     eligible_history = listings.keys() & history_ids
     if eligible_history:
@@ -113,7 +116,12 @@ def comparable_prices(db, supply, filters, now, history_ids):
             median_unit_price=middle / Decimal(count) if middle is not None else None,
             current_offers=offers, history=prior[:40],
         ))
-    return sorted(result, key=lambda row: (-len(row.current_offers), row.product.es, row.currency, row.id))
+    def order(row):
+        offers = row.current_offers or row.history
+        regional = bool(sample_history and offers and offers[0].listing_id in sample_history)
+        return regional, -len(row.current_offers), row.product.es, row.currency, row.id
+
+    return sorted(result, key=order)
 
 
 def aggregate_csv(overview):

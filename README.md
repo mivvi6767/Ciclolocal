@@ -55,6 +55,8 @@ The API opens the database at runtime and checks schema and seed availability at
 
 For the current local rehearsal, use the [tested demo script](docs/DEMO_SCRIPT.md) and [readiness report](docs/DEMO_READINESS.md). They distinguish catalogue, published research, fictional demand and provider verification.
 
+The [regional fictional presentation](http://localhost:3202/en/business/) adds comparable retail prices and history, demand, economic indicators, trade, community pickup, procurement and sourcing examples for all seven countries. Follow the [isolated build and API settings](docs/HANDOFF.md#market-intelligence-previews) to reproduce it.
+
 1. In the phone app, type Santa Cruz and choose the Guanacaste suggestion. Pick Disposable pads, with any other types you want to compare. Enter ₡300 and review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.
 2. Save the plan, refresh, then use its ID and access key in a second browser session. Opt-in remains independent of saving. Contribute a sample request and withdraw it from either session using the saved plan.
 3. In the business overview, filter Costa Rica by product category or locality. Inspect demand and supply in separate views. In **Market opportunities**, open the evidence for Santa Cruz disposable pads, ask the assistant about affordability and save the analysis. Open the report from **Reports and saved plans** after a refresh.

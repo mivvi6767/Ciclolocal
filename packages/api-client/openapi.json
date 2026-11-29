@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.11.0"
+    "version": "1.12.0"
   },
   "paths": {
     "/health": {
@@ -6560,11 +6560,23 @@
             "title": "Source"
           },
           "source_url": {
-            "type": "string",
-            "maxLength": 2083,
-            "minLength": 1,
-            "format": "uri",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Source Url"
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample",
+            "default": false
           },
           "reference_period": {
             "anyOf": [

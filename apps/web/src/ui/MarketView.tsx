@@ -202,7 +202,8 @@ export function MarketView({ model, tab, go, sourcing }: {
 }) {
   const { language, data, loading, loadError, working, filters } = model;
   const text = marketCopy(language);
-  const analytical = tab !== "reports" && (tab !== "sourcing" || filters.mode === "live");
+  const regionalDemo = filters.mode === "demo" && !!data?.research?.length;
+  const analytical = tab !== "reports" && (tab !== "sourcing" || filters.mode === "live" || regionalDemo || loading);
   const canExport = ["overview", "demand", "supply", "pricing", "geographic", "opportunities"].includes(tab);
   const reportPurpose = tab === "pricing" ? "pricing" : tab === "demand" && filters.category ? "category"
     : tab === "demand" ? "affordability" : tab === "overview" || tab === "geographic" ? "overview" : null;
@@ -264,7 +265,11 @@ export function MarketView({ model, tab, go, sourcing }: {
             <Assistant model={model} standalone={tab === "analyst"} />
           </>}
         </>}
-        {tab === "sourcing" && filters.mode === "demo" && sourcing("sourcing")}
+        {tab === "sourcing" && filters.mode === "demo" && (!regionalDemo || filters.country === "CR") &&
+          (regionalDemo ? <details className="panel market-details">
+            <summary>{language === "en" ? "Compare sample material lots" : "Comparar lotes ficticios"}</summary>
+            {sourcing("sourcing")}
+          </details> : !loading && sourcing("sourcing"))}
         {tab === "reports" && <><SavedReports model={model} />{marketMode === "demo" && sourcing("reports")}</>}
         <p className="market-impact meta">{siteCopyFor(language).sourcingImpact}</p>
       </div>

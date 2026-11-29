@@ -92,6 +92,31 @@ def test_market_counts_and_filters_use_released_rows_and_supply_evidence(api):
     assert api.get(PREFIX + "/analytics/overview", headers=role(api, "consumer")).status_code == 403
 
 
+def test_regional_demo_fills_all_views_without_live_records(settings, engine):
+    provider = MockProvider("research")
+    settings = settings.model_copy(update={"market_regional_demo": True})
+    with TestClient(create_app(settings, provider)) as api:
+        operator = role(api)
+        for country in ("BZ", "CR", "GT", "HN", "NI", "PA", "SV"):
+            data = market(api, operator, country=country)
+            assert data["metrics"]["requests"] >= 10 and data["metrics"]["verified_stock_listings"] > 0
+            assert data["trends"] and data["affordability_gaps"] and data["opportunities"]
+            assert data["geographic_coverage"] and data["assortment"]
+            assert any(row["history"] and len(row["current_offers"]) >= 2 for row in data["comparable_prices"])
+            assert all(row["is_sample"] and row["country"] == country for row in data["supply"] + data["research"])
+            assert {row["kind"] for row in data["research"]} == {
+                "indicator", "trade", "finding", "supplier", "programme", "procurement", "wholesale", "material",
+            }
+        response = api.post(PREFIX + "/analytics/assistant", headers=operator, json={
+            "filters": {"mode": "demo", "country": "BZ"},
+            "question": "What can you tell me about the population in Belize?",
+        }).json()
+        assert response["ai_status"] == "assisted" and "Fictional demonstration" in response["basis"]
+        assert response["research_sources"] and all(row["is_sample"] for row in response["research_sources"])
+        live = market(api, operator, mode="live", country="BZ")
+        assert not live["supply"] and not live["research"] and live["metrics"]["requests"] is None
+
+
 def test_live_read_uses_only_approved_snapshot_and_masks_stale_stock(settings, engine, tmp_path):
     filename = tmp_path / "market.json"
     today = utcnow().date().isoformat()

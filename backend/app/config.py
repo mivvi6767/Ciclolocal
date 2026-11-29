@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     location_provider: Literal["local", "osm", "google"] = "osm"
     market_live_snapshot: Path | None = None
     market_noncommercial_research: bool = False
+    market_regional_demo: bool = False
 
     ai_enabled: bool = False
     ai_base_url: str = ""

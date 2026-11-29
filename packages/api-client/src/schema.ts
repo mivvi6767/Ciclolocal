@@ -1760,11 +1760,13 @@ export interface components {
             label: components["schemas"]["LocalText"];
             /** Source */
             source: string;
+            /** Source Url */
+            source_url: string | null;
             /**
-             * Source Url
-             * Format: uri
+             * Is Sample
+             * @default false
              */
-            source_url: string;
+            is_sample: boolean;
             /** Reference Period */
             reference_period?: string | null;
             /**

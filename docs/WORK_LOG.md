@@ -551,3 +551,18 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **WHAT** Built and verified real consumer search, source-linked grouped offers, plan refresh, independent research in all seven business country views, a business report refresh, and a separate fictional demand and pricing scenario.
 - **HOW** Ruff, 84 backend tests, workspace typecheck and builds, and seven browser tests with fallback allowed passed. Two strict real browser attempts still returned fallback. The direct configured Spur model completed both the minimal token and one evidence choice with the larger bounded budget. Correlation IDs and latency are in [readiness evidence](DEMO_READINESS.md). The [rehearsal script](DEMO_SCRIPT.md) separates live, reviewed and fictional evidence.
 - **WHY** A real but intermittent provider response should not stall the primary workflows. Keep provider calls bounded. Rerun strict live AI only when provider inference stabilizes. Use authorized hosting projects and verify the two saved workflows on an off-network physical phone before claiming deployment.
+
+### 2026-11-29T04:10:29-05:00 — Codex — Complete the fictional regional demonstration
+
+- Status IN PROGRESS on main at fb838d1.
+- **WHAT** Populate the fictional business workspace across seven countries and connect its analyst to the configured provider.
+- **HOW** Extend the scoped market fixtures and existing views, preserve the original sourcing workflow and saved records, and verify country switching, AI grounding, report scope, and live isolation through API and browser checks.
+- **WHY** The presentation should show what a populated dashboard can do with entirely fictional evidence while the separately running real workspace retains its actual coverage.
+
+#### 2026-11-29T04:20:18-05:00 — Regional demo running and verified
+
+- Status DONE. Specification deviations None.
+- **WHAT** Added regional fictional demand, comparable retail and history, geography, economic and trade figures, community pickup, procurement and material quotes. Tested the analyst with the currently configured provider on the fictional API.
+- **HOW** API 1.12.0 generates sample evidence only when `MARKET_REGIONAL_DEMO=true` in demo scope. Served the independent build on port 3202 with API 8421 using the existing demo SQLite database. Kept the original Costa Rica sourcing and pricing fixtures and their saved records.
+- **WHY** Country switching, reports and the analyst can exercise the full presentation without adding sample records to the live workspace.
+- **Verification** All 85 backend tests passed, including isolated PostgreSQL migration coverage. Workspace typecheck and dedicated Next.js build passed. Chromium verified the seven country overviews, section data, report recovery, Spanish at 390 px and accepted live pricing and research selections. Existing pricing, map and reporting browser tests passed after preserving the original pricing comparison as the default. [Observed results](TEST_RESULTS.md)

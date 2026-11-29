@@ -21,7 +21,8 @@ class MarketResearch(Contract):
     code: Annotated[str, Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$")]
     label: LocalText
     source: Annotated[str, Field(min_length=1, max_length=260)]
-    source_url: HttpUrl
+    source_url: HttpUrl | None
+    is_sample: bool = False
     reference_period: Annotated[str, Field(pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$")] | None = None
     observed_on: date
     source_updated_on: date | None = None
@@ -37,6 +38,8 @@ class MarketResearch(Contract):
 
     @model_validator(mode="after")
     def verify_evidence(self):
+        if self.source_url is None and not self.is_sample:
+            raise ValueError("Published market research requires a source link")
         for url in (self.source_url, self.license_url):
             if url and (url.scheme != "https" or url.username or url.password):
                 raise ValueError("Research links must be public HTTPS URLs")
@@ -80,6 +83,6 @@ def records_for(db, country, *, include_noncommercial=False):
     rows = db.scalars(select(MarketResearchRecord).where(MarketResearchRecord.country == country))
     return sorted(
         (MarketResearch.model_validate(row.data) for row in rows
-         if include_noncommercial or not row.data.get("noncommercial_only")),
+         if not row.data.get("is_sample") and (include_noncommercial or not row.data.get("noncommercial_only"))),
         key=lambda row: (row.kind, row.code, row.reference_period or "", str(row.source_url)),
     )

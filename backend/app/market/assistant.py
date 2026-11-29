@@ -255,7 +255,7 @@ def reviewed_answers(data, locale):
 
 
 def has_evidence(data, topic):
-    if topic in RESEARCH_KINDS and (topic != "sourcing" or data.filters.mode == "live"):
+    if topic in RESEARCH_KINDS and (topic != "sourcing" or data.filters.mode == "live" or data.research):
         return bool(citations_for(data, topic))
     if topic.startswith("pricing"):
         return comparable_group(data) is not None
@@ -284,7 +284,7 @@ async def answer(data, topic, locale, state, *, assist=True):
         "wholesale": "sourcing",
     }
     for research_topic in RESEARCH_KINDS:
-        if research_topic == "sourcing" and data.filters.mode == "demo":
+        if research_topic == "sourcing" and data.filters.mode == "demo" and not data.research:
             continue
         facts = summarize_research(citations_for(data, research_topic), locale)
         answers[research_topic] = (
@@ -314,7 +314,10 @@ async def answer(data, topic, locale, state, *, assist=True):
                 fact = next((row for row in rows if row.amount is not None), rows[0] if rows else None)
                 options[item] = (summarize_research([fact], locale) if fact else answers[item][0])[:180]
             mode = "json_object" if state.settings.ai_structured_output == "json_object" else "prompt_json"
-            reply = 'Return JSON {"id":"..."} only.' if mode == "json_object" else "Return exactly the ID. No explanation."
+            allowed = " or ".join(options)
+            reply = f'Return JSON {{"id":"..."}} only, with {allowed} as the ID.' if mode == "json_object" else (
+                f"Reply with only {allowed}."
+            )
             prompt = "\n".join([f"Choose a useful observation for {basis}. {reply}", *(
                 f"{item}: {fact}" for item, fact in options.items()
             )])
@@ -326,8 +329,13 @@ async def answer(data, topic, locale, state, *, assist=True):
                     interactive=True,
                 )
             candidate = response.strip()
+            fenced = re.fullmatch(r"```(?:json|text)?\s*(.*?)\s*```", candidate, re.IGNORECASE | re.DOTALL)
+            if fenced:
+                candidate = fenced[1]
             if mode == "json_object" or candidate.startswith("{"):
                 candidate = Choice.model_validate_json(candidate).id
+            else:
+                candidate = candidate.removesuffix(".").strip("`'\"").strip()
             candidate = candidate.casefold()
             if candidate in options:
                 extra = candidate

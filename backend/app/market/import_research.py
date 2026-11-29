@@ -21,6 +21,8 @@ from .research import MarketResearch, MarketResearchRecord
 def import_snapshot(db: Session, rows: list[MarketResearch], today: date):
     staged = {}
     for row in rows:
+        if row.is_sample:
+            raise ValueError("Fictional evidence cannot enter the live market research table")
         identity = key("market-research", row.country, row.kind, row.code, row.reference_period, str(row.source_url))
         if identity in staged or row.observed_on > today:
             raise ValueError("Snapshot contains duplicate identities or future observations")

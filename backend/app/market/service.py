@@ -31,6 +31,7 @@ from .contracts import (
     SupplyEvidence,
 )
 from .intelligence import affordability_gaps, budget_medians, comparable_prices, retailer_assortment
+from .regional_demo import regional_evidence
 from .research import records_for
 
 
@@ -414,6 +415,7 @@ def overview(db, filters, settings, now):
     database_listings = []
     mapped_retailers = None
     research = []
+    sample_history = None
     current_month = local_month(now)
     live_workspace = filters.mode == "live" and settings.catalogue_scope == "live"
     if live_workspace and any(period and period > current_month for period in (filters.start, filters.end)):
@@ -426,6 +428,11 @@ def overview(db, filters, settings, now):
         cells = demo_cohorts(db, names)
         supply = demo_supply(db, names, now, settings.stale_days)
         database_listings = supply
+        if settings.catalogue_scope == "demo" and settings.market_regional_demo:
+            sample_cells, sample_supply, sample_history, research = regional_evidence(filters.country, now, budget_count)
+            released = {(cell.region.id, cell.category, cell.period) for cell in cells if cell.country == filters.country}
+            cells.extend(cell for cell in sample_cells if (cell.region.id, cell.category, cell.period) not in released)
+            supply = [*supply, *sample_supply]
     else:
         live = live_evidence(settings.market_live_snapshot)
         cells = [cell for cell in live.cohorts if cell.period < local_month(now)]
@@ -561,7 +568,9 @@ def overview(db, filters, settings, now):
         administrative_areas=administrative_areas,
         budgets=released_budgets,
         median_budget_bands=budget_medians(released_budgets),
-        comparable_prices=comparable_prices(db, selected_supply, selected, now, {row.id for row in database_listings}),
+        comparable_prices=comparable_prices(
+            db, selected_supply, selected, now, {row.id for row in database_listings}, sample_history,
+        ),
         assortment=retailer_assortment(supply),
         mapped_retailers=mapped_retailers,
         affordability_gaps=affordable,

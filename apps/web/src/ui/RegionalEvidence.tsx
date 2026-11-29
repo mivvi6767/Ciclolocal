@@ -17,6 +17,8 @@ const copy = {
     published: "Published evidence", lead: "Unconfirmed lead", reuse: "Noncommercial prototype reuse",
     sourceTerms: "Source terms", people: "people",
     regionalPopulation: "Population by area",
+    sampleHeading: "Fictional economic indicators", samplePeriods: "Illustrative figures for the selected country. The scenario has its own reference periods.",
+    sampleEvidence: "Fictional evidence", samplePrices: "Sample wholesale quotes", sampleMaterials: "Sample material quotes",
     action: "Contact the organizations about current eligibility, service areas and capacity before proposing distribution.",
   },
   es: {
@@ -33,6 +35,8 @@ const copy = {
     published: "Evidencia publicada", lead: "Contacto por confirmar", reuse: "Reutilización en prototipo no comercial",
     sourceTerms: "Condiciones de la fuente", people: "personas",
     regionalPopulation: "Población por zona",
+    sampleHeading: "Indicadores económicos ficticios", samplePeriods: "Cifras ilustrativas del país seleccionado. El escenario usa sus propios períodos de referencia.",
+    sampleEvidence: "Evidencia ficticia", samplePrices: "Cotizaciones mayoristas ficticias", sampleMaterials: "Cotizaciones ficticias de materiales",
     action: "Consulta la elegibilidad, las zonas de servicio y la capacidad actuales antes de proponer una distribución.",
   },
 } satisfies Record<Language, Record<string, string>>;
@@ -50,17 +54,21 @@ function identity(row: Evidence) {
   return [row.code, row.reference_period, row.source_url].join("|");
 }
 
+function EvidenceSource({ row }: { row: Evidence }) {
+  return row.source_url ? <a href={row.source_url} target="_blank" rel="noreferrer">{row.source}</a> : <>{row.source}</>;
+}
+
 export function EvidenceList({ rows, language }: { rows: Evidence[]; language: Language }) {
   const t = copy[language];
   return <ul className="market-research-list">
     {rows.map((row) => <li key={identity(row)}>
       <strong>{row.label[language]}</strong>
       {row.amount != null && <p className="market-research-value">{value(row, language)}</p>}
-      <p className="meta">{row.geography[language]} · {row.reference_period ?? t.unknown} · {row.verification === "lead" ? t.lead : t.published}</p>
+      <p className="meta">{row.geography[language]} · {row.reference_period ?? t.unknown} · {row.is_sample ? t.sampleEvidence : row.verification === "lead" ? t.lead : t.published}</p>
       <p>{row.note[language]}</p>
       <p className="meta">{row.limitation[language]}</p>
       <p className="meta">
-        <a href={row.source_url} target="_blank" rel="noreferrer">{row.source}</a> · {t.checked} {row.observed_on}
+        <EvidenceSource row={row} /> · {t.checked} {row.observed_on}
         {row.source_updated_on && <> · {t.updated} {row.source_updated_on}</>}
         {row.noncommercial_only && <> · {t.reuse}</>}
         {row.license_url && <> · <a href={row.license_url} target="_blank" rel="noreferrer">{t.sourceTerms}</a></>}
@@ -108,7 +116,7 @@ function RegionalPopulation({ rows, language }: { rows: Evidence[]; language: La
       </li>)}
     </ul>
     <p className="meta">{current.limitation[language]}</p>
-    <p className="meta"><a href={current.source_url} target="_blank" rel="noreferrer">{current.source}</a>
+    <p className="meta"><EvidenceSource row={current} />
       {" · "}{t.checked} {current.observed_on}{current.noncommercial_only && <> · {t.reuse}</>}</p>
   </section>;
 }
@@ -118,10 +126,11 @@ export function RegionalEvidence({ data, language, view }: {
   view: "overview" | "economics" | "wholesale" | "sourcing" | "opportunities";
 }) {
   const t = copy[language];
-  if (data.filters.mode !== "live") {
+  const records = data.research ?? [];
+  const sample = data.filters.mode === "demo";
+  if (sample && !records.length) {
     return view === "economics" || view === "wholesale" ? <Notice>{t.empty}</Notice> : null;
   }
-  const records = data.research ?? [];
   const rows = (kind: Evidence["kind"]) => records.filter((row) => row.kind === kind);
   if (view === "overview" || view === "economics") {
     const indicators = rows("indicator");
@@ -129,13 +138,13 @@ export function RegionalEvidence({ data, language, view }: {
     const visible = view === "overview" ? highlights.flatMap((code) => latest.filter((row) => row.code === code)) : latest;
     return <>
       <section className="panel market-research-panel">
-        <h3>{t.heading}</h3>
-        <p className="meta">{t.periods}</p>
+        <h3>{sample ? t.sampleHeading : t.heading}</h3>
+        <p className="meta">{sample ? t.samplePeriods : t.periods}</p>
         {visible.length ? <dl className="market-research-metrics">
           {visible.map((row) => <div key={identity(row)}>
             <dt>{row.label[language]}</dt>
             <dd>{value(row, language)} <small className="meta">{row.reference_period}</small></dd>
-            <dd className="meta"><a href={row.source_url} target="_blank" rel="noreferrer">{row.source}</a></dd>
+            <dd className="meta"><EvidenceSource row={row} /></dd>
           </div>)}
         </dl> : <p>{t.empty}</p>}
         {view === "economics" && !!indicators.length && <details className="market-details">
@@ -155,7 +164,8 @@ export function RegionalEvidence({ data, language, view }: {
     return <>
       <Section title={sourcing ? t.textiles : t.suppliers} language={language}
         rows={rows("supplier").filter((row) => (row.supplier_focus === "textile") === sourcing)} />
-      <Section title={sourcing ? t.materials : t.prices} rows={rows(sourcing ? "material" : "wholesale")}
+      <Section title={sourcing ? (sample ? t.sampleMaterials : t.materials) : (sample ? t.samplePrices : t.prices)}
+        rows={rows(sourcing ? "material" : "wholesale")}
         language={language} empty={sourcing ? t.noMaterials : t.noPrices} />
       {!sourcing && <Section title={t.tenders} rows={rows("procurement")} language={language} />}
     </>;
@@ -163,6 +173,6 @@ export function RegionalEvidence({ data, language, view }: {
   return <>
     <Section title={t.programmes} rows={rows("programme")} language={language} />
     <Section title={t.notes} rows={rows("finding")} language={language} />
-    {!!rows("programme").length && <p className="meta">{t.action}</p>}
+    {!sample && !!rows("programme").length && <p className="meta">{t.action}</p>}
   </>;
 }

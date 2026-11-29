@@ -16,7 +16,9 @@ Allow about two and a half minutes. Open the three local tabs before presenting.
 
 ## 1:50–2:30 · Switch to the fictional scenario
 
-Open the [separate fictional business dashboard](http://localhost:3202/en/business/). Point out the **Fictional demo** badge, then show **Demand intelligence** and **Competitive pricing**. Explain that only released groups of at least ten qualifying consenting sessions can appear, and that small or inferable partitions are withheld. The rehearsal uses a closed-month fixture with nine requests withheld beside a qualifying group of ten. View the two observed sample prices for the same pack. Save a report and reopen it from **Reports and saved plans**.
+Open the [separate fictional business dashboard](http://localhost:3202/en/business/). Point out the **Fictional demo** badge. Switch from Costa Rica to Belize and show how the economic cards, demand trend, retail comparison, and sourcing quotes change. Open **AI analyst** and ask “Which retailer has the lowest price in Belize?” The answer uses fictional offers and shows the evidence basis. Save the overview and reopen it from **Reports and saved plans**. The original Costa Rica material-lot calculator is available under **Material sourcing → Compare sample material lots**.
+
+The synthetic baseline illustrates the dashboard. Separately, the closed-month privacy fixture verifies nine requests withheld beside a qualifying group of ten.
 
 ## Recovery during the demo
 

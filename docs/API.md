@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.11.0
+# CicloLocal API v1 · contract 1.12.0
 
 ## Canonical grouping and guided search
 
@@ -138,3 +138,7 @@ The country selector scopes research. Locality, product category and monthly fil
 API v1 responses carry a server-generated `X-Request-ID` for correlation. The consumer guide retrieves eligible options first. On a validated model selection it can return an optional `offer_note` with a reviewed next check, the actual listing source and applicable stock or delivery caveats. The evidence-choice provider calls have an eighteen-second ceiling, at most 512 generated tokens and zero SDK retries. General guide cards remain available.
 
 Live market overviews default to January through the current reporting month in Costa Rica. Explicit future months return `future_period` with HTTP 422. Dated product observations use the inclusive selected interval. `supply_outside_period` counts only previously publication-eligible listings excluded by the dates. `current_month` bounds live date controls and `research_preview` identifies the configured noncommercial research view. Published research keeps its own reference periods and the mapped-place layer keeps its own snapshot date.
+
+## Fictional regional market evidence in 1.12.0
+
+Set `MARKET_REGIONAL_DEMO=true` on the dedicated demo API to populate the existing overview and analyst views for all seven countries. The API returns sample cohorts, supply, comparable prices, and research. Synthetic research has `is_sample: true` and a null `source_url`. Published research requires a source URL. The live research importer rejects sample rows. Reports and CSV retain the existing `demo` mode, and the analyst labels the scenario as fictional.
