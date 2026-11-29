@@ -5,7 +5,7 @@ import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urljoin, urlsplit
 
 from app.catalogue.csv_rows import REQUIRED, decode_row
 from app.catalogue.normalize import CATEGORY_DETAILS, gtin14, key, normalized
@@ -89,9 +89,13 @@ class ProductMetadata(HTMLParser):
         self.meta = {}
         self.shopify = []
         self.product_script = None
+        self.links = []
+        self.anchor = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "a":
+            self.anchor = (attrs.get("href"), [])
         if tag == "script":
             self.product_script = [] if (
                 attrs.get("type") == "application/json"
@@ -104,10 +108,16 @@ class ProductMetadata(HTMLParser):
             self.meta.setdefault(property_, attrs["content"])
 
     def handle_data(self, data):
+        if self.anchor and len(self.anchor[1]) < 12:
+            self.anchor[1].append(data[:200])
         if self.product_script is not None:
             self.product_script.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "a" and self.anchor:
+            if len(self.links) < 1000:
+                self.links.append(self.anchor)
+            self.anchor = None
         if tag == "script" and self.product_script is not None:
             try:
                 value = json.loads("".join(self.product_script))
@@ -164,8 +174,9 @@ def product_facts(html, source, url, observed, *, override=None, variant_id=None
         offer = offer[0]
     if not is_type(offer, "Offer") or any(offer.get(k) for k in ("eligibleCustomerType", "eligibleQuantity", "priceSpecification")):
         raise ValueError("ambiguous_or_conditional_offer")
-    if offer.get("url") and offer["url"] != url:
-        raise ValueError("offer_url_mismatch")
+    for published_url in (offer.get("url"), product.get("url")):
+        if published_url and (not isinstance(published_url, str) or urljoin(url, published_url) != url):
+            raise ValueError("offer_url_mismatch")
     currency = offer.get("priceCurrency")
     if currency not in COUNTRY_CURRENCIES[source.country_code]:
         raise ValueError("currency_unverified")
@@ -222,7 +233,8 @@ def extract_products(html, source, url, observed):
     handle = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
     matching = [item for item in meta.shopify if item.get("handle") == handle]
     if not matching:
-        return [product_facts(html, source, url, observed)]
+        group = grouped_product_facts(html, source, url, observed)
+        return group or [product_facts(html, source, url, observed)]
     if len(matching) != 1 or meta.meta.get("og:type") != "product":
         raise ValueError("ambiguous_shopify_product")
     parent = matching[0]
@@ -252,6 +264,117 @@ def extract_products(html, source, url, observed):
     if not rows:
         raise ValueError("no_valid_shopify_variants")
     return rows
+
+
+def grouped_product_facts(html, source, url, observed):
+    groups = [group for group in markup(html, "ProductGroup") if group.get("url") == url]
+    if len(groups) != 1:
+        return []
+    group = groups[0]
+    title, variants = label(group.get("name")), group.get("hasVariant")
+    if not title or not category(title) or not isinstance(variants, list) or not 1 <= len(variants) <= 50:
+        return []
+    meta = ProductMetadata()
+    meta.feed(html)
+    base = urlsplit(url)
+    seen, rows = set(), []
+    for variant in variants:
+        if not is_type(variant, "Product"):
+            continue
+        offer = variant.get("offers")
+        if not is_type(offer, "Offer") or not isinstance(offer.get("url"), str):
+            continue
+        try:
+            selected = urlsplit(urljoin(url, offer["url"]))
+            parameters = parse_qsl(selected.query, max_num_fields=4)
+        except ValueError:
+            continue
+        if (selected.scheme, selected.netloc, selected.path) != (base.scheme, base.netloc, base.path):
+            continue
+        if len(parameters) != 1 or parameters[0][0] != "variant" or not re.fullmatch(r"[1-9][0-9]{0,19}", parameters[0][1]):
+            continue
+        id_ = parameters[0][1]
+        if id_ in seen:
+            continue
+        model = label(variant.get("name"))
+        if model and model.startswith(title + " - "):
+            model = model[len(title) + 3:]
+        facts = {**variant, "name": title, "brand": variant.get("brand") or group.get("brand"),
+                 "model": model if model != title else None, "url": url, "offers": {**offer, "url": url}}
+        status = str(offer.get("availability")).rsplit("/", 1)[-1]
+        try:
+            rows.append(product_facts(html, source, url, observed, override=(facts, meta.meta.get("og:site_name")),
+                                      variant_id=int(id_), orderable=True if status == "InStock" else
+                                      False if status in ("OutOfStock", "SoldOut") else None))
+            seen.add(id_)
+        except ValueError:
+            continue
+    return rows
+
+
+def catalogue_records(html, source, url, observed, normalize_url):
+    """Yield explicit same-origin catalogue offers with their canonical product URLs."""
+    records = list(markup(html, "Product"))
+    for item_list in markup(html, "ItemList"):
+        elements = item_list.get("itemListElement")
+        if isinstance(elements, list):
+            for item in elements[:100]:
+                if is_type(item, "ListItem"):
+                    product = item.get("item")
+                    if is_type(product, "Product"):
+                        records.append({**product, "url": product.get("url") or item.get("url")})
+                elif is_type(item, "Product"):
+                    records.append(item)
+    meta = ProductMetadata()
+    meta.feed(html)
+    seen = set()
+    for product in records[:100]:
+        if not category(label(product.get("name")) or ""):
+            continue
+        offer = product.get("offers")
+        offer = offer[0] if isinstance(offer, list) and len(offer) == 1 else offer
+        if not isinstance(offer, dict):
+            continue
+        published = product.get("url") or offer.get("url")
+        if not isinstance(published, str):
+            continue
+        try:
+            candidate = normalize_url(urljoin(url, published))
+            if candidate in seen or urlsplit(candidate).netloc != urlsplit(url).netloc:
+                continue
+            if any(normalize_url(urljoin(url, value)) != candidate for value in
+                   (product.get("url"), offer.get("url")) if value):
+                continue
+            evidence = {**product, "url": candidate, "offers": {**offer, "url": candidate}}
+            facts = product_facts(html, source, candidate, observed,
+                                  override=(evidence, meta.meta.get("og:site_name")))
+        except (ValueError, TypeError):
+            continue
+        seen.add(candidate)
+        yield candidate, [facts]
+
+
+def catalogue_links(html, url, normalize_url):
+    reader = ProductMetadata()
+    reader.feed(html)
+    found = {}
+    origin = urlsplit(url).netloc
+    for href, text in reader.links:
+        if not href or len(href) > 1000:
+            continue
+        try:
+            candidate = normalize_url(urljoin(url, href))
+        except ValueError:
+            continue
+        path = urlsplit(candidate).path
+        title = label(" ".join(text))
+        if (candidate != url and urlsplit(candidate).netloc == origin
+            and ("/product" in path or path.rstrip("/").endswith("/p"))
+            and category((title or "") + " " + path)):
+            found.setdefault(candidate, title)
+            if len(found) >= 30:
+                break
+    return found
 
 
 def osm_references(value):

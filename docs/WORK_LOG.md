@@ -359,3 +359,23 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **WHY** A price refresh can add evidence without re-creating offers. Exact product and source constraints protect the catalogue during a provider outage. The worker leaves its real work pending until the configured provider returns structured results. Source and placement checks protect the boundary between published offers and local inventory.
 - **Validation** Ruff, 76 backend tests, SQLite and PostgreSQL migration rehearsals, workspace typecheck, Expo and Next.js builds, and 18 browser regression checks passed. Restored the Supabase-backed local preview at `http://localhost:8081/?lang=en`. See [test results](TEST_RESULTS.md) and [Foemi audit](FOEMI_RECONCILIATION.md).
 - **Resume** Obtain a successful structured Spur completion through the documented operator settings, inspect a capped dry run, then retry the pending queue. Railway credentials and project linkage were unavailable. Link and verify the separate scheduled jobs before claiming deployment. Keep additional retailer, assistance and material leads in review until source facts qualify. See [handoff](HANDOFF.md).
+
+### 2026-11-28T20:20:29-05:00 — Codex — Bulk local catalogue population
+
+- Status IN PROGRESS on main at 874c06f. Preserve unrelated editor and Git ignore edits.
+- **WHAT** Add one local command for regional retailer and community discovery, collection and semantic review. Run an initial paid batch and expand within the configured balance and daily cap.
+- **HOW** Reuse the preview scope, Firecrawl client, durable collection queue, leases and exact-page policy checks. Recover usable catalogue URLs, classify rejection reasons and accept independently attributable offers in structured catalogue lists. Verify provider usage, stored results, API projection and the browser.
+- **WHY** The operator asked for usable real sample coverage and one command. Preserve retail evidence and policy boundaries. Current Supabase revision 0008 has 16 Costa Rican offers. Firecrawl reports 984 remaining credits, and the local daily cap has 12 unreserved credits. Guatemala's prior audit stored only the aggregate rejection reason.
+
+#### 2026-11-28T20:30:55-05:00 — Collection and parser corrections
+
+- **WHAT** Three local runs reserved 12 credits and used nine, reaching the existing daily cap. The final run persisted the Cíclica cup and its six listed variants.
+- **HOW** The first scrape exposed missing prices in the parser for a publisher ProductGroup. The source provided explicit prices, currency, variant identifiers and availability in its structured metadata. A rolled-back SQL reproduction identified a uniqueness constraint conflict from writing two availability observations at the same instant. The revised parser and persistence path recorded one observation per offer and timestamp.
+- **WHY** Reuse the publisher's facts and existing uniqueness checks. Keep variant identities stable and preserve prior Foemi observations. The query scheduler leaves untried search phrases for subsequent runs.
+
+#### Completion and handoff
+
+- Status PARTIAL for regional coverage and Spur inference. No new migration was needed. Supabase remains at 0008 and Alembic found no schema drift.
+- **Verified results** Three products, 22 retailer offers and variants, 35 price observations, 22 availability observations and zero programme records. Foemi and Cíclica have actual offers, all in Costa Rica. The three budgeted attempts made three discovery queries and three scrapes. They found zero new retailer or NGO leads, reconciled zero duplicate records, and left 17 semantic decisions pending. Firecrawl confirmed 975 account credits remaining. The local daily reservation cap has zero credits left.
+- **Validation** The grouped FastAPI query returned three cards with 13, six and three variants. The English 390 px Chromium check verified one Cíclica card, six choices and the source link. Ruff and all 79 backend tests passed. Run results and remaining gaps are recorded in [test evidence](TEST_RESULTS.md) and DEV-016.
+- **Resume** Run `python -m app.ingestion.populate` from `backend` once the configured daily allowance is available again. Keep collection separate from Railway scheduling and use the existing authorization rules.

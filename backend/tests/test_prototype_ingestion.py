@@ -17,7 +17,8 @@ from app.catalogue.models import (
     Source,
 )
 from app.ingestion.firecrawl import FetchError, ScrapedPage
-from app.ingestion.prototype import record_discovery, run_prototype
+from app.ingestion.populate import regional_plan
+from app.ingestion.prototype import candidate_url, record_discovery, run_prototype
 from app.ingestion.prototype_access import eligible_page, inspect_site
 from app.ingestion.prototype_facts import extract_products
 from app.main import create_app
@@ -128,6 +129,69 @@ def test_prototype_ingests_from_zero_and_isolates_projection_and_refreshes(engin
             json={"client_request_id": "97e33791-feef-4dba-8d9a-a978c1a01340",
                   "preferences": {"access_area": {"country": "BZ"}}})
         assert blocked.status_code == 403
+
+
+def test_regional_plan_and_safe_candidate_urls(engine):
+    assert candidate_url("https://walmart.com.gt/toallas%20femeninas/p?srsltid=tracking") == (
+        "https://walmart.com.gt/toallas%20femeninas/p"
+    )
+    with Session(engine) as db:
+        plan = regional_plan(db, utcnow())
+    assert len(plan) == 56
+    assert {code for code, kind, _ in plan[:7] if kind == "product"} == {"BZ", "CR", "GT", "HN", "NI", "PA", "SV"}
+    assert {code for code, kind, _ in plan if kind == "community"} == {"BZ", "CR", "GT", "HN", "NI", "PA", "SV"}
+
+
+def test_collection_extracts_multiple_verified_offers_from_one_page(engine, settings):
+    live = settings.model_copy(update={"dataset_scope": "live", "ingestion_mode": "prototype",
+        "prototype_catalogue_enabled": True, "ingestion_enabled": True, "firecrawl_api_key": SecretStr("fixture")})
+    landing = "https://retailer.com.bz/menstrual-products"
+    html = '<script type="application/ld+json">' + json.dumps({"@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "item": {"@type": "Product", "name": title, "url": url,
+         "brand": "Fixture", "offers": {"@type": "Offer", "price": "9.99", "priceCurrency": "BZD", "url": url}}}
+        for title, url in (("Sanitary pads", PRODUCT), ("Menstrual cup", "https://retailer.com.bz/products/menstrual-cup"),
+                           ("Menstrual disc", "https://other.com.bz/products/disc"),
+                           ("Tampons", "https://retailer.com.bz/private/products/tampons"))
+    ]}) + "</script>"
+    with Session(engine, expire_on_commit=False) as db:
+        result = run_prototype(db, live, job="all", max_pages=1, max_credits=4, policy_check=read_policy,
+            page_check=access, plan_override=[("BZ", "product", "regional fixture")],
+            search=lambda *_args, **_kwargs: ([{"url": landing, "title": "Menstrual products"}], 2),
+            fetch=lambda *_args, **_kwargs: ScrapedPage(html, 1))
+        assert result["listings_imported"] == 2 and result["pages_scraped"] == 1
+        evidence = db.scalar(select(PrototypePage).where(PrototypePage.url == PRODUCT))
+        assert evidence.facts["collection_evidence_url"] == landing
+    with TestClient(create_app(live)) as api:
+        grouped = api.get("/api/v1/products?country=BZ&group_by_product=true").json()
+        assert len(grouped["products"]) == 2
+        assert {row["source_url"] for row in grouped["listings"]} == {PRODUCT, "https://retailer.com.bz/products/menstrual-cup"}
+
+
+def test_product_group_preserves_publisher_variants_and_currency(engine, settings):
+    source = SimpleNamespace(id="preview-fixture", country_code="BZ", homepage="https://retailer.com.bz/", name="Store")
+    markup = '<script type="application/ld+json">' + json.dumps({"@type": "ProductGroup", "url": PRODUCT,
+        "name": "Sanitary pads", "brand": "Fixture", "hasVariant": [
+            {"@type": "Product", "name": "Sanitary pads - " + size, "offers": {"@type": "Offer",
+              "price": "9.99", "priceCurrency": "BZD", "url": PRODUCT + "?variant=" + str(index),
+              "availability": "https://schema.org/" + status}}
+            for index, (size, status) in enumerate([("Large", "InStock"), ("Small", "OutOfStock")], 1)
+        ]}) + "</script>"
+    rows = extract_products(markup, source, PRODUCT, utcnow())
+    assert len({entry[0].external_id for entry in rows}) == 2
+    assert [(entry[0].variant_label, entry[0].currency, entry[2]["published_orderable"]) for entry in rows] == [
+        ("Large", "BZD", True), ("Small", "BZD", False),
+    ]
+    live = settings.model_copy(update={"dataset_scope": "live", "ingestion_enabled": True,
+                                      "firecrawl_api_key": SecretStr("fixture")})
+    with Session(engine, expire_on_commit=False) as db:
+        result = run_prototype(db, live, job="all", max_pages=1, max_credits=4, policy_check=read_policy,
+            page_check=access, plan_override=[("BZ", "product", "variant fixture")],
+            search=lambda *_args, **_kwargs: ([{"url": PRODUCT, "title": "Sanitary pads"}], 2),
+            fetch=lambda *_args, **_kwargs: ScrapedPage(markup, 1))
+        assert result["listings_imported"] == 2
+        availability = db.scalar(select(func.count()).select_from(AvailabilityObservation)
+                                 .where(AvailabilityObservation.dataset_scope == "preview"))
+        assert availability == 2
 
 
 def test_material_leads_are_internal_and_idempotent(engine):

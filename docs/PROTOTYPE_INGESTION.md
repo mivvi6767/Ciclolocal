@@ -2,6 +2,20 @@
 
 The operator collector defaults to `INGESTION_MODE=prototype`. It starts with an empty retailer database, discovers public leads through Firecrawl Search, and stages the evidence in the existing catalogue database under an internal `preview` scope. `INGESTION_MODE=production` uses the reviewed source workflow and its source-specific rights, URLs, currency and validation requirements. Production cannot publish the preview dataset or open preview consumer plans.
 
+## Populate the regional catalogue locally
+
+Activate the project virtual environment and run this from `backend`.
+
+~~~sh
+python -m app.ingestion.populate
+~~~
+
+The command uses the configured Supabase database and Firecrawl key. It uses prototype mode and requires `INGESTION_ENABLED=true` for collection. It checks the Firecrawl account balance and shares one budget between regional product search, assistance search and page collection. The effective cap is the smallest of `--max-credits` (default 30), available account credits and the unused local daily and monthly caps. The local daily cap resets at midnight UTC. `--dry-run` reads the database and plans work without Firecrawl calls.
+
+The command saves search outcome fingerprints and pending pages between invocations. It rotates through English and Spanish discovery queries for all seven countries, prioritizes under-searched countries and holds functional query URLs for review. It can import multiple same-origin structured offers from an eligible catalogue page, retain publisher variant prices and availability, and queue additional observed product links for their own access checks. The worker stores the evidence page alongside catalogue-derived products and sends bounded normalized facts to the configured semantic worker. AI outages leave pending work and permit deterministic collection. Verified commercial and fictional demo data remain in separate scopes.
+
+Use `--max-credits 8 --max-queries 2 --max-pages 2 --ai-calls 1` for a small live run. The JSON summary reports the effective budget, input and output counts, country coverage and review outcomes. See [Firecrawl credit usage](https://docs.firecrawl.dev/api-reference/endpoint/credit-usage) and [observed collection results](TEST_RESULTS.md).
+
 ## Run a bounded collection
 
 From `backend`, configure the existing live database connection and Firecrawl key. Use `DATASET_SCOPE=live` for the operator process and `INGESTION_ENABLED=true` for paid work. Migrate before running the worker.

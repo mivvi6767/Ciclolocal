@@ -2,14 +2,14 @@
 
 import asyncio
 import json
-from collections import Counter
+from collections import Counter, deque
 from datetime import timedelta
 from time import monotonic
-from urllib.parse import parse_qsl, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlsplit, urlunsplit
 from uuid import uuid4
 
 import httpx
-from sqlalchemy import delete, or_, select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from app.catalogue.csv_rows import decode_row
@@ -31,7 +31,15 @@ from app.geography import BranchEvidence
 from app.ingestion.collector import DEADLINE, LOCK, acquire, audit, debit
 from app.ingestion.firecrawl import MAX_RESPONSE, FetchError, approved_url, scrape
 from app.ingestion.prototype_access import eligible_page, inspect_site
-from app.ingestion.prototype_facts import COUNTRY_INFO, category, community_facts, extract_products, label
+from app.ingestion.prototype_facts import (
+    COUNTRY_INFO,
+    catalogue_links,
+    catalogue_records,
+    category,
+    community_facts,
+    extract_products,
+    label,
+)
 from app.ingestion.semantic import discovery_queries, queue_decision
 from app.models import utcnow
 from app.services.plans import insert_once
@@ -111,11 +119,14 @@ def candidate_url(value):
     if not isinstance(value, str):
         raise ValueError("invalid_candidate_url")
     parts = urlsplit(value)
-    # Strip tracking fields only. A product identified by a query parameter needs its own safe exact URL.
-    if parts.query and any(k not in {"gclid", "fbclid"} and not k.startswith("utm_")
-                           for k, _ in parse_qsl(parts.query, keep_blank_values=True)):
-        raise ValueError("unsupported_candidate_url")
-    return approved_url(urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")))
+    tracking = {"gclid", "fbclid", "srsltid", "msclkid", "gbraid", "wbraid", "_gl"}
+    if any(k.casefold() not in tracking and not k.casefold().startswith("utm_")
+           for k, _ in parse_qsl(parts.query, keep_blank_values=True, max_num_fields=30)):
+        raise ValueError("candidate_functional_query")
+    if parts.path in ("", "/"):
+        raise ValueError("candidate_homepage")
+    # Preserve product-selection parameters by holding those URLs for review.
+    return approved_url(urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%~.-_"), "", "")))
 
 
 def record_discovery(db, country, kind, hits, clock):
@@ -127,8 +138,9 @@ def record_discovery(db, country, kind, hits, clock):
             continue
         try:
             url = candidate_url(hit.get("url"))
-        except ValueError:
-            skipped["unsupported_candidate_url"] += 1
+        except ValueError as exc:
+            reason = str(exc)
+            skipped[reason if reason in {"candidate_functional_query", "candidate_homepage"} else "unsupported_candidate_url"] += 1
             continue
         hostname = urlsplit(url).hostname
         suffix = hostname.rsplit(".", 1)[-1].upper()
@@ -139,7 +151,9 @@ def record_discovery(db, country, kind, hits, clock):
         path = urlsplit(url).path
         if kind == "product" and (
             path.lower().endswith(".pdf") or any(segment in hostname.split(".") for segment in ("gov", "gob", "edu", "ac"))
-            or not category((title or "") + " " + path)
+            or not (category((title or "") + " " + path) or any(phrase in normalized((title or "") + " " + path)
+                    for phrase in ("toallas y tampones", "toallas-y-tampones", "productos menstruales",
+                                   "menstrual products", "feminine care", "higiene femenina")))
         ):
             skipped["not_product_page"] += 1
             continue
@@ -183,7 +197,14 @@ def record_discovery(db, country, kind, hits, clock):
     return sources, pages, skipped
 
 
-def queue(db, job, settings, country, limit, now, refresh_page=None):
+def parser_retry(page):
+    facts = page.facts or {}
+    revision, reason = facts.get("bulk_parser_revision"), facts.get("last_reason")
+    return ((revision is None and reason in ("currency_unverified", "price_unverified"))
+            or (revision == 1 and reason == "record_requires_review"))
+
+
+def queue(db, job, settings, country, limit, now, refresh_page=None, bulk=False):
     statement = select(PrototypePage, Source).join(Source, (Source.dataset_scope == PrototypePage.dataset_scope)
         & (Source.id == PrototypePage.source_id)).where(PrototypePage.dataset_scope == "preview",
                                                       Source.permission_status != "rejected")
@@ -194,6 +215,11 @@ def queue(db, job, settings, country, limit, now, refresh_page=None):
         statement = statement.where(PrototypePage.id == refresh_page, PrototypePage.kind == "product",
                                     PrototypePage.status == "collected", Source.collection_status == "permitted")
     elif job in ("all", "collect", "products", "community"):
+        if bulk:
+            revision = PrototypePage.facts["bulk_parser_revision"].as_integer()
+            reason = PrototypePage.facts["last_reason"].as_string()
+            cooldown = or_(cooldown, and_(revision.is_(None), reason.in_(("currency_unverified", "price_unverified"))),
+                           and_(revision == 1, reason == "record_requires_review"))
         statement = statement.where(PrototypePage.collected_at.is_(None), cooldown)
         if job not in ("all", "collect"):
             statement = statement.where(PrototypePage.kind == ("product" if job == "products" else "community"))
@@ -203,6 +229,8 @@ def queue(db, job, settings, country, limit, now, refresh_page=None):
             cooldown, or_(field.is_(None), field <= now - timedelta(days=settings.prototype_refresh_days)))
     rows = db.execute(statement.order_by(PrototypePage.checked_at.asc().nulls_first(),
         PrototypePage.discovered_at, PrototypePage.id).limit(limit)).all()
+    if bulk:
+        rows.sort(key=lambda entry: not parser_retry(entry[0]))
     groups = {}
     for page, source in rows:
         groups.setdefault((page.kind, source.country_code), []).append((page, source))
@@ -256,8 +284,8 @@ def preserve_independent_observations(db, page, source, job, raw):
     return decode_row(raw, source.id, "preview", None)
 
 
-def record_product(db, page, source, html, job, now):
-    offers = extract_products(html, source, page.url, now)
+def record_product(db, page, source, html, job, now, *, offers=None):
+    offers = offers if offers is not None else extract_products(html, source, page.url, now)
     retailer_name = offers[0][0].retailer
     source.name = retailer_name
     source.attribution = retailer_name
@@ -274,7 +302,7 @@ def record_product(db, page, source, html, job, now):
         if job == "availability" and row.availability == "unknown" and orderable is None:
             continue
         inserted += int(batch.record(row, raw))
-        if orderable is not None and job != "prices":
+        if orderable is not None and job != "prices" and row.availability == "unknown":
             listing_id = key("listing", source.id, retailer_id, row.external_id)
             batch.add(AvailabilityObservation, {
                 "id": key("orderability", listing_id, now), "listing_id": listing_id, "source_id": source.id,
@@ -309,18 +337,67 @@ def record_product(db, page, source, html, job, now):
     return inserted
 
 
+def record_product_page(db, page, source, html, job, now, policy):
+    if job in ("prices", "availability"):
+        inserted = record_product(db, page, source, html, job, now)
+        return 1, inserted
+    try:
+        inserted = record_product(db, page, source, html, job, now)
+        return 1, inserted
+    except ValueError as error:
+        if str(error) not in ("ambiguous_product", "no_structured_menstrual_product", "offer_url_mismatch"):
+            raise
+    total, accepted = 0, 0
+    for candidate, offers in catalogue_records(html, source, page.url, now, candidate_url):
+        if candidate == page.url or not policy.allowed(candidate):
+            continue
+        id_ = key("prototype-page", source.id, candidate, "product")
+        child = db.get(PrototypePage, id_)
+        if child and child.collected_at:
+            continue
+        try:
+            with db.begin_nested():
+                if child is None:
+                    child = PrototypePage(id=id_, dataset_scope="preview", source_id=source.id, url=candidate,
+                        kind="product", status="collected", discovered_at=now)
+                    db.add(child)
+                inserted = record_product(db, child, source, html, job, now, offers=offers)
+                child.facts = {**child.facts, "collection_evidence_url": page.url}
+                child.status = "collected"
+                child.collected_at = child.price_checked_at = child.stock_checked_at = now
+            total += inserted
+            accepted += 1
+        except (IntegrityError, ValueError):
+            continue
+    links = [{"url": candidate, "title": title} for candidate, title in catalogue_links(html, page.url, candidate_url).items()
+             if policy.allowed(candidate)]
+    linked = record_discovery(db, source.country_code, "product", links, lambda: now)[1]
+    if not accepted and not links:
+        raise ValueError("no_structured_menstrual_product")
+    page.facts = {**(page.facts or {}), "catalogue_landing": True, "new_product_links": linked}
+    return accepted, total
+
+
 def collect(
     db, run, settings, client, job, pages, clock, deadline, credit_limit, country,
-    counters, skipped_sources, *, policy_check, page_check, fetch, refresh_page=None,
+    counters, skipped_sources, *, policy_check, page_check, fetch, refresh_page=None, bulk=False,
 ):
     policies = {}
     attempted = 0
     per_host = Counter()
     countries = set()
     origin_blocked = set()
-    for page, source in queue(db, job, settings, country, min(160, max(32, pages * 12)), clock(), refresh_page):
+    limit = min(160, max(32, pages * 12))
+    pending = deque(queue(db, job, settings, country, limit, clock(), refresh_page, bulk=bulk))
+    queued = {page.id for page, _ in pending}
+    while pending:
+        page, source = pending.popleft()
         if attempted >= pages or monotonic() >= deadline or max(run.estimated_credits, run.reported_credits or 0) >= credit_limit:
             break
+        if job in ("prices", "availability") and (page.facts or {}).get("catalogue_landing"):
+            continue
+        if bulk and (page.facts or {}).get("last_reason") in {"no_structured_menstrual_product", "community_program_unverified"}:
+            continue
         host = urlsplit(page.url).hostname
         if host in origin_blocked or per_host[host] >= 2:
             continue
@@ -357,9 +434,10 @@ def collect(
                     record_program(db, page, source, result.html, observed)
                     counters["community_records"] += 1
                 else:
-                    inserted = record_product(db, page, source, result.html, job, observed)
-                    counters["products_extracted"] += 1
-                    counters["products_imported"] += int(inserted > 0 and page.collected_at is None)
+                    extracted, inserted = record_product_page(db, page, source, result.html, job, observed, policy)
+                    counters["products_extracted"] += extracted
+                    counters["pages_discovered"] += (page.facts or {}).get("new_product_links", 0)
+                    counters["products_imported"] += extracted if inserted > 0 and page.collected_at is None else 0
                     counters["listings_imported"] += inserted if page.collected_at is None else 0
                     counters["observations_imported"] += inserted
                     if job != "availability":
@@ -389,7 +467,14 @@ def collect(
             if page.collected_at and source.collection_status == "permitted":
                 page.status = "collected"
             page.facts = {**(page.facts or {}), "last_reason": outcome}
+        if bulk and sent:
+            page.facts = {**(page.facts or {}), "bulk_parser_revision": 2}
         audit(db, run, {"url": page.url, "source": source.id, "kind": page.kind}, outcome, credits)
+        if outcome == "collected" and (page.facts or {}).get("new_product_links"):
+            for next_page, next_source in queue(db, job, settings, country, limit, clock(), bulk=bulk):
+                if next_page.id not in queued:
+                    queued.add(next_page.id)
+                    pending.append((next_page, next_source))
         if sent and outcome in ("rate_limited", "provider_authentication_failed", "provider_credits_exhausted"):
             break
     return countries
@@ -398,7 +483,7 @@ def collect(
 def run_prototype(
     db, settings, *, job="all", country=None, max_queries=None, max_pages=None, max_credits=None, offline=False,
     http=None, search=query_firecrawl, policy_check=inspect_site, page_check=eligible_page, fetch=scrape, clock=utcnow,
-    refresh_page=None,
+    refresh_page=None, plan_override=None,
 ):
     if settings.catalogue_scope != "live":
         return {"status": "live_scope_required"}
@@ -410,6 +495,8 @@ def run_prototype(
         pages = 1
     credit_limit = min(max_credits or settings.ingestion_daily_credits, settings.ingestion_daily_credits, settings.ingestion_monthly_credits)
     plan = [(code, kind, query) for code, kind, query in search_plan(job) if not country or code == country]
+    if plan_override is not None:
+        plan = plan_override
     if job == "discover" and country:
         plan = [(country, "product", query) for query in RETAILER_HINTS.get(country, ())] + plan
     if job in ("all", "community"):
@@ -441,10 +528,11 @@ def run_prototype(
     discovered_countries = set()
     try:
         ai_status = 'not_requested'
-        if plan and job != 'all' and queries > 1:
+        if plan_override is None and plan and job != "all" and queries > 1:
             suggestion_country, kind, _ = plan[0]
             ai_status, suggestions = asyncio.run(discovery_queries(settings, suggestion_country, kind))
             plan[1:1] = [(suggestion_country, kind, text) for text in suggestions[:1]]
+        search_halted = False
         for code, kind, query in plan[:queries]:
             if (monotonic() >= deadline or max(run.estimated_credits, run.reported_credits or 0) + SEARCH_COST > credit_limit
                 or not debit(db, run, settings, clock(), cost_per_call=SEARCH_COST)):
@@ -453,8 +541,9 @@ def run_prototype(
             try:
                 hits, credits = search(client, settings.firecrawl_api_key.get_secret_value(), query, deadline, country=code)
             except FetchError as error:
-                audit(db, run, {"country": code, "kind": kind}, str(error))
+                audit(db, run, {"country": code, "kind": kind, "query_key": key(code, kind, query)}, str(error))
                 if str(error) in ("search_http_401", "search_http_402", "search_http_403", "search_http_429"):
+                    search_halted = True
                     break
                 continue
             found, new, reasons = record_discovery(db, code, kind, hits, clock)
@@ -468,9 +557,10 @@ def run_prototype(
                 stats["ngo_resources_discovered"] += new
             else:
                 stats["material_sources_discovered"] += new
-            audit(db, run, {"country": code, "kind": kind, "leads": new}, "search_complete", credits)
+            audit(db, run, {"country": code, "kind": kind, "leads": new, "query_key": key(code, kind, query),
+                            "discarded_hits": dict(reasons)}, "search_complete", credits)
         import_countries = collect(db, run, settings, client, job, pages, clock, deadline, credit_limit, country,
-            stats, skipped, policy_check=policy_check, page_check=page_check, fetch=fetch, refresh_page=refresh_page) if job not in SEARCH_ONLY else set()
+            stats, skipped, policy_check=policy_check, page_check=page_check, fetch=fetch, refresh_page=refresh_page, bulk=plan_override is not None) if job not in SEARCH_ONLY and not search_halted else set()
         reasons = Counter(reason for outcomes in skipped.values() for reason in outcomes)
         summary = {name: len(value) if isinstance(value, set) else value for name, value in stats.items()}
         summary.update(ai_discovery=ai_status, countries_discovered=sorted(discovered_countries), countries_imported=sorted(import_countries),
