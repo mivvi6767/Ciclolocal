@@ -106,6 +106,10 @@ The consumer Product guide answers typed questions on choosing, using and caring
 
 The guide also retrieves matching catalogue offers and verified community programmes for supported discovery questions. Set `AI_ENABLED=true`, `AI_BASE_URL=https://ai.spuric.com/v1`, `AI_MODEL` and `AI_API_KEY` in the backend environment to enable Spur. See the [semantic worker and provider verification](docs/PROTOTYPE_INGESTION.md). The provider receives fixed topic and product labels and candidate guide IDs and titles. The server renders the selected, reviewed text. The older `/api/v1/chat` endpoint still accepts the supplied fictional prompts for legacy clients. Provider credentials stay on the backend. [API behavior](docs/API.md)
 
+## Import reviewed catalogue data
+
+The [reviewed November 28 manifest](data/catalogue/2026-11-28-preview.json) contains attributed retailer and programme evidence. From `backend` run `python -m app.catalogue.import_preview ../data/catalogue/2026-11-28-preview.json` to validate and roll back. Add `--apply` to persist the reviewed prototype records. [Import runbook](docs/PROTOTYPE_INGESTION.md)
+
 ## Populate the real prototype catalogue
 
 From `backend`, activate the project virtual environment and run `python -m app.ingestion.populate`. The command uses the existing Supabase and Firecrawl configuration, checks the account balance and respects the configured limits. It discovers candidates across Central America, collects permitted factual product and assistance records and queues semantic review. Add `--dry-run` for the local plan. [Population runbook](docs/PROTOTYPE_INGESTION.md)

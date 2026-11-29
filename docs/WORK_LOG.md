@@ -379,3 +379,25 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **Verified results** Three products, 22 retailer offers and variants, 35 price observations, 22 availability observations and zero programme records. Foemi and Cíclica have actual offers, all in Costa Rica. The three budgeted attempts made three discovery queries and three scrapes. They found zero new retailer or NGO leads, reconciled zero duplicate records, and left 17 semantic decisions pending. Firecrawl confirmed 975 account credits remaining. The local daily reservation cap has zero credits left.
 - **Validation** The grouped FastAPI query returned three cards with 13, six and three variants. The English 390 px Chromium check verified one Cíclica card, six choices and the source link. Ruff and all 79 backend tests passed. Run results and remaining gaps are recorded in [test evidence](TEST_RESULTS.md) and DEV-016.
 - **Resume** Run `python -m app.ingestion.populate` from `backend` once the configured daily allowance is available again. Keep collection separate from Railway scheduling and use the existing authorization rules.
+
+### 2026-11-28T20:52:38-05:00 — Codex — Direct retailer catalogue collection
+
+- Status IN PROGRESS on main at 9704235. Preserve the unrelated editor and ignore changes.
+- **WHAT** Review existing staged sources and locate retailer category pages and assistance programmes across seven countries. Extract factual observed offers into a transferable manifest and import qualifying rows to Supabase preview.
+- **HOW** Use public research and eligible publisher catalogues within the authorized credit budget. Review country, product, price, pack, availability and collection evidence. Reuse the normalized catalogue writer and route projections. Validate the dataset, make the live import and verify grouped API and browser results.
+- **WHY** The hackathon requires real catalogue coverage. Direct reviewed data collection can progress independently of scheduled discovery and Spur. See DEV-017.
+
+#### 2026-11-28T21:07:05-05:00 — Reviewed dataset and transactional dry run
+
+- **WHAT** Assembled and validated 330 priced offers from 11 storefronts in six countries and six documented programme references. Removed accessories and the alternate link to the Foemi kit already in Supabase.
+- **HOW** Used publisher category evidence and exact product pages, local currency proof, documented pack dimensions and GTIN matches. Reviewed rights and coverage before normalizing prices and availability. The Supabase import dry run validated 330 offer observations and six programme references across 17 source records and rolled back. Applied and checked schema 0009, which permits manually reviewed preview sources without adding tables.
+- **WHY** Batch the source evidence rapidly while using the existing price and availability history, product identities, grouped API and verified programme boundary. Better Me Belize listed prices and restricted public reuse, so it was excluded. Firecrawl credits consumed so far are zero.
+
+#### 2026-11-28T21:22:00-05:00 — Visible prototype and final verification
+
+- Status PARTIAL against the collection targets. The user can browse the retained catalogue now. More reviewed sources or permission for larger catalogues are needed to reach the targets. See DEV-017.
+- **WHAT** Added 77 eligible offers, six documented programme references and one published shop location. The visible prototype has 59 distinct products, 94 variants, 99 offers, 112 dated prices and ten retailers across six countries. The baseline had 22 offers and two retailers. Belize remains uncovered.
+- **HOW** Applied 0009, validated and imported the reviewed evidence, then replayed the final 77-offer manifest with zero new price observations and one new shop location. Source facts were normalized from public category markup and product observations. Grouped SQL and FastAPI checks preserved genuine offers under unique product cards. Chromium verified Nicaragua at phone width with a publisher link.
+- **Correction** A first import included six Walmart Centroamérica storefronts and Titan. An independent terms search found restrictions beyond the initial preflight. Applied reversible source holds to the seven affected storefronts and removed their 280 offers from the replayable dataset and API. Private historical records remain held.
+- **WHY** The reviewed manifest favors traceable observations and usable storefronts under the existing source and publication controls. This pass used zero Firecrawl credits and made zero Spur calls.
+- **Validation** Ruff and 79 tests passed, including SQLite and PostgreSQL migration rehearsal. See [source evidence](CATALOGUE_SOURCES.md), [test evidence](TEST_RESULTS.md) and the [reviewed manifest](../data/catalogue/2026-11-28-preview.json).

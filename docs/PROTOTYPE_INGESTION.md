@@ -2,6 +2,19 @@
 
 The operator collector defaults to `INGESTION_MODE=prototype`. It starts with an empty retailer database, discovers public leads through Firecrawl Search, and stages the evidence in the existing catalogue database under an internal `preview` scope. `INGESTION_MODE=production` uses the reviewed source workflow and its source-specific rights, URLs, currency and validation requirements. Production cannot publish the preview dataset or open preview consumer plans.
 
+## Import reviewed publisher evidence
+
+Use the reviewed-manifest path when the operator has checked the publisher's robots directives and terms and has factual product or programme evidence. The importer validates the source, date, currency, product, pack and availability fields and projects the data through the existing preview catalogue. Leave location or availability null when the evidence supplies neither. The same manifest can be replayed without creating duplicate price observations.
+
+From `backend`, activate the project virtual environment and run the first command to validate and roll back. The second command commits the validated manifest.
+
+~~~sh
+python -m app.catalogue.import_preview ../data/catalogue/2026-11-28-preview.json
+python -m app.catalogue.import_preview ../data/catalogue/2026-11-28-preview.json --apply
+~~~
+
+Alembic 0009 permits reviewed sources in the existing preview namespace. The manifest preserves product URLs, checked catalogue and terms URLs, price observations, quantities and documented programme references. Publish current assistance only after independent verification. Use the existing fictional and commercial scopes for their respective audiences.
+
 ## Populate the regional catalogue locally
 
 Activate the project virtual environment and run this from `backend`.

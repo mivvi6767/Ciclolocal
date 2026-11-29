@@ -20,12 +20,12 @@ def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-def insert_record(db: Session, table, values: dict):
+def insert_record(db: Session, table, values: dict | list[dict]):
     insert = postgres_insert if db.get_bind().dialect.name == "postgresql" else sqlite_insert
-    return insert(table).values(**values)
+    return insert(table).values(values)
 
 
-def insert_once(db: Session, table, values: dict, keys: list[str]) -> None:
+def insert_once(db: Session, table, values: dict | list[dict], keys: list[str]) -> None:
     db.execute(insert_record(db, table, values).on_conflict_do_nothing(index_elements=keys))
 
 

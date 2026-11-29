@@ -41,7 +41,7 @@ class Source(Scoped, Base):
         CheckConstraint("(acquisition_method = 'openstreetmap') = (id LIKE 'osm-%')", name="ck_osm_source_namespace"),
         CheckConstraint(
             "(dataset_scope = 'preview') = (id LIKE 'preview-%') AND "
-            "(dataset_scope <> 'preview' OR acquisition_method = 'firecrawl')",
+            "(dataset_scope <> 'preview' OR acquisition_method IN ('firecrawl', 'manual_csv'))",
             name="ck_preview_source_namespace",
         ),
     )

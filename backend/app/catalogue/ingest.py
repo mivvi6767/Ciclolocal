@@ -389,8 +389,12 @@ class Batch:
 
     def write(self, db):
         for model in MODELS:
+            groups = defaultdict(list)
             for record in self.pending[model].values():
-                insert_once(db, model, record, ["dataset_scope", "id"])
+                groups[tuple(sorted(record))].append(record)
+            for records in groups.values():
+                for start in range(0, len(records), 100):
+                    insert_once(db, model, records[start:start + 100], ["dataset_scope", "id"])
             for id_, patch in self.patches[model].items():
                 db.execute(
                     update(model).where(model.dataset_scope == self.scope, model.id == id_).values(**patch)

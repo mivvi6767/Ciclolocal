@@ -43,3 +43,21 @@ CEPIA and Days for Girls are unverified community leads. A direct review must es
 The Foemi publisher supplied one mixed cloth-pad page with 13 pack compositions and a disc page with three variants. Permission checks supported the isolated factual preview. A targeted recheck added dated price evidence. Commercial reuse remains a separate review decision. [Foemi audit](FOEMI_RECONCILIATION.md)
 
 Two indexed Honduras retailer pages advanced to source checks. One policy homepage was unavailable and the other selected page lacked a structured menstrual product. The Honduras programme page lacked the evidence for active verified distribution. One Costa Rican material-supplier lead entered the private semantic source queue. These leads retain their URLs and outcomes in the operator audit. [Test results](TEST_RESULTS.md)
+
+## Direct catalogue evidence, November 28, 2026
+
+The [reviewed manifest](../data/catalogue/2026-11-28-preview.json) records the exact offer URL, catalogue evidence, source access review, date and stated price or availability. The visible Supabase preview combines 77 newly retained offers with 22 earlier offers. Availability describes the publisher's online listing. One independently documented physical shop was recorded separately.
+
+| Country | Visible offers | Retailer evidence |
+| --- | ---: | --- |
+| Belize | 0 | [Better Me Belize terms](https://www.bettermebelize.com/terms-and-conditions) restrict public reuse. Other reviewed catalogues did not supply qualifying priced records. |
+| Costa Rica | 44 | [Foemi reusable pads](https://foemicr.com/collections/toallas-de-tela-foemi) and [Cíclica's menstrual catalogue](https://ciclicaoficial.com/collections/menstruacion) |
+| Guatemala | 12 | [Admark pads and tampons](https://admark.com.gt/product-category/cuidado-personal/toallas-sanitarias/), [Aletse's catalogue](https://copasmenstrualesgt.com/tienda-2/?v=7799813922eb) and [Shopy Guatemala](https://shopy.com.gt/products/copa-menstrual-enna-talla-m) |
+| Honduras | 1 | [Musa Íntimos](https://www.musaintimoshn.com/products/copa-menstrual) |
+| Nicaragua | 25 | [Distribuidora Jirón's sanitary-pad catalogue](https://distribuidorajiron.com.ni/es/214-toalla-sanitaria) |
+| Panama | 5 | [Yoni PTY](https://yonipty.com/tienda/) and [Amapola Panamá](https://amapolapanama.com/menstruacion-e-higiene-intima/) |
+| El Salvador | 12 | [The Eco Shop menstrual catalogue](https://www.theecoshopsv.com/collections/menstruacion-sostenible) and its [published store address](https://www.theecoshopsv.com/products/toalla-sanitaria-nocturna) |
+
+The initial automated public-page preflight missed [Walmart Centroamérica's regional restrictions](https://www.paiz.com.gt/terminos-y-condiciones-de-compra) and [Titan's personal-use limits](https://titan.com.pa/pages/terminos-y-condiciones). Follow-up review put seven storefronts and 280 imported offers on a private database hold. The replayable manifest contains no records from those storefronts. Product searches and price-history responses enforce the hold. Commercial reuse review remains separate.
+
+Six programme references are available as preview suggestions. They document activity reported by [Partner for Surgery](https://partnerforsurgery.org/womens-and-girls-health/), [The Pad Project](https://thepadproject.org/how-we-help/), [Pink Box Purpose](https://www.pinkboxpurpose.org/period), [UNICEF and World Vision in El Salvador](https://www.unicef.org/elsalvador/historias/acceso-dignidad-y-esperanza-la-historia-de-leticia), [UNFPA Nicaragua](https://nicaragua.unfpa.org/es/news/unfpa-reafirma-su-compromiso-con-el-bienestar-de-las-adolescentes-y-mujeres-de-nicaragua) and [the Municipality of Panama](https://mupa.gob.pa/mas-de-500-ninas-y-adolescentes-que-viven-en-albergues-recibiran-toallas-sanitarias-y-productos-de-higiene-intima/). Three report historical activities. Current distribution availability remains unverified.
