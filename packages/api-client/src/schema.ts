@@ -344,6 +344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Overview */
+        get: operations["export_overview_api_v1_analytics_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/assistant": {
         parameters: {
             query?: never;
@@ -388,6 +405,23 @@ export interface paths {
         };
         /** Reopen Report */
         get: operations["reopen_report_api_v1_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Report */
+        get: operations["export_report_api_v1_reports__report_id__export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -584,6 +618,20 @@ export interface components {
             /** Radius Km */
             radius_km?: number | null;
         };
+        /** AffordabilityGap */
+        AffordabilityGap: {
+            region: components["schemas"]["MarketRegion"];
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other";
+            budget: components["schemas"]["BudgetCount"];
+            /** Lowest Pack Price */
+            lowest_pack_price: string;
+            /** Observed Offers */
+            observed_offers: number;
+        };
         /** BranchSearchResult */
         BranchSearchResult: {
             /** Branches */
@@ -762,6 +810,35 @@ export interface components {
             site_name?: string | null;
             /** Distance Km */
             distance_km?: number | null;
+        };
+        /** ComparablePrices */
+        ComparablePrices: {
+            /** Id */
+            id: string;
+            product: components["schemas"]["LocalText"];
+            /** Variant Label */
+            variant_label?: string | null;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "BZD" | "GTQ" | "HNL" | "USD" | "NIO" | "CRC" | "PAB" | "MXN" | "CAD" | "EUR";
+            /** Pack Quantity */
+            pack_quantity: number;
+            /** Unit Kind */
+            unit_kind: string;
+            /** Minimum */
+            minimum?: string | null;
+            /** Median */
+            median?: string | null;
+            /** Maximum */
+            maximum?: string | null;
+            /** Median Unit Price */
+            median_unit_price?: string | null;
+            /** Current Offers */
+            current_offers: components["schemas"]["ObservedPrice"][];
+            /** History */
+            history: components["schemas"]["ObservedPrice"][];
         };
         /** ConsumerPlan */
         ConsumerPlan: {
@@ -1021,6 +1098,16 @@ export interface components {
             observed_listings?: number | null;
             /** Retailer Locations */
             retailer_locations?: number | null;
+            /** Unmatched */
+            unmatched?: number | null;
+            /** Outside Budget */
+            outside_budget?: number | null;
+            /** Assistance */
+            assistance?: number | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
         };
         /** GoogleChoice */
         GoogleChoice: {
@@ -1434,6 +1521,14 @@ export interface components {
             verified_stock_listings: number | null;
             /** Participating Localities */
             participating_localities: number | null;
+            /** Distinct Products */
+            distinct_products?: number | null;
+            /** Retailers */
+            retailers?: number | null;
+            /** Current Prices */
+            current_prices?: number | null;
+            /** Dated Prices */
+            dated_prices?: number | null;
         };
         /** MarketOpportunity */
         MarketOpportunity: {
@@ -1469,6 +1564,8 @@ export interface components {
             basis: "recorded_gap" | "coverage_review";
             /** Sources */
             sources: components["schemas"]["SupplyEvidence"][];
+            /** Action */
+            action?: ("coverage" | "affordability" | "distribution" | "sourcing") | null;
         };
         /** MarketOverview */
         MarketOverview: {
@@ -1506,6 +1603,16 @@ export interface components {
             supply_limited: boolean;
             /** Opportunities */
             opportunities: components["schemas"]["MarketOpportunity"][];
+            /** Median Budget Bands */
+            median_budget_bands?: components["schemas"]["BudgetCount"][];
+            /** Comparable Prices */
+            comparable_prices?: components["schemas"]["ComparablePrices"][];
+            /** Assortment */
+            assortment?: components["schemas"]["RetailerAssortment"][];
+            /** Mapped Retailers */
+            mapped_retailers?: number | null;
+            /** Affordability Gaps */
+            affordability_gaps?: components["schemas"]["AffordabilityGap"][];
         };
         /** MarketPriceRange */
         MarketPriceRange: {
@@ -1561,7 +1668,7 @@ export interface components {
              * Purpose
              * @enum {string}
              */
-            purpose: "opportunity" | "distribution" | "overview";
+            purpose: "opportunity" | "distribution" | "overview" | "category" | "affordability" | "pricing";
             filters: components["schemas"]["MarketFilter"];
             /** Opportunity Id */
             opportunity_id?: string | null;
@@ -1582,7 +1689,7 @@ export interface components {
              * @default overview
              * @enum {string}
              */
-            purpose: "opportunity" | "distribution" | "overview";
+            purpose: "opportunity" | "distribution" | "overview" | "category" | "affordability" | "pricing";
             /** Opportunity Id */
             opportunity_id?: string | null;
         };
@@ -1602,7 +1709,7 @@ export interface components {
              * Purpose
              * @enum {string}
              */
-            purpose: "opportunity" | "distribution" | "overview";
+            purpose: "opportunity" | "distribution" | "overview" | "category" | "affordability" | "pricing";
             filters: components["schemas"]["MarketFilter"];
             /** Opportunity Id */
             opportunity_id?: string | null;
@@ -1623,7 +1730,7 @@ export interface components {
              * Purpose
              * @enum {string}
              */
-            purpose: "opportunity" | "distribution" | "overview";
+            purpose: "opportunity" | "distribution" | "overview" | "category" | "affordability" | "pricing";
             filters: components["schemas"]["MarketFilter"];
             /** Opportunity Id */
             opportunity_id?: string | null;
@@ -1768,6 +1875,24 @@ export interface components {
              * @default https://opendatacommons.org/licenses/odbl/1-0/
              */
             license_url: string;
+        };
+        /** ObservedPrice */
+        ObservedPrice: {
+            /** Listing Id */
+            listing_id: string;
+            /** Retailer */
+            retailer: string;
+            /** Price */
+            price: string;
+            /** Unit Price */
+            unit_price?: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Source Url */
+            source_url?: string | null;
         };
         /** OfferPriceObservation */
         OfferPriceObservation: {
@@ -2219,6 +2344,17 @@ export interface components {
             /** Distribution Sites */
             distribution_sites?: components["schemas"]["CommunitySite"][];
         };
+        /** RetailerAssortment */
+        RetailerAssortment: {
+            /** Retailer */
+            retailer: string;
+            /** Products */
+            products?: number | null;
+            /** Listings */
+            listings: number;
+            /** Categories */
+            categories: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other")[];
+        };
         /** RetailerBranch */
         RetailerBranch: {
             /** Administrative Area 1 */
@@ -2463,6 +2599,12 @@ export interface components {
             site_reference?: string | null;
             /** Retailer Location Id */
             retailer_location_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Variant Id */
+            variant_id?: string | null;
+            /** Variant Label */
+            variant_label?: string | null;
             /** Administrative Area 1 */
             administrative_area_1?: string | null;
             /**
@@ -3188,6 +3330,44 @@ export interface operations {
             };
         };
     };
+    export_overview_api_v1_analytics_export_get: {
+        parameters: {
+            query?: {
+                mode?: "demo" | "live";
+                country?: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+                region?: string | null;
+                administrative_area_1?: string | null;
+                geography_level?: "country" | "administrative_area_1" | "locality";
+                category?: ("disposable_pad" | "reusable_pad" | "tampon" | "menstrual_cup" | "menstrual_disc" | "period_underwear" | "pantyliner" | "menstrual_kit" | "other" | "either" | "unsure") | null;
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ask_api_v1_analytics_assistant_post: {
         parameters: {
             query?: never;
@@ -3292,6 +3472,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketSavedReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_report_api_v1_reports__report_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
                 };
             };
             /** @description Validation Error */

@@ -27,7 +27,7 @@ The [browser app on port 8081](http://localhost:8081/?lang=en) also reads OpenSt
 
 Check the API URL used by the Expo build. The live fixture preview points to port 8201 and the prototype browser app points to port 8303. Include `http://localhost:8081` alongside the other origins in `ALLOWED_ORIGINS` for the API selected by the build. Restart the API and refresh the web app. The origin includes the scheme, hostname and port.
 
-The [business dashboard on port 3000](http://localhost:3000/en/business/) has a separate local live API on port 8304. Its ignored `apps/web/.env.local` sets `NEXT_PUBLIC_API_URL=http://127.0.0.1:8304`, `NEXT_PUBLIC_MARKET_MODE=live` and `NEXT_PUBLIC_MOBILE_URL=http://localhost:8081`. Run `npm run build -w @ciclolocal/web` from the root after changing a public URL. The port 8201 fixture API is configured for the isolated site on port 3201.
+The [business dashboard on port 3000](http://localhost:3000/en/business/) has a separate local live API on port 8306. Its ignored `apps/web/.env.local` sets `NEXT_PUBLIC_API_URL=http://127.0.0.1:8306`, `NEXT_PUBLIC_MARKET_MODE=live` and `NEXT_PUBLIC_MOBILE_URL=http://localhost:8081`. Run `npm run build -w @ciclolocal/web` from the root after changing a public URL. The port 8201 fixture API is configured for the isolated site on port 3201.
 
 Restart the dashboard API from the repository root in PowerShell when needed. Use the existing root `.env` database settings.
 
@@ -35,9 +35,8 @@ Restart the dashboard API from the repository root in PowerShell when needed. Us
 cd backend
 $env:DATASET_SCOPE='live'
 $env:DEMO_MODE='false'
-$env:AI_ENABLED='false'
 $env:ALLOWED_ORIGINS='http://localhost:3000,http://127.0.0.1:3000'
-..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8304 --no-access-log
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8306 --no-access-log
 ```
 
 ## Hosted work in order
@@ -50,3 +49,7 @@ $env:ALLOWED_ORIGINS='http://localhost:3000,http://127.0.0.1:3000'
 ## External research handoff
 
 The configured Supabase preview contains 75 unique products and 115 offers. In the [local consumer app](http://localhost:8081/?lang=en), open **Catalogue**, choose **Guatemala**, and select **Search catalogue** to see **Merula**. Its details display the original price in GTQ, the unverified price date and the retailer source action. The import audit retains the 109 held offers and the 16 community leads. Twelve of the leads are new private pending programme records. Review source or location evidence before moving any held offer or programme into the consumer experience. [Import and replay instructions](RESEARCH_IMPORT.md)
+
+## Market intelligence previews
+
+Open the [fictional market demo](http://localhost:3202/en/business/) to compare two offers for the same Nube 20-pad pack, view its dated history, switch map measures, ask the analyst and export a saved pricing report. Its fictional consumer app on port 8283 and the dashboard use port 8421 and a separate SQLite fixture. Set both frontend API URLs to port 8421, allow both origins, and seed using DATASET_SCOPE=demo. The [live business dashboard](http://localhost:3000/en/business/) uses the updated Supabase-backed API on port 8306. The consumer prototype continues to use port 8303.

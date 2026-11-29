@@ -5,10 +5,9 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from pydantic import Field
-from sqlalchemy import select
 
-from app.catalogue.locations import branch_rows, branch_value
-from app.catalogue.models import Retailer, RetailerLocation, Source
+from app.catalogue.locations import branch_rows, branch_value, osm_rows
+from app.catalogue.models import Retailer, RetailerLocation
 from app.catalogue.normalize import as_utc
 from app.dependencies import DB
 from app.errors import ApiError
@@ -49,26 +48,6 @@ class BranchSearchResult(Contract):
     is_sample: bool
     mapped_places: list[MappedPlace] = Field(default_factory=list)
     osm_attribution: OSMAttribution | None = None
-
-
-def osm_rows(country):
-    return (
-        select(RetailerLocation)
-        .join(Retailer, (Retailer.dataset_scope == RetailerLocation.dataset_scope)
-              & (Retailer.id == RetailerLocation.retailer_id))
-        .join(Source, (Source.dataset_scope == Retailer.dataset_scope) & (Source.id == Retailer.source_id))
-        .where(
-            RetailerLocation.dataset_scope == "live",
-            RetailerLocation.country_code == country,
-            RetailerLocation.osm_active.is_(True),
-            RetailerLocation.osm_type.is_not(None),
-            RetailerLocation.latitude.is_not(None),
-            RetailerLocation.longitude.is_not(None),
-            Source.acquisition_method == "openstreetmap",
-            Source.permission_status == "approved",
-            Source.country_code == country,
-        )
-    )
 
 
 def mapped_value(place, distance):

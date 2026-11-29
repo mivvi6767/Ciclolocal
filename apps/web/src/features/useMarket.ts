@@ -10,7 +10,7 @@ export function useMarket(language: Language) {
   const [data, setData] = useState<API["MarketOverview"] | null>(null);
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [working, setWorking] = useState<"ask" | "save" | "report" | null>(null);
+  const [working, setWorking] = useState<"ask" | "save" | "report" | "export" | null>(null);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [answer, setAnswer] = useState<API["MarketAnswer"] | null>(null);
@@ -93,6 +93,21 @@ export function useMarket(language: Language) {
     list: () => act("report", async () => {
       setReports(await businessRequest(api, (token) => api.marketReports(token)));
     }),
+    download(savedId?: string) {
+      return act("export", async () => {
+        const csv = savedId
+          ? savedId === recovery.id && recovery.token
+            ? await api.reportCsv(recovery)
+            : await businessRequest(api, (token) => api.reportCsv({ id: savedId, token }))
+          : await businessRequest(api, (token) => api.marketCsv(token, filters));
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "ciclolocal-market.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    },
     open(id?: string) {
       return act("report", async () => {
         const result = id

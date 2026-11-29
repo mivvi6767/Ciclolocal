@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, Field, StringConstraints, model_validator
 from sqlalchemy import or_, select
 
 from app.catalogue.csv_rows import verify_url
+from app.catalogue.locations import published_community_rows
 from app.catalogue.models import (
     CommunityProgram,
     DistributionLocation,
@@ -144,28 +145,7 @@ def directory(
         raise ApiError("invalid_input", 422)
     if scope != "live":
         return Directory(programs=[], is_sample=True)
-    statement = (
-        select(CommunityProgram, Source)
-        .join(
-            Source,
-            (Source.dataset_scope == CommunityProgram.dataset_scope)
-            & (Source.id == CommunityProgram.source_id),
-        )
-        .where(
-            CommunityProgram.dataset_scope == scope,
-            CommunityProgram.country == country,
-            CommunityProgram.status == "published",
-            Source.permission_status == "approved",
-            Source.acquisition_method != "fictional",
-            Source.reviewed_at.is_not(None),
-            Source.country_code == country,
-            Source.attribution.is_not(None),
-            CommunityProgram.verified_at <= now,
-            CommunityProgram.verified_at >= now - timedelta(days=request.app.state.settings.stale_days),
-            or_(CommunityProgram.starts_at.is_(None), CommunityProgram.starts_at <= now),
-            or_(CommunityProgram.ends_at.is_(None), CommunityProgram.ends_at >= now),
-        )
-    )
+    statement = published_community_rows(country, now, settings.stale_days)
     if query.access_type:
         statement = statement.where(CommunityProgram.access_type == query.access_type)
     site_clause = DistributionLocation.program_id.in_(statement.with_only_columns(CommunityProgram.id))

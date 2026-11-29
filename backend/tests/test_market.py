@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai.mock import MockProvider
+from app.catalogue.models import PackVariant, PriceObservation, Retailer, RetailListing
 from app.main import create_app
 from app.models import DemandSignal, utcnow
 from app.services.demand import prune, publish
@@ -194,6 +195,11 @@ def test_sealing_hides_small_cells_and_incomplete_partitions(api, engine):
     assert result["metrics"]["requests"] == 10 and result["outcomes"] is None
     assert result["metrics"]["without_suitable"] is None and len(result["geography"]) == 1
     assert result["budgets"][0]["requests"] == 10
+    export = api.get(PREFIX + "/analytics/export", headers=business, params={"start": CLOSED, "end": CLOSED})
+    assert export.status_code == 200 and "text/csv" in export.headers["Content-Type"]
+    assert ",overview,,requests,10," in export.text
+    assert ",outcome," not in export.text
+    assert not any(id_ in export.text for id_ in [*receipts, other])
     with Session(engine) as db:
         assert prune(db, AFTER_CLOSE + timedelta(days=181)) == 11
     assert market(api, business, start=CLOSED, end=CLOSED) == result
@@ -229,3 +235,56 @@ def test_report_persistence_ownership_and_assistant_bounds(settings, engine):
         assert "F1D2" not in json.dumps(mock.calls)
         answer = api.post(PREFIX + "/analytics/assistant", json=question, headers=owner).json()
         assert answer["mode"] == "reviewed"
+
+
+def test_exact_variant_prices_history_and_report_export(api, engine):
+    headers = role(api)
+    now = utcnow()
+    with Session(engine) as db:
+        listing = db.scalars(select(RetailListing).join(
+            PackVariant, (PackVariant.dataset_scope == RetailListing.dataset_scope)
+            & (PackVariant.id == RetailListing.variant_id)
+        ).where(RetailListing.dataset_scope == "demo", RetailListing.access_type == "retail",
+                PackVariant.pack_quantity > 1).order_by(RetailListing.id)).first()
+        row = {column.name: getattr(listing, column.name) for column in RetailListing.__table__.columns}
+        db.add(Retailer(dataset_scope="demo", id="price-test-shop", source_id=listing.source_id,
+                        display_name="Comparable Shop", channel="retail"))
+        db.flush()
+        db.add(RetailListing(**{**row, "id": "price-test-offer", "external_id": "price-test-external",
+                                "retailer_id": "price-test-shop"}))
+        db.flush()
+        for id_, offer, price, observed in [
+            ("competitive-a", listing.id, 3000, now),
+            ("competitive-b", "price-test-offer", 2000, now),
+            ("competitive-old", "price-test-offer", 1900, now - timedelta(days=5)),
+        ]:
+            db.add(PriceObservation(dataset_scope="demo", id=id_, import_key=id_, listing_id=offer,
+                                    source_id=listing.source_id, currency="CRC", price_crc=price,
+                                    price_type="regular", observed_at=observed, ingestion_at=now, original_values={}))
+        db.commit()
+
+    evidence = market(api, headers)
+    group = next(row for row in evidence["comparable_prices"]
+                 if any(offer["listing_id"] == "price-test-offer" for offer in row["current_offers"]))
+    assert group["currency"] == "CRC" and group["minimum"] == "2000"
+    assert group["median"] == "2500" and group["maximum"] == "3000"
+    assert any(offer["price"] == "1900" for offer in group["history"])
+    assert evidence["metrics"]["distinct_products"] > 0
+    assert any(item["retailer"] == "Comparable Shop" for item in evidence["assortment"])
+    assert all(row["requests"] >= 10 for row in evidence["median_budget_bands"])
+
+    answer = api.post(PREFIX + "/analytics/assistant", headers=headers, json={
+        "filters": evidence["filters"], "question": "Which retailer has the lowest comparable prices?",
+    }).json()
+    assert "Comparable Shop" in answer["text"] and "2000" in answer["text"]
+    assert answer["mode"] == "reviewed" and len(answer["source_ids"]) >= 2
+    saved = api.post(PREFIX + "/reports", headers=headers, json={
+        "filters": evidence["filters"], "purpose": "pricing", "client_request_id": str(uuid4()),
+    })
+    assert saved.status_code == 201
+    saved = saved.json()
+    path = PREFIX + "/reports/" + saved["id"] + "/export"
+    assert api.get(path, headers=role(api)).status_code == 404
+    exported = api.get(path, headers=auth(saved["token"]))
+    assert exported.status_code == 200
+    assert f",price,{group['id']},median,2500,CRC" in exported.text

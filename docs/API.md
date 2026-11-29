@@ -116,3 +116,9 @@ Report creation is idempotent under the existing session and client request ID r
 ## External research observations
 
 The research archive uses the existing prototype catalogue contract. `GET /api/v1/products?country=GT&group_by_product=true` returns imported offers under unique products and their variants when the prototype is enabled. A price without an observation date returns `price_status: "unverified"` and `price_observed_at: null`. The amount and retailer source URL remain available for browsing. Confirmed budget filters exclude these amounts. Price history retains the undated observation. Held offers and private programme leads stay outside consumer responses. [Import evidence](RESEARCH_IMPORT.md)
+
+## Market intelligence extensions
+
+`GET /api/v1/analytics/overview` adds retailer assortment, price freshness, canonical variant comparisons, median released budget bands, affordability comparisons and geographic coverage. Geographic positions belong to public localities. Raw branch coordinates and private demand events are excluded. Existing report snapshots remain readable with defaults for the additional fields.
+
+`GET /api/v1/analytics/export` accepts overview filters and returns UTF-8 CSV with the same business session requirement, release thresholds and rate limit. `GET /api/v1/reports/{report_id}/export` accepts the saved report's owner session or valid recovery key. Both omit withheld values and individual events. Report creation also accepts `category`, `affordability` and `pricing`.

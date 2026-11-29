@@ -90,6 +90,9 @@ class SupplyEvidence(Contract):
     retailer: str | None = None
     site_reference: str | None = None
     retailer_location_id: str | None = None
+    product_id: str | None = None
+    variant_id: str | None = None
+    variant_label: str | None = None
     administrative_area_1: str | None = Field(None, max_length=200)
     scope: Literal["branch", "chain", "area", "unknown"] = "unknown"
     price: Annotated[Decimal, Field(ge=0)] | None = None
@@ -162,6 +165,10 @@ class MarketMetrics(Contract):
     retailer_locations: int | None
     verified_stock_listings: int | None
     participating_localities: int | None
+    distinct_products: Count | None = None
+    retailers: Count | None = None
+    current_prices: Count | None = None
+    dated_prices: Count | None = None
 
 
 class MarketPriceRange(Contract):
@@ -172,6 +179,45 @@ class MarketPriceRange(Contract):
     minimum: Decimal
     maximum: Decimal
     observations: int
+
+
+class ObservedPrice(Contract):
+    listing_id: str
+    retailer: str
+    price: Decimal
+    unit_price: Decimal | None = None
+    date: date
+    source_url: HttpUrl | None = None
+
+
+class ComparablePrices(Contract):
+    id: str
+    product: LocalText
+    variant_label: str | None = None
+    currency: BudgetCurrency
+    pack_quantity: int
+    unit_kind: str
+    minimum: Decimal | None = None
+    median: Decimal | None = None
+    maximum: Decimal | None = None
+    median_unit_price: Decimal | None = None
+    current_offers: list[ObservedPrice]
+    history: list[ObservedPrice]
+
+
+class RetailerAssortment(Contract):
+    retailer: str
+    products: Count | None = None
+    listings: Count
+    categories: list[Category]
+
+
+class AffordabilityGap(Contract):
+    region: MarketRegion
+    category: Category
+    budget: BudgetCount
+    lowest_pack_price: Decimal
+    observed_offers: Count
 
 
 class MarketOpportunity(Contract):
@@ -187,6 +233,7 @@ class MarketOpportunity(Contract):
     observed_listings: int | None
     basis: Literal["recorded_gap", "coverage_review"]
     sources: list[SupplyEvidence]
+    action: Literal["coverage", "affordability", "distribution", "sourcing"] | None = None
 
 
 class GeographicCoverage(Contract):
@@ -195,6 +242,11 @@ class GeographicCoverage(Contract):
     requests: PublicCount | None = None
     observed_listings: Count | None = None
     retailer_locations: Count | None = None
+    unmatched: Count | None = None
+    outside_budget: Count | None = None
+    assistance: Count | None = None
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 class MarketOverview(Contract):
@@ -215,6 +267,11 @@ class MarketOverview(Contract):
     supply: list[SupplyEvidence]
     supply_limited: bool
     opportunities: list[MarketOpportunity]
+    median_budget_bands: list[BudgetCount] = Field(default_factory=list)
+    comparable_prices: list[ComparablePrices] = Field(default_factory=list)
+    assortment: list[RetailerAssortment] = Field(default_factory=list)
+    mapped_retailers: Count | None = None
+    affordability_gaps: list[AffordabilityGap] = Field(default_factory=list)
 
 
 class MarketQuestion(Contract):
@@ -231,23 +288,28 @@ class MarketAnswer(Contract):
     mode: Literal["reviewed", "assisted"]
 
 
+ReportPurpose = Literal["opportunity", "distribution", "overview", "category", "affordability", "pricing"]
+
+
 class MarketReportRequest(Contract):
     client_request_id: UUID
     filters: MarketFilter
-    purpose: Literal["opportunity", "distribution", "overview"] = "overview"
+    purpose: ReportPurpose = "overview"
     opportunity_id: Annotated[str, Field(min_length=1, max_length=120)] | None = None
 
     @model_validator(mode="after")
     def validate_opportunity(self):
-        if self.purpose != "overview" and not self.opportunity_id:
+        if self.purpose in {"opportunity", "distribution"} and not self.opportunity_id:
             raise ValueError("Choose an opportunity")
+        if self.purpose == "category" and not self.filters.category:
+            raise ValueError("Choose a product category")
         return self
 
 
 class MarketReportSummary(Contract):
     id: UUID
     created_at: datetime
-    purpose: Literal["opportunity", "distribution", "overview"]
+    purpose: ReportPurpose
     filters: MarketFilter
     opportunity_id: str | None = None
 

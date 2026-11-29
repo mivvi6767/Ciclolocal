@@ -2,7 +2,7 @@ import hmac
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from sqlalchemy import select
 
 from app.dependencies import DB, Token
@@ -18,11 +18,19 @@ from app.market.contracts import (
     MarketReportSummary,
     MarketSavedReport,
 )
+from app.market.intelligence import aggregate_csv
 from app.models import DemoSession, SavedPlan, utcnow
 from app.services import plans
 
 router = APIRouter()
 KIND = "market"
+
+
+def csv_response(data):
+    return Response(aggregate_csv(data), media_type="text/csv", headers={
+        "Content-Disposition": "attachment; filename=ciclolocal-market.csv",
+        "Cache-Control": "private, no-store",
+    })
 
 
 def market_actor(request, db, token, filters=None):
@@ -41,6 +49,11 @@ def overview(filters: Annotated[MarketFilter, Query()], request: Request, db: DB
     if not request.app.state.market_query_limit.allow():
         raise ApiError("rate_limited", 429)
     return service.overview(db, filters, request.app.state.settings, utcnow())
+
+
+@router.get("/analytics/export", response_class=Response, responses={200: {"content": {"text/csv": {}}}})
+def export_overview(filters: Annotated[MarketFilter, Query()], request: Request, db: DB, token: Token):
+    return csv_response(overview(filters, request, db, token))
 
 
 @router.post("/analytics/assistant", response_model=MarketAnswer)
@@ -98,3 +111,9 @@ def reopen_report(report_id: UUID, request: Request, db: DB, token: Token):
     ):
         raise ApiError("not_found", 404)
     return plans.plan_data(row)
+
+
+@router.get("/reports/{report_id}/export", response_class=Response, responses={200: {"content": {"text/csv": {}}}})
+def export_report(report_id: UUID, request: Request, db: DB, token: Token):
+    report = MarketSavedReport.model_validate(reopen_report(report_id, request, db, token))
+    return csv_response(report.snapshot)

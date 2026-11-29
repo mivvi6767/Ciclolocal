@@ -322,9 +322,15 @@ def test_community_radius_and_coarse_market_coverage(engine, settings, tmp_path)
             (coverage,) = report.json()["geographic_coverage"]
             assert coverage["name"] == name and coverage["requests"] == 12
             assert coverage["retailer_locations"] == 1 and coverage["observed_listings"] == 1
-            assert "latitude" not in json.dumps(report.json()) and "street_address" not in json.dumps(
-                report.json()
-            )
+            assert coverage["assistance"] == 3
+            if level != "country":
+                # The map uses the public locality centre and keeps branch/site positions private.
+                assert coverage["latitude"] not in (10.64, 11.2)
+                assert 10 < coverage["latitude"] < 11 and -86 < coverage["longitude"] < -85
+            else:
+                assert coverage["latitude"] is None and coverage["longitude"] is None
+            assert "latitude" not in json.dumps(report.json()["supply"])
+            assert "street_address" not in json.dumps(report.json())
 
 
 def test_firecrawl_branch_and_online_offer_remain_independent(engine):

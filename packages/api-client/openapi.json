@@ -1430,6 +1430,183 @@
         }
       }
     },
+    "/api/v1/analytics/export": {
+      "get": {
+        "summary": "Export Overview",
+        "operationId": "export_overview_api_v1_analytics_export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "demo",
+                "live"
+              ],
+              "type": "string",
+              "default": "demo",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "BZ",
+                "GT",
+                "HN",
+                "SV",
+                "NI",
+                "CR",
+                "PA"
+              ],
+              "type": "string",
+              "default": "CR",
+              "title": "Country"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "name": "administrative_area_1",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Administrative Area 1"
+            }
+          },
+          {
+            "name": "geography_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "country",
+                "administrative_area_1",
+                "locality"
+              ],
+              "type": "string",
+              "default": "locality",
+              "title": "Geography Level"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "disposable_pad",
+                    "reusable_pad",
+                    "tampon",
+                    "menstrual_cup",
+                    "menstrual_disc",
+                    "period_underwear",
+                    "pantyliner",
+                    "menstrual_kit",
+                    "other",
+                    "either",
+                    "unsure"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics/assistant": {
       "post": {
         "summary": "Ask",
@@ -1571,6 +1748,47 @@
                   "$ref": "#/components/schemas/MarketSavedReport"
                 }
               }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{report_id}/export": {
+      "get": {
+        "summary": "Export Report",
+        "operationId": "export_report_api_v1_reports__report_id__export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {}
             }
           },
           "422": {
@@ -2319,6 +2537,50 @@
         ],
         "title": "AccessArea"
       },
+      "AffordabilityGap": {
+        "properties": {
+          "region": {
+            "$ref": "#/components/schemas/MarketRegion"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disposable_pad",
+              "reusable_pad",
+              "tampon",
+              "menstrual_cup",
+              "menstrual_disc",
+              "period_underwear",
+              "pantyliner",
+              "menstrual_kit",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/BudgetCount"
+          },
+          "lowest_pack_price": {
+            "type": "string",
+            "title": "Lowest Pack Price"
+          },
+          "observed_offers": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Observed Offers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region",
+          "category",
+          "budget",
+          "lowest_pack_price",
+          "observed_offers"
+        ],
+        "title": "AffordabilityGap"
+      },
       "BranchSearchResult": {
         "properties": {
           "branches": {
@@ -2952,6 +3214,122 @@
           "country_code"
         ],
         "title": "CommunitySite"
+      },
+      "ComparablePrices": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "product": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "variant_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Label"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "pack_quantity": {
+            "type": "integer",
+            "title": "Pack Quantity"
+          },
+          "unit_kind": {
+            "type": "string",
+            "title": "Unit Kind"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "median_unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Unit Price"
+          },
+          "current_offers": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedPrice"
+            },
+            "type": "array",
+            "title": "Current Offers"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedPrice"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "product",
+          "currency",
+          "pack_quantity",
+          "unit_kind",
+          "current_offers",
+          "history"
+        ],
+        "title": "ComparablePrices"
       },
       "ConsumerPlan": {
         "properties": {
@@ -3731,6 +4109,64 @@
               }
             ],
             "title": "Retailer Locations"
+          },
+          "unmatched": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unmatched"
+          },
+          "outside_budget": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outside Budget"
+          },
+          "assistance": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistance"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
           }
         },
         "additionalProperties": false,
@@ -5348,6 +5784,54 @@
               }
             ],
             "title": "Participating Localities"
+          },
+          "distinct_products": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distinct Products"
+          },
+          "retailers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retailers"
+          },
+          "current_prices": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Prices"
+          },
+          "dated_prices": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dated Prices"
           }
         },
         "additionalProperties": false,
@@ -5464,6 +5948,23 @@
             },
             "type": "array",
             "title": "Sources"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "coverage",
+                  "affordability",
+                  "distribution",
+                  "sourcing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
           }
         },
         "additionalProperties": false,
@@ -5615,6 +6116,46 @@
             },
             "type": "array",
             "title": "Opportunities"
+          },
+          "median_budget_bands": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetCount"
+            },
+            "type": "array",
+            "title": "Median Budget Bands"
+          },
+          "comparable_prices": {
+            "items": {
+              "$ref": "#/components/schemas/ComparablePrices"
+            },
+            "type": "array",
+            "title": "Comparable Prices"
+          },
+          "assortment": {
+            "items": {
+              "$ref": "#/components/schemas/RetailerAssortment"
+            },
+            "type": "array",
+            "title": "Assortment"
+          },
+          "mapped_retailers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapped Retailers"
+          },
+          "affordability_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/AffordabilityGap"
+            },
+            "type": "array",
+            "title": "Affordability Gaps"
           }
         },
         "additionalProperties": false,
@@ -5774,7 +6315,10 @@
             "enum": [
               "opportunity",
               "distribution",
-              "overview"
+              "overview",
+              "category",
+              "affordability",
+              "pricing"
             ],
             "title": "Purpose"
           },
@@ -5827,7 +6371,10 @@
             "enum": [
               "opportunity",
               "distribution",
-              "overview"
+              "overview",
+              "category",
+              "affordability",
+              "pricing"
             ],
             "title": "Purpose",
             "default": "overview"
@@ -5871,7 +6418,10 @@
             "enum": [
               "opportunity",
               "distribution",
-              "overview"
+              "overview",
+              "category",
+              "affordability",
+              "pricing"
             ],
             "title": "Purpose"
           },
@@ -5917,7 +6467,10 @@
             "enum": [
               "opportunity",
               "distribution",
-              "overview"
+              "overview",
+              "category",
+              "affordability",
+              "pricing"
             ],
             "title": "Purpose"
           },
@@ -6386,6 +6939,61 @@
         "additionalProperties": false,
         "type": "object",
         "title": "OSMAttribution"
+      },
+      "ObservedPrice": {
+        "properties": {
+          "listing_id": {
+            "type": "string",
+            "title": "Listing Id"
+          },
+          "retailer": {
+            "type": "string",
+            "title": "Retailer"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "listing_id",
+          "retailer",
+          "price",
+          "date"
+        ],
+        "title": "ObservedPrice"
       },
       "OfferPriceObservation": {
         "properties": {
@@ -7934,6 +8542,57 @@
         ],
         "title": "Resource"
       },
+      "RetailerAssortment": {
+        "properties": {
+          "retailer": {
+            "type": "string",
+            "title": "Retailer"
+          },
+          "products": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Products"
+          },
+          "listings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Listings"
+          },
+          "categories": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "disposable_pad",
+                "reusable_pad",
+                "tampon",
+                "menstrual_cup",
+                "menstrual_disc",
+                "period_underwear",
+                "pantyliner",
+                "menstrual_kit",
+                "other"
+              ]
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "retailer",
+          "listings",
+          "categories"
+        ],
+        "title": "RetailerAssortment"
+      },
       "RetailerBranch": {
         "properties": {
           "administrative_area_1": {
@@ -8764,6 +9423,39 @@
               }
             ],
             "title": "Retailer Location Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
+          },
+          "variant_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Label"
           },
           "administrative_area_1": {
             "anyOf": [

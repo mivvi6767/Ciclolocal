@@ -169,3 +169,10 @@ The original baseline was `spec.md` v0.2. Approved revisions and deviations are 
 - Prioritize independently attributable category pages. Hold sources with access or reuse restrictions and entries lacking price or country evidence. Record accepted URLs, observation dates, provenance, counts, credits and remaining gaps.
 - Final outcome PARTIAL against the requested counts. The visible preview has 59 products and 99 offers in six countries. Belize sources lacked reliable qualifying prices with suitable permissions. After the first import, a deeper review identified posting restrictions for seven storefronts. Holds exclude those 280 offers from the API and final manifest while retaining private history.
 - Code uses the existing transaction-safe writer and new schema revision 0009 solely to permit reviewed preview sources. The operator used direct evidence with zero Firecrawl credits and zero Spur calls. Programme references remain pending for independent verification. [Source audit](CATALOGUE_SOURCES.md)
+
+### DEV-018 — Market intelligence evidence and demo scope
+
+- Date and agent November 29, 2026, Codex. Status TEMPORARY for live evidence and mixed demo publication.
+- The market intelligence brief requests median budget and comparison of real prototype offers with fictional demand where permitted. The system stores and releases budget bands for privacy and has no commercial publishing approval for the prototype catalogue.
+- Show the median released band by currency. Use the separate fictional demand and supply scenario for the complete demonstration. Published business scopes and evidence checks control both the dashboard and export. The available live view can therefore be sparse.
+- A privacy-approved release design and source-specific publication review are required before presenting a different measure or mixed demo. Verify via the scoped overview, export and sealed-cohort tests. The change can be reverted without rewriting source or demand records. [Market evidence](MARKET_INTELLIGENCE.md)

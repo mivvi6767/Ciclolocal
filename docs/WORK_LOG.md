@@ -471,3 +471,24 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Source eligibility now gates each run's product and variant evidence. Held or superseded evidence stays in the audit. Previous-model provider failures can retry without reopening conflict reviews. Added `--stage` to bound a product or match check, and support for the provider's JSON-object response mode under the existing configuration. The approved processing run persisted 72 new product tasks and 110 match tasks. Its one attempted real product remained pending. A real match ran as a dry run and returned invalid or unsupported structured output. A separate synthetic comparison returned a validated same-variant result.
 - **WHY** A short successful GLM response establishes connectivity. A real catalogue decision still requires valid structured output and matching evidence. The root AI configuration was retained. No data correction was needed for the Foemi kit. Alembic remained at 0009 with no drift and no migration ran. The Belize discovery command planned one query offline and used zero Firecrawl credits.
 - **Verification** Ruff and 81 backend tests passed, including the isolated database migration fixtures and source-gate regression. The Foemi Chromium regression passed. FastAPI verified all seven country-filtered grouped payloads and returned real catalogue recommendations through the guide's deterministic fallback. See [test evidence](TEST_RESULTS.md).
+
+### 2026-11-29T00:34:43-05:00 — Codex — Market intelligence completion
+
+- Status IN PROGRESS on main at 5eb6a94. Preserve the existing uncommitted editor and ignore changes.
+- **WHAT** Extend the existing business workspace with comparable price history, retailer assortment, released budget summaries, geographic evidence, export, richer reports and analyst answers.
+- **HOW** Reuse the current market contracts, published catalogue queries, saved report authorization, and consented demand release service. Keep existing bilingual visual styling and add the required work views. Run backend, frontend and browser tests.
+- **WHY** The base dashboard already has filtered demand releases and opportunities. The missing comparisons require normalized catalogue identity and actual dated observations. Privacy thresholds and prototype publication rules govern every view and export.
+
+#### 2026-11-29 — Business evidence and dashboard views implemented
+
+- **WHAT** Added published variant price history and comparisons, retailer assortment, median released budget bands, locality coverage, verified programme evidence, opportunity actions, report types and CSV export. Existing consent and release rules remain in force.
+- **HOW** FastAPI derives every metric from typed, filtered evidence. Historical prices come from eligible offers and preserve currency, pack configuration and source references. The dashboard adds pricing, geography and AI analyst views in English and Spanish. CSV export shares the existing business session or saved-report recovery checks.
+- **WHY** Retail price, local availability, mapped shops and consented demand have different evidence requirements. Separate fields and source gates let businesses investigate a possible gap while preserving those distinctions.
+
+#### 2026-11-29 — Market intelligence verification
+
+- Status DONE for the local fictional workflow and dashboard implementation. Live supply approval, verified programmes, live demand and a successful external AI selection remain open. See DEV-018.
+- **WHAT** Verified the fictional pricing comparison, dated price history, map measures, country/category/date filtering, report recovery, private CSV export and consumer consent. The new demo uses a separate SQLite fixture. The live overview still excludes consumer prototype listings.
+- **HOW** Used ten fictional consumer sessions and repeated the same consent submissions to confirm ten stored events. For the demonstration only, assigned those events to July 2025, verified the dashboard withheld the cohort before release, sealed the closed month, verified ten published requests and saved the resulting opportunity report. No live demand was created.
+- **WHY** This preserves the evidence chain from consent through release, analysis and recovery. The verified local Supabase view reports separate OSM geography and retains existing commercial catalogue gates.
+- **Tests** Ruff, 82 backend tests, frontend typechecks and builds, and three targeted Playwright tests passed. Pricing and map screens had no axe violations at phone and desktop sizes. Real Spur requests returned reviewed fallback answers with two sources. The stubbed provider test verified accepted and rejected evidence selection. Supabase remains at 0009 with no schema drift and no migration ran. [Detailed results](TEST_RESULTS.md)

@@ -16,14 +16,14 @@ export function money(value: number | string, currency: string, language: Langua
 
 export function Metrics({ data, language }: { data: API["MarketOverview"]; language: Language }) {
   const text = marketCopy(language);
-  const keys = ["requests", "known_outcomes", "match_rate", "unmatched_rate", "listings", "retailer_locations",
-    "verified_stock_listings", "participating_localities"] as const;
+  const keys = ["requests", "suitable", "without_suitable", "match_rate", "listings", "distinct_products",
+    "retailers", "retailer_locations", "participating_localities", "verified_stock_listings", "current_prices", "dated_prices"] as const;
   const format = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   return <dl className="market-kpis">
     {keys.map((key) => <div className="market-kpi" key={key}>
       <dt>{text[key]}</dt>
       <dd>{data.metrics[key] == null ? <span className="kpi-missing">{text.unknown}</span>
-        : format.format(data.metrics[key]) + (key === "match_rate" || key === "unmatched_rate" ? "%" : "")}</dd>
+        : format.format(data.metrics[key]) + (key === "match_rate" ? "%" : "")}</dd>
     </div>)}
   </dl>;
 }
@@ -82,32 +82,70 @@ export function GeographyCoverage({ data, language }: { data: API["MarketOvervie
   if (!data.geographic_coverage?.length) return null;
   return <section className="panel">
     <h3>{title}</h3>
-    <Table label={title} headers={[language === "en" ? "Area" : "Zona", text.requests, text.listings, text.retailer_locations]}>
+    <Table label={title} headers={[language === "en" ? "Area" : "Zona", text.requests, text.without_suitable,
+      text.outside_budget, text.listings, text.retailer_locations, text.assistance]}>
       {data.geographic_coverage.map((row) => <tr key={row.id}>
         <th scope="row">{row.name}</th><td>{row.requests ?? text.unknown}</td>
+        <td>{row.unmatched ?? text.unknown}</td><td>{row.outside_budget ?? text.unknown}</td>
         <td>{row.observed_listings ?? text.unknown}</td><td>{row.retailer_locations ?? text.unknown}</td>
+        <td>{row.assistance ?? text.unknown}</td>
       </tr>)}
     </Table>
   </section>;
 }
 
+function budgetLabel(row: API["BudgetCount"], language: Language) {
+  const text = marketCopy(language);
+  if (row.band === "free") return row.currency + " · " + text.free;
+  if (row.band === "low" && row.maximum_exclusive != null) {
+    return text.below + " " + money(row.maximum_exclusive, row.currency, language);
+  }
+  return text.from + " " + money(row.minimum ?? 0, row.currency, language)
+    + (row.maximum_exclusive == null ? "" : " · " + text.below + " " + money(row.maximum_exclusive, row.currency, language));
+}
+
 export function Affordability({ data, language }: { data: API["MarketOverview"]; language: Language }) {
   const text = marketCopy(language);
+  const outcomes = data.outcomes;
   return <section className="panel">
     <h3>{text.budget}</h3>
+    {outcomes && <dl className="market-facts">
+      <div><dt>{text.suitable}</dt><dd>{outcomes.suitable ?? 0}</dd></div>
+      <div><dt>{text.outside_budget}</dt><dd>{outcomes.outside_budget ?? 0}</dd></div>
+      <div><dt>{text.limited_coverage}</dt><dd>{outcomes.limited_coverage ?? 0}</dd></div>
+    </dl>}
+    <BudgetMedian data={data} language={language} />
     {data.budgets.length ? <Table label={text.budget} headers={[text.currency, text.range, text.requests]}>
       {data.budgets.map((row) => <tr key={row.currency + row.band}>
         <th scope="row">{row.currency}</th>
-        <td>{row.band === "free" ? text.free : row.band === "low" && row.maximum_exclusive != null
-          ? text.below + " " + money(row.maximum_exclusive, row.currency, language)
-          : text.from + " " + money(row.minimum ?? 0, row.currency, language)
-            + (row.maximum_exclusive != null ? " · " + text.below.toLowerCase() + " "
-              + money(row.maximum_exclusive, row.currency, language) : "")}</td>
+        <td>{budgetLabel(row, language)}</td>
         <td>{row.requests}</td>
       </tr>)}
     </Table> : <p className="meta">{data.metrics.requests ? text.withheld : text.chartEmpty}</p>}
+    {!!data.affordability_gaps?.length && <section className="market-evidence-section">
+      <h4>{text.affordabilityGaps}</h4>
+      <p className="meta">{text.affordabilityLimits}</p>
+      <Table label={text.affordabilityGaps} headers={[text.locality, text.category, text.range, text.requests, text.priceMinimum]}>
+        {data.affordability_gaps.map((row) => <tr key={[row.region.id, row.category, row.budget.currency, row.budget.band].join(":")}>
+          <th scope="row">{row.region.name}</th><td>{dashboardTerm(language, row.category)}</td>
+          <td>{budgetLabel(row.budget, language)}</td><td>{row.budget.requests}</td>
+          <td>{money(row.lowest_pack_price, row.budget.currency, language)}</td>
+        </tr>)}
+      </Table>
+    </section>}
     <Prices data={data} language={language} />
   </section>;
+}
+
+export function BudgetMedian({ data, language }: { data: API["MarketOverview"]; language: Language }) {
+  const text = marketCopy(language);
+  return <dl className="market-facts">
+    <div><dt>{text.medianBudget}</dt>
+      {(data.median_budget_bands ?? []).length ? data.median_budget_bands?.map((row) =>
+        <dd key={row.currency}>{budgetLabel(row, language)}</dd>)
+        : <dd>{text.unknown}</dd>}
+    </div>
+  </dl>;
 }
 
 export function Prices({ data, language }: { data: API["MarketOverview"]; language: Language }) {
@@ -158,6 +196,16 @@ export function SupplyPanel({ data, language }: { data: API["MarketOverview"]; l
         <div key={key}><dt>{text[key]}</dt><dd>{data.metrics[key] ?? text.unknown}</dd></div>)}
     </dl>
     <Prices data={data} language={language} />
+    {!!data.assortment?.length && <section className="market-evidence-section">
+      <h4>{text.assortment}</h4>
+      <Table label={text.assortment} headers={[text.retailers, text.distinct_products, text.listings, text.categories]}>
+        {data.assortment.map((row) => <tr key={row.retailer}>
+          <th scope="row">{row.retailer}</th><td>{row.products ?? text.unknown}</td>
+          <td>{row.listings}</td>
+          <td>{row.categories.map((id) => dashboardTerm(language, id)).join(", ") || text.unknown}</td>
+        </tr>)}
+      </Table>
+    </section>}
     {!!data.supply.length && <details className="market-details">
       <summary>{text.sources}</summary>
       <SupplyTable rows={data.supply} language={language} />

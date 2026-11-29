@@ -12,7 +12,7 @@
     "path": "catalogue-demo.csv",
     "variants": 29,
     "listings": 30,
-    "observations": 30,
+    "observations": 31,
     "variants_by_category": {
       "disposable_pad": 7,
       "reusable_pad": 6,
@@ -30,6 +30,6 @@
   "combined": {
     "variants": 38,
     "listings": 40,
-    "observations": 40
+    "observations": 41
   }
 }

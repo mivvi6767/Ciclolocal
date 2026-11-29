@@ -1,5 +1,19 @@
 # Market intelligence and consent
 
+## Dashboard evidence
+
+| Area | Implementation |
+| --- | --- |
+| Overview and demand | Requests, suitable options and recorded barriers use released cells. The median budget is a band among released, reported budgets in each currency. Exact budgets are unavailable to business users. |
+| Supply | Counts distinguish observed listings, known canonical products, distinct retailer names, documented branches, current prices and dated prices. Verified free and subsidized programmes use the consumer directory's publication and freshness checks. |
+| Competitive pricing | Comparisons use the same canonical product and variant, exact pack size, comparable unit and original currency. Current offers provide the pack minimum, median and maximum. Dated regular observations for eligible database offers preserve history and ignore superseded observations. |
+| Geography | A map and a coverage table show released demand, unmatched requests, out-of-budget outcomes, approved supply, retailer coverage and verified assistance. Markers use public GeoNames localities. Natural Earth supplies country outlines. Attributed OpenStreetMap coverage is reported separately from approved retailer supply. |
+| Affordability and opportunities | Compare the top of a released budget band against the lowest current observed pack price in the same locality, category and currency. Opportunity actions suggest further investigation into affordability, distribution, coverage or appropriate materials. |
+| Reports and exports | Save overview, category, affordability, pricing, opportunity and distribution snapshots. Existing material sourcing proposals use their own save and recovery service. CSV export shares report authorization and release rules. |
+| AI analyst | Resolves country, category and topic from the question and active filters. Code composes reviewed answers from released aggregates and comparable prices. Spur can select supporting context from those answers. Failed or invalid selections return the reviewed answer and sources. |
+
+The fictional scenario includes Costa Rica, Guatemala and Nicaragua. Costa Rica includes two offers for the same 20-pad pack and a prior dated price for one offer. Demo releases use closed months and require ten consenting sessions per disjoint cell. Live consent collection remains disabled. Live supply requires publication approval.
+
 Overview, Demand intelligence, Supply and retailers, Market opportunities, Material sourcing and Reports are shared across the bilingual business routes. The commercial product helps organizations investigate affordability, access and distribution. The free consumer app serves people first. SDG 6 Target 6.2 stays primary, with responsible sourcing a supporting SDG 12 benefit. Demo metrics describe the workflow and its records. [UN Goal 6](https://sdgs.un.org/goals/goal6)
 
 ## Consumer discovery and consent

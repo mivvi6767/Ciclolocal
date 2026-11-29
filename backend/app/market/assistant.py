@@ -19,6 +19,7 @@ COUNTRIES = {
     "CR": ("costa rica",),
     "PA": ("panama",),
 }
+PRICING = ("cheapest", "lowest", "highest", "mas barato", "menor precio", "precios comparables", "comparable prices")
 PRODUCTS = {
     "reusable_pad": ("reusable pads", "toallas reutilizables"),
     "disposable_pad": ("disposable pads", "toallas desechables"),
@@ -58,13 +59,21 @@ def question_scope(filters, question):
     country = next((id_ for id_, names in COUNTRIES.items() if contains(names, text)), filters.country)
     category = next((id_ for id_, names in PRODUCTS.items() if contains(names, text)), filters.category)
     topic = next((id_ for id_, terms in TOPICS.items() if contains(terms, text)), "demand")
+    if contains(PRICING, text):
+        topic = "pricing"
     return filters.model_copy(
         update={
             "country": country,
             "region": filters.region if country == filters.country else None,
+            "administrative_area_1": filters.administrative_area_1 if country == filters.country else None,
             "category": category,
         }
     ), topic
+
+
+def comparable_group(data):
+    return next((group for group in data.comparable_prices
+                 if len({offer.retailer for offer in group.current_offers}) > 1), None)
 
 
 def reviewed_answers(data, locale):
@@ -137,6 +146,18 @@ def reviewed_answers(data, locale):
                 if es
                 else f"{row.region.name} has {row.without_suitable} requests with an observed barrier."
             )
+    group = comparable_group(data)
+    pricing = ("No hay precios vigentes del mismo formato en dos comercios."
+               if es else "No current prices for the same variant and pack were observed at two retailers.")
+    if group:
+        offer = group.current_offers[0]
+        pricing = (
+            f"Para {group.product.es}, {offer.retailer} tiene el menor precio observado, "
+            f"{group.currency} {offer.price:g} por paquete de {group.pack_quantity}."
+            if es else
+            f"For {group.product.en}, {offer.retailer} has the lowest observed price, "
+            f"{group.currency} {offer.price:g} per pack of {group.pack_quantity}."
+        )
     return {
         "demand": (
             demand,
@@ -154,6 +175,8 @@ def reviewed_answers(data, locale):
             if es
             else "Compare equivalent pack sizes in the same currency.",
         ),
+        "pricing": (pricing, "Comprueba la fecha y los cargos de entrega."
+                    if es else "Check observation dates and delivery charges."),
         "opportunity": (
             opportunity,
             "Valida la cobertura con organizaciones locales."
@@ -176,6 +199,7 @@ async def answer(data, topic, locale, state):
     related = {
         "opportunity": "supply",
         "affordability": "supply",
+        "pricing": "supply",
         "demand": "opportunity",
         "supply": "opportunity",
         "sourcing": "supply",
@@ -185,14 +209,15 @@ async def answer(data, topic, locale, state):
     if state.provider and state.ai_limit.allow():
         try:
             alternate = related[topic]
-            async with asyncio.timeout(min(state.settings.ai_timeout_seconds, 5)):
+            mode = "json_object" if state.settings.ai_structured_output == "json_object" else "prompt_json"
+            reply = 'Return JSON {"id":"..."} only.' if mode == "json_object" else "Return only the chosen ID."
+            async with asyncio.timeout(state.settings.ai_timeout_seconds):
                 response = await state.provider.complete(
                     [
                         {
                             "role": "system",
                             "content": (
-                                'Select an optional evidence follow-up. Return JSON {"id":"..."} only. '
-                                "The first ID adds context. The other ID keeps the answer concise."
+                                "Choose one supplied ID. Add the related observation only if it helps. " + reply
                             ),
                         },
                         {
@@ -205,9 +230,11 @@ async def answer(data, topic, locale, state):
                             ),
                         },
                     ],
-                    "prompt_json",
+                    mode,
                 )
-            candidate = Choice.model_validate_json(response).id
+            candidate = response.strip()
+            if mode == "json_object" or candidate.startswith("{"):
+                candidate = Choice.model_validate_json(candidate).id
             if candidate in {topic, alternate}:
                 extra = candidate
         except (TimeoutError, ValidationError, ProviderError):
@@ -216,6 +243,10 @@ async def answer(data, topic, locale, state):
     if extra and extra != chosen:
         body += " " + answers[extra][0]
     sources = data.opportunities[0].sources if topic == "opportunity" and data.opportunities else data.supply
+    if topic == "pricing":
+        group = comparable_group(data)
+        ids = {offer.listing_id for offer in group.current_offers} if group else set()
+        sources = [row for row in data.supply if row.id in ids]
     return MarketAnswer(
         text=body,
         next_action=next_action,

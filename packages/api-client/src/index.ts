@@ -18,12 +18,14 @@ export class ApiError extends Error {
 export function client(origin: string, language: Language) {
   const unavailable = language === "es" ? "No pudimos conectar. Intenta de nuevo." : "Couldn’t connect. Try again.";
 
-  async function request<T>(path: string, options: { method?: string; token?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  async function request<T>(path: string, options: {
+    method?: string; token?: string; body?: unknown; signal?: AbortSignal; text?: boolean; timeout?: number;
+  } = {}): Promise<T> {
     const headers: Record<string, string> = { "Accept-Language": language };
     if (options.token) headers.Authorization = "Bearer " + options.token;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25_000);
+    const timer = setTimeout(() => controller.abort(), options.timeout ?? 25_000);
     const abort = () => controller.abort();
     if (options.signal?.aborted) abort();
     options.signal?.addEventListener("abort", abort, { once: true });
@@ -35,6 +37,7 @@ export function client(origin: string, language: Language) {
         signal: controller.signal,
       });
       if (result.status === 204) return undefined as T;
+      if (result.ok && options.text) return await result.text() as T;
       const data = await result.json();
       if (!result.ok) {
         throw new ApiError(result.status, data.error?.code ?? "unavailable", data.error?.message ?? unavailable);
@@ -52,6 +55,13 @@ export function client(origin: string, language: Language) {
   const get = <T>(path: string, token?: string) => request<T>(path, { token });
   const post = <T>(path: string, body: unknown, token?: string) => request<T>(path, { method: "POST", body, token });
   const byId = (id: string) => "/" + encodeURIComponent(id.trim());
+  function marketQuery(filters: API["MarketFilter"]) {
+    const query = new URLSearchParams();
+    for (const [name, value] of Object.entries(filters)) {
+      if (value != null && value !== "") query.set(name, String(value));
+    }
+    return query;
+  }
   return {
     catalog: (filters: CatalogueQuery = {}) => {
       const query = Object.entries(filters)
@@ -89,15 +99,14 @@ export function client(origin: string, language: Language) {
     demand: (token: string, month?: string) => get<API["DemandReport"]>(
       "/analytics/demand" + (month ? "?period=" + encodeURIComponent(month) : ""), token,
     ),
-    market: (token: string, filters: API["MarketFilter"]) => {
-      const query = new URLSearchParams();
-      for (const [name, value] of Object.entries(filters)) {
-        if (value != null && value !== "") query.set(name, String(value));
-      }
-      return get<API["MarketOverview"]>("/analytics/overview?" + query, token);
-    },
+    market: (token: string, filters: API["MarketFilter"]) =>
+      get<API["MarketOverview"]>("/analytics/overview?" + marketQuery(filters), token),
+    marketCsv: (token: string, filters: API["MarketFilter"]) =>
+      request<string>("/analytics/export?" + marketQuery(filters), { token, text: true }),
+    reportCsv: (key: AccessKey) =>
+      request<string>("/reports" + byId(key.id) + "/export", { token: key.token.trim(), text: true }),
     marketAsk: (token: string, input: API["MarketQuestion"]) =>
-      post<API["MarketAnswer"]>("/analytics/assistant", input, token),
+      request<API["MarketAnswer"]>("/analytics/assistant", { method: "POST", body: input, token, timeout: 65_000 }),
     marketReports: (token: string) => get<API["MarketReportSummary"][]>("/reports", token),
     saveMarketReport: (token: string, input: API["MarketReportRequest"]) =>
       post<API["MarketReportCreated"]>("/reports", input, token),

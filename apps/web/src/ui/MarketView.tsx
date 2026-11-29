@@ -4,7 +4,8 @@ import { marketMode } from "../api/demo";
 import type { Market } from "../features/useMarket";
 import { dashboardTerm, siteCopyFor } from "../i18n/copy";
 import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
-import { Affordability, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
+import { Affordability, BudgetMedian, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
+import { CompetitivePricing, GeographicIntelligence } from "./MarketResearch";
 import { Badge, Button, Input, Notice, Select } from "./primitives";
 
 const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
@@ -30,7 +31,7 @@ function Filters({ model }: { model: Market }) {
         <option value="">{text.allRegions}</option>
         {model.regionOptions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
       </Select>
-      {filters.mode === "live" && <>
+      <>
         <Select label={language === "en" ? "Administrative area" : "Área administrativa"}
           value={filters.administrative_area_1 ?? ""} onChange={(event) => filter({ administrative_area_1: event.target.value || null, region: null })}>
           <option value="">{language === "en" ? "All administrative areas" : "Todas las áreas administrativas"}</option>
@@ -42,7 +43,7 @@ function Filters({ model }: { model: Market }) {
           <option value="administrative_area_1">{language === "en" ? "Administrative area" : "Área administrativa"}</option>
           <option value="country">{text.country}</option>
         </Select>
-      </>}
+      </>
       <Select label={text.category} value={filters.category ?? ""}
         onChange={(event) => filter({ category: (event.target.value || null) as typeof filters.category })}>
         <option value="">{text.all}</option>
@@ -60,11 +61,11 @@ function Filters({ model }: { model: Market }) {
   </section>;
 }
 
-function Assistant({ model }: { model: Market }) {
+function Assistant({ model, standalone }: { model: Market; standalone?: boolean }) {
   const [question, setQuestion] = useState("");
   const text = marketCopy(model.language);
   const { working, answer } = model;
-  return <details className="panel market-assistant">
+  return <details open={standalone || undefined} className="panel market-assistant">
     <summary>{text.ask}</summary>
     <form className="form" onSubmit={(event) => { event.preventDefault(); void model.ask(question.trim()); }}>
       <Input label={text.question} value={question} maxLength={500} placeholder={text.askHint}
@@ -106,7 +107,9 @@ function Opportunities({ data, model, go }: {
           <div><dt>{text.listings}</dt><dd>{row.observed_listings ?? text.unknown}</dd></div>
         </dl>
         <p>{gap ? text.gapEvidence : text.coverageEvidence}</p>
-        <p className="meta">{gap ? text.nextGap : text.nextCoverage}</p>
+        <p className="meta">{row.action === "affordability" ? text.affordabilityAction
+          : row.action === "distribution" ? text.distributionAction : row.action === "sourcing"
+            ? text.sourcingAction : gap ? text.nextGap : text.nextCoverage}</p>
         {!!row.sources.length && <details className="market-details">
           <summary>{text.sources}</summary><SupplyTable rows={row.sources} language={language} />
         </details>}
@@ -156,11 +159,16 @@ function SavedReports({ model }: { model: Market }) {
       <p>{scope(saved.filters)}</p>
       {recovery.id === saved.id && recovery.token && <p className="meta">{text.accessNote}</p>}
       <Metrics data={saved.snapshot} language={language} />
+      <div className="actions">
+        <Button secondary disabled={!!working} onClick={() => void model.download(saved.id)}>{text.exportCsv}</Button>
+      </div>
       {saved.opportunity_id && (() => {
         const row = saved.snapshot.opportunities.find((item) => item.id === saved.opportunity_id);
         return row && <p>{row.region.name} · {dashboardTerm(language, row.category)} · {row.requests} {text.visualLabel.toLowerCase()}</p>;
       })()}
     </section>}
+    {saved?.purpose === "pricing" && <CompetitivePricing data={saved.snapshot} language={language} />}
+    {saved?.purpose === "affordability" && <Affordability data={saved.snapshot} language={language} />}
   </>;
 }
 
@@ -171,6 +179,8 @@ export function MarketView({ model, tab, go, sourcing }: {
   const { language, data, loading, loadError, working, filters } = model;
   const text = marketCopy(language);
   const analytical = tab !== "sourcing" && tab !== "reports";
+  const reportPurpose = tab === "pricing" ? "pricing" : tab === "demand" && filters.category ? "category"
+    : tab === "demand" ? "affordability" : tab === "overview" || tab === "geographic" ? "overview" : null;
   return <main className="shell market-workspace" id="contenido">
     <header className="market-heading">
       <h1>{text.title}</h1>
@@ -184,8 +194,13 @@ export function MarketView({ model, tab, go, sourcing }: {
       <div className="market-content">
         <div className="market-section-head">
           <h2>{text[tab]}</h2>
-          {data && tab === "overview" && <Button secondary disabled={!!working}
-            onClick={() => void model.save("overview")}>{text.saveOverview}</Button>}
+          {data && analytical && <div className="actions">
+            <Button secondary disabled={!!working} onClick={() => void model.download()}>{text.exportCsv}</Button>
+            {reportPurpose && <Button secondary disabled={!!working}
+              onClick={() => void model.save(reportPurpose)}>{tab === "overview" ? text.saveOverview : text.saveReport}</Button>}
+            {tab === "demand" && reportPurpose === "category" && <Button secondary disabled={!!working}
+              onClick={() => void model.save("affordability")}>{text.saveAffordability}</Button>}
+          </div>}
         </div>
         {model.error && <Notice error>{model.error}</Notice>}
         {model.notice && <Notice>{model.notice} <button className="market-inline" type="button" onClick={() => go("reports")}>{text.reports}</button></Notice>}
@@ -206,16 +221,19 @@ export function MarketView({ model, tab, go, sourcing }: {
               {data.metrics.requests == null && <Notice>{text.insufficient}</Notice>}
               {tab === "overview" && <>
                 <Metrics data={data} language={language} />
+                <BudgetMedian data={data} language={language} />
                 {data.supply_limited && <p className="meta">{text.limited}</p>}
               </>}
               {data.metrics.requests != null && <DemandCharts data={data} language={language} compact={tab === "overview"} />}
-              {data.filters.mode === "live" && <GeographyCoverage data={data} language={language} />}
+              {tab === "overview" && data.filters.mode === "live" && <GeographyCoverage data={data} language={language} />}
               {tab === "demand" && data.metrics.requests != null && <Affordability data={data} language={language} />}
               <p className="meta">{text.privacy(data.minimum_cohort)} {text.dataLimits}</p>
             </>}
             {tab === "supply" && <div id="market-supply"><SupplyPanel data={data} language={language} /></div>}
+            {tab === "pricing" && <CompetitivePricing data={data} language={language} />}
+            {tab === "geographic" && <GeographicIntelligence data={data} language={language} />}
             {tab === "opportunities" && <Opportunities data={data} model={model} go={go} />}
-            <Assistant model={model} />
+            <Assistant model={model} standalone={tab === "analyst"} />
           </>}
         </>}
         {tab === "sourcing" && (marketMode === "demo" ? sourcing("sourcing") : <Notice>
