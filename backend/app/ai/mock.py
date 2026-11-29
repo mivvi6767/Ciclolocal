@@ -10,6 +10,7 @@ class MockProvider:
 
     async def complete(
         self, messages: Sequence[Message], mode: str, *, max_output_tokens: int | None = None,
+        interactive: bool = False,
     ) -> str:
         self.calls.append((list(messages), mode))
         reply = next(self.replies, ProviderError())

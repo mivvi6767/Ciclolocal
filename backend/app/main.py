@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
 import httpx
 from fastapi import Depends, FastAPI, Request
@@ -46,10 +47,12 @@ class RequestLimits:
         path = scope["path"]
         if path.startswith("/api/v1/"):
             original_send = send
+            correlation = str(uuid4()).encode("ascii")
 
             async def no_store(event):
                 if event["type"] == "http.response.start":
-                    event["headers"] = [*event.get("headers", []), (b"cache-control", b"no-store")]
+                    event["headers"] = [*event.get("headers", []), (b"cache-control", b"no-store"),
+                                        (b"x-request-id", correlation)]
                 await original_send(event)
 
             send = no_store
@@ -108,7 +111,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
             if engine:
                 engine.dispose()
 
-    application = FastAPI(title="CicloLocal API", version="1.10.0", lifespan=lifespan)
+    application = FastAPI(title="CicloLocal API", version="1.11.0", lifespan=lifespan)
     application.state.settings = settings
     application.state.location_provider = LocalLocationProvider()
     application.state.ai_limit = RateLimit()
@@ -123,6 +126,7 @@ def create_app(settings: Settings | None = None, provider: AIProvider | None = N
         allow_credentials=False,
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "Accept-Language"],
+        expose_headers=["X-Request-ID"],
     )
 
     @application.exception_handler(ApiError)

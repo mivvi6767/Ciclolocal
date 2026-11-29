@@ -1,10 +1,9 @@
 import asyncio
-import json
 import re
 
 from pydantic import Field, ValidationError
 
-from app.ai.provider import ProviderError
+from app.ai.provider import EVIDENCE_CHOICE_SECONDS, EVIDENCE_CHOICE_TOKENS, ProviderError
 from app.catalogue.normalize import normalized
 from app.schemas import Contract
 
@@ -307,37 +306,30 @@ async def answer(data, topic, locale, state, *, assist=True):
     if ready and assist and state.ai_limit.allow():
         try:
             alternate = related[topic]
+            options = {}
+            for item in (topic, alternate):
+                rows = citations_for(data, item)
+                if not has_evidence(data, item) or any(row.noncommercial_only for row in rows):
+                    continue
+                fact = next((row for row in rows if row.amount is not None), rows[0] if rows else None)
+                options[item] = (summarize_research([fact], locale) if fact else answers[item][0])[:180]
             mode = "json_object" if state.settings.ai_structured_output == "json_object" else "prompt_json"
             reply = 'Return JSON {"id":"..."} only.' if mode == "json_object" else "Return exactly the ID. No explanation."
-            async with asyncio.timeout(state.settings.ai_timeout_seconds):
+            prompt = "\n".join([f"Choose a useful observation for {basis}. {reply}", *(
+                f"{item}: {fact}" for item, fact in options.items()
+            )])
+            async with asyncio.timeout(min(state.settings.ai_timeout_seconds, EVIDENCE_CHOICE_SECONDS)):
                 response = await state.provider.complete(
-                    [
-                        {
-                            "role": "system",
-                            "content": (
-                                "Select one supplied ID. Choose the related observation only if it adds useful context. "
-                                + reply
-                            ),
-                        },
-                        {
-                            "role": "user",
-                            "content": json.dumps(
-                                {
-                                    "choices": {candidate: answers[candidate][0][:240] for candidate in (alternate, topic)
-                                                if has_evidence(data, candidate)},
-                                    "basis": basis,
-                                }
-                            ),
-                        },
-                    ],
+                    [{"role": "user", "content": prompt}],
                     mode,
-                    max_output_tokens=120,
+                    max_output_tokens=EVIDENCE_CHOICE_TOKENS,
+                    interactive=True,
                 )
             candidate = response.strip()
             if mode == "json_object" or candidate.startswith("{"):
                 candidate = Choice.model_validate_json(candidate).id
             candidate = candidate.casefold()
-            if candidate in {topic, alternate} and has_evidence(data, candidate):
+            if candidate in options:
                 extra = candidate
                 status = "assisted"
         except (TimeoutError, ValidationError, ProviderError):

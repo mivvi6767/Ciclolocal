@@ -53,6 +53,8 @@ The API opens the database at runtime and checks schema and seed availability at
 
 ## Demo walkthrough
 
+For the current local rehearsal, use the [tested demo script](docs/DEMO_SCRIPT.md) and [readiness report](docs/DEMO_READINESS.md). They distinguish catalogue, published research, fictional demand and provider verification.
+
 1. In the phone app, type Santa Cruz and choose the Guanacaste suggestion. Pick Disposable pads, with any other types you want to compare. Enter ₡300 and review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.
 2. Save the plan, refresh, then use its ID and access key in a second browser session. Opt-in remains independent of saving. Contribute a sample request and withdraw it from either session using the saved plan.
 3. In the business overview, filter Costa Rica by product category or locality. Inspect demand and supply in separate views. In **Market opportunities**, open the evidence for Santa Cruz disposable pads, ask the assistant about affordability and save the analysis. Open the report from **Reports and saved plans** after a refresh.
@@ -133,7 +135,7 @@ docker run --rm --env-file /secure/path/judging-backend.env ciclolocal-api pytho
 4. Build the independently hosted app with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SITE_URL` set to the HTTPS origins. From the repository root run `npm run build -w @ciclolocal/mobile`. Publish `apps/mobile/dist` independently. On Vercel, use a second project rooted at `apps/mobile`, the Other framework preset, `npm run build` as the build command and `dist` as the output directory. Include shared source files from the monorepo root. If using an Expo Hosting project, link the app to its Expo project before running `eas deploy --prod` from `apps/mobile`. The optional APK uses `eas build --platform android --profile preview`. Verify organizer acceptance of the phone delivery method.
 5. From a phone on cellular data or another network, open both public frontend URLs in a fresh browser. Check both plan flows and keys after reload. Record tested URLs and observed results in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
-The configured Supabase database is at revision 0008 with PostGIS and an attributable prototype catalogue. Manual Firecrawl acquisition and price refresh have run against it. Verified Spur completions, hosted scheduling, public deployment and an off-network phone test remain pending. See [live operations](docs/LIVE_OPERATIONS.md). The team should confirm hosting limits and APK feasibility using its accounts.
+The configured Supabase database is at revision 0010 with PostGIS, prototype catalogue observations and published market research. Local browser and Spur results are recorded in the [readiness report](docs/DEMO_READINESS.md). Public deployment and off-network phone verification require the team's authorized hosting projects and a physical device.
 
 [Expo web publishing](https://docs.expo.dev/guides/publishing-websites/) · [Vercel monorepo deployment](https://vercel.com/docs/monorepos) · [Railway pre-deploy command](https://docs.railway.com/deployments/pre-deploy-command) · [Next.js static export](https://nextjs.org/docs/app/guides/static-exports) · [Alembic migrations](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
 

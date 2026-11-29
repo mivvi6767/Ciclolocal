@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 MESSAGES = {
     "invalid_input": ("Revisa los datos ingresados.", "Check the information you entered."),
+    "future_period": ("Elige meses hasta el mes actual.", "Choose months up to the current month."),
     "not_found": ("No encontramos ese registro.", "We couldn’t find that record."),
     "unauthorized": ("Revisa la clave de acceso.", "Check the access key."),
     "forbidden": ("Esta sesión no tiene acceso.", "This session doesn’t have access."),

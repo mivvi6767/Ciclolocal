@@ -275,6 +275,9 @@ class MarketOverview(Contract):
     mapped_retailers: Count | None = None
     affordability_gaps: list[AffordabilityGap] = Field(default_factory=list)
     research: list[MarketResearch] = Field(default_factory=list)
+    research_preview: bool = False
+    supply_outside_period: Count = 0
+    current_month: Period | None = None
 
 
 class MarketQuestion(Contract):

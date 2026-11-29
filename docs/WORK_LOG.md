@@ -531,3 +531,23 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** The authenticated overview queries country research separately from approved product observations and released demand. The assistant presents deterministic cited answers promptly and bounds optional provider selection. The live browser was tested on port 3000 with Supabase API 8306, and the isolated fictional browser on port 3202 with API 8421.
 - **WHY** Published economic and procurement facts and unconfirmed distribution and supplier leads remain separate from claims about current prices, retail stock and consumer demand.
 - **Tests** Ruff, 83 backend tests including PostgreSQL and SQLite migration coverage, typechecking, Next.js build, and four Playwright checks passed. Direct Spur responded in 14.1 seconds with a valid short research selection. The FastAPI path used the reviewed fallback, with the last deterministic response in 0.74 seconds. See [observed results](TEST_RESULTS.md) and [coverage](REGIONAL_MARKET_RESEARCH.md).
+
+### 2026-11-29T03:22:02-05:00 — Codex — Hackathon demo readiness
+
+- Status IN PROGRESS on main at 72341a5. Preserve existing editor and ignore-file changes.
+- **WHAT** Verify and complete the consumer and business journeys, especially Spur inference and evidence visibility.
+- **HOW** Probe the configured services and authorized data, exercise the existing frontends, make focused changes in the provider and market flows as evidence warrants, and record actual results and a rehearsal sequence. Run the backend suite, typechecking, relevant builds and browser checks.
+- **WHY** The prior release had independent published research, but app-level Spur attempts fell back and business catalogue eligibility was limited. The readiness verdict requires live evidence from the running frontends.
+
+#### 2026-11-29T03:30:02-05:00 — Audit and implementation milestone
+
+- **WHAT** Reproduced the provider fallbacks and the short live date default. Supabase revision 0010 held 395 staged offers and 277 research records. All 115 eligible preview offers were consumer-only. The baseline APIs on 8303 and 8306 returned grounded results or cited research when Spur failed.
+- **HOW** Added a bounded, source-linked guide step after retrieval, compact business AI prompts and response correlation. Date defaults now use the Costa Rica reporting calendar. The noncommercial workspace has a visible Research preview badge. Source permissions, supply limits and deterministic answers remain enforced.
+- **WHY** Browser and provider evidence must be testable without weakening catalogue or demand boundaries. The changes are additive under API 1.11.0.
+
+#### 2026-11-29T03:36:51-05:00 — Readiness verification and handoff
+
+- Status PARTIAL. App demo ready with fallback. Strict live AI, public hosting and physical-phone checks remain blocked. See DEV-020 and DEV-001.
+- **WHAT** Built and verified real consumer search, source-linked grouped offers, plan refresh, independent research in all seven business country views, a business report refresh, and a separate fictional demand and pricing scenario.
+- **HOW** Ruff, 84 backend tests, workspace typecheck and builds, and seven browser tests with fallback allowed passed. Two strict real browser attempts still returned fallback. The direct configured Spur model completed both the minimal token and one evidence choice with the larger bounded budget. Correlation IDs and latency are in [readiness evidence](DEMO_READINESS.md). The [rehearsal script](DEMO_SCRIPT.md) separates live, reviewed and fictional evidence.
+- **WHY** A real but intermittent provider response should not stall the primary workflows. Keep provider calls bounded. Rerun strict live AI only when provider inference stabilizes. Use authorized hosting projects and verify the two saved workflows on an off-network physical phone before claiming deployment.

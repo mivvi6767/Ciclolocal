@@ -186,9 +186,12 @@ def test_sealing_hides_small_cells_and_incomplete_partitions(api, engine):
         contribute(api, plan(api, role(api, "consumer"), discovery_channel="assistant")).json()["id"]
         for _ in range(10)
     ]
-    other = contribute(api, plan(api, role(api, "consumer"), region_id="sample-liberia")).json()["id"]
+    withheld = [
+        contribute(api, plan(api, role(api, "consumer"), region_id="sample-liberia")).json()["id"]
+        for _ in range(9)
+    ]
     with Session(engine) as db:
-        for id_ in [*receipts, other]:
+        for id_ in [*receipts, *withheld]:
             event = db.get(DemandSignal, id_)
             event.period = CLOSED
             event.consent_at = datetime(2025, 8, 12, tzinfo=UTC)
@@ -207,9 +210,9 @@ def test_sealing_hides_small_cells_and_incomplete_partitions(api, engine):
     assert export.status_code == 200 and "text/csv" in export.headers["Content-Type"]
     assert ",overview,,requests,10," in export.text
     assert ",outcome," not in export.text
-    assert not any(id_ in export.text for id_ in [*receipts, other])
+    assert not any(id_ in export.text for id_ in [*receipts, *withheld])
     with Session(engine) as db:
-        assert prune(db, AFTER_CLOSE + timedelta(days=181)) == 11
+        assert prune(db, AFTER_CLOSE + timedelta(days=181)) == len(receipts) + len(withheld)
     assert market(api, business, start=CLOSED, end=CLOSED) == result
 
 
@@ -345,6 +348,12 @@ def test_live_research_independent_of_supply_and_demand(settings, engine):
     with TestClient(create_app(live_settings.model_copy(update={"market_noncommercial_research": True}))) as api:
         operator = auth(api.post(PREFIX + "/sessions", json={"role": "business"}).json()["token"])
         overview = market(api, operator, country="CR", mode="live")
+        month = overview["current_month"]
+        assert overview["filters"]["end"] == month
+        assert overview["filters"]["start"] == month[:4] + "-01"
+        assert overview["research_preview"]
+        future = api.get(PREFIX + "/analytics/overview", headers=operator, params={"end": "2099-12"})
+        assert future.status_code == 422 and future.json()["error"]["code"] == "future_period"
         assert any(row["kind"] == "trade" and row["noncommercial_only"] for row in overview["research"])
         snapshot = api.post(PREFIX + "/reports", headers=operator, json={
             "filters": overview["filters"], "client_request_id": str(uuid4()), "purpose": "overview",

@@ -1,5 +1,7 @@
 # Implementation handoff
 
+The current demo rehearsal runs the Supabase-backed API 1.11.0 on port 8316. Use [consumer web on 8085](http://localhost:8085/?lang=en), [business research on 3000](http://localhost:3000/en/business/) and [fictional business on 3202](http://localhost:3202/en/business/). See the [demo script](DEMO_SCRIPT.md) and [readiness evidence](DEMO_READINESS.md) before recording or deploying.
+
 Supabase revision 0008 and API contract 1.9 add canonical product groupings, offer price history and scoped semantic decisions. Revision 0007 added bounded Firecrawl discovery and an isolated prototype catalogue. Revision 0006 remains the attributed OpenStreetMap layer. See [prototype operation and source review](PROTOTYPE_INGESTION.md). Submitted Nominatim searches, Geofabrik imports and the separate geography worker are described in [OpenStreetMap operations](OPENSTREETMAP.md). The latest directive is [the November 28 specification](LIVE_CATALOGUE_SPEC.md). See the final [work log](WORK_LOG.md) and [test evidence](TEST_RESULTS.md) for results.
 
 ## Local previews

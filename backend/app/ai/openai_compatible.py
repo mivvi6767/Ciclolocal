@@ -20,6 +20,7 @@ class OpenAICompatible:
 
     async def complete(
         self, messages: Sequence[Message], mode: str, *, max_output_tokens: int | None = None,
+        interactive: bool = False,
     ) -> str:
         options = {}
         if mode == "json_object":
@@ -35,7 +36,8 @@ class OpenAICompatible:
             }
 
         try:
-            response = await self.client.chat.completions.create(
+            client = self.client.with_options(max_retries=0) if interactive else self.client
+            response = await client.chat.completions.create(
                 model=self.model,
                 messages=list(messages),
                 max_tokens=min(max_output_tokens or self.max_output_tokens, self.max_output_tokens),

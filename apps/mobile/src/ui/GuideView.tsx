@@ -41,6 +41,13 @@ export function GuideView({ language, model, onDiscover }: {
         </Body>}
         {turn.answer.search_status && searchStatus[turn.answer.search_status] &&
           <Status>{searchStatus[turn.answer.search_status] ?? ""}</Status>}
+        {turn.answer.offer_note && <View style={styles.answer}>
+          <Heading>{turn.answer.offer_note.title}</Heading>
+          <Body>{turn.answer.offer_note.body}</Body>
+          <Button secondary onPress={() => void Linking.openURL(turn.answer!.offer_note!.source.url)}>
+            {text.source + " · " + turn.answer.offer_note.source.title}
+          </Button>
+        </View>}
         {turn.answer.recommendations && <Results result={turn.answer.recommendations} language={language} showCommunity={false} />}
         {turn.answer.community_programs?.map((program) => <View key={program.id} style={styles.answer}>
           <Heading level={3}>{program.name}</Heading>

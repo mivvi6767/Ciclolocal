@@ -33,7 +33,7 @@ const es = {
   privacy: "Evita incluir nombres, direcciones o información médica personal.",
   starters: ["¿Qué productos menstruales puedo considerar?", "¿Cómo limpio una copa menstrual?", "¿Cómo uso un tampón?"],
   ask: "Tu pregunta", send: "Enviar pregunta", thinking: "Buscando una respuesta…", retry: "Reintentar pregunta",
-  reviewed: "Guía revisada", ai: "Selección con IA", you: "Tú", clear: "Borrar conversación", source: "Fuente",
+  reviewed: "Guía revisada", ai: "Selección con IA en vivo", you: "Tú", clear: "Borrar conversación", source: "Fuente",
 };
 const en: typeof es = {
   where: "Where are you located?", country: "Country", locality: "City or town", townHint: "Start typing your city or town",
@@ -68,7 +68,7 @@ const en: typeof es = {
   privacy: "Avoid including names, addresses or personal medical information.",
   starters: ["What menstrual products could I consider?", "How do I clean a menstrual cup?", "How do I use a tampon?"],
   ask: "Your question", send: "Send question", thinking: "Looking up an answer…", retry: "Retry question",
-  reviewed: "Reviewed guidance", ai: "AI-assisted selection", you: "You", clear: "Clear conversation", source: "Source",
+  reviewed: "Reviewed guidance", ai: "Live AI selection", you: "You", clear: "Clear conversation", source: "Source",
 };
 
 export const discoveryCopy = (language: Language) => language === "es" ? es : en;

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.10.0"
+    "version": "1.11.0"
   },
   "paths": {
     "/health": {
@@ -4437,6 +4437,16 @@
             "type": "array",
             "title": "Cards"
           },
+          "offer_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GuideCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "catalogue_examples": {
             "items": {
               "$ref": "#/components/schemas/Listing"
@@ -6181,6 +6191,29 @@
             },
             "type": "array",
             "title": "Research"
+          },
+          "research_preview": {
+            "type": "boolean",
+            "title": "Research Preview",
+            "default": false
+          },
+          "supply_outside_period": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Supply Outside Period",
+            "default": 0
+          },
+          "current_month": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Month"
           }
         },
         "additionalProperties": false,

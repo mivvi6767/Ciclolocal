@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field, ValidationError
 
 from app.ai.assistant import RateLimit
-from app.ai.provider import AIProvider, ProviderError
+from app.ai.provider import EVIDENCE_CHOICE_SECONDS, EVIDENCE_CHOICE_TOKENS, AIProvider, ProviderError
 from app.catalogue.normalize import normalized
 from app.routers.community import Resource
 from app.schemas import (
@@ -44,6 +44,7 @@ class GuideCard(Contract):
 
 class GuideResponse(Contract):
     cards: list[GuideCard]
+    offer_note: GuideCard | None = None
     catalogue_examples: list[Listing] = Field(default_factory=list)
     product_context: Category | None = None
     mode: Literal["guidance", "assisted"]
@@ -120,11 +121,17 @@ async def answer(
     provider: AIProvider | None,
     limit: RateLimit,
     timeout: float,
+    recommendations: Recommendations | None = None,
 ) -> GuideResponse:
     choices, product, topic = select_topic(payload)
     keys = choices
     mode = "guidance"
-    if provider and topic != "health" and limit.allow():
+    offer_note = None
+    if recommendations is not None and topic != "health":
+        offer_note = await focused_offer(recommendations, locale, provider, limit, timeout)
+        if offer_note:
+            mode = "assisted"
+    elif provider and topic != "health" and limit.allow():
         try:
             async with asyncio.timeout(min(timeout, 5)):
                 reply = await provider.complete(
@@ -150,6 +157,8 @@ async def answer(
                         },
                     ],
                     "prompt_json",
+                    max_output_tokens=120,
+                    interactive=True,
                 )
                 selection = GuideSelection.model_validate_json(reply).ids
                 if selection[0] == choices[0] and set(selection) <= set(choices):
@@ -166,7 +175,50 @@ async def answer(
             )
             for id_ in keys
         ],
+        offer_note=offer_note,
         product_context=product,
         mode=mode,
         ai_status=mode if topic == "health" or mode == "assisted" else "provider_unavailable",
+    )
+
+
+async def focused_offer(result, locale, provider, limit, timeout):
+    options = [*result.matches, *result.verify_first]
+    option = next((item for item in options if item.listing.source_url), None)
+    if not option or not provider:
+        return None
+    listing = option.listing
+    checks = {}
+    if option.stock_status != "available":
+        checks["stock"] = ("Confirm current stock with the retailer.", "Confirma las existencias con el comercio.")
+    if listing.delivery_fee_amount is None and listing.shipping_included is not True:
+        checks["delivery"] = ("Ask about delivery area and total charges.", "Consulta la zona de entrega y los cargos totales.")
+    if not checks or not limit.allow():
+        return None
+    unknown = {"stock": "current stock", "delivery": "delivery cost"}
+    evidence = " and ".join(unknown[code] for code in checks)
+    category = listing.category.replace("_", " ").capitalize()
+    try:
+        async with asyncio.timeout(min(timeout, EVIDENCE_CHOICE_SECONDS)):
+            reply = await provider.complete(
+                [{"role": "user", "content": (
+                    f"{category} offer: {evidence} unknown. Which check first? Reply only {' or '.join(checks)}."
+                )}],
+                "prompt_json", max_output_tokens=EVIDENCE_CHOICE_TOKENS, interactive=True,
+            )
+    except (TimeoutError, ProviderError):
+        return None
+    code = reply.strip().casefold()
+    if code not in checks:
+        return None
+    en = locale == "en"
+    limitations = []
+    if "stock" in checks:
+        limitations.append("Current local stock is unverified." if en else "Las existencias locales no están verificadas.")
+    if "delivery" in checks:
+        limitations.append("Delivery charges are unknown." if en else "Se desconocen los gastos de entrega.")
+    return GuideCard(
+        title=getattr(listing.name, locale),
+        body=" ".join([checks[code][0 if en else 1], *limitations]),
+        source=GuideSource(title=listing.source_label or listing.source, url=listing.source_url),
     )

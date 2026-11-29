@@ -225,11 +225,9 @@ async def chat(payload: ChatRequest, request: Request):
 @router.post("/guide", response_model=GuideResponse)
 async def guide(payload: GuideRequest, request: Request):
     state = request.app.state
-    result = await answer(
-        payload, language(request), state.provider, state.ai_limit, state.settings.ai_timeout_seconds
-    )
     scope = state.settings.consumer_catalogue_scope
-    result.search_status, preferences = search_preferences(payload)
+    search_status, preferences = search_preferences(payload)
+    recommendations, programs = None, []
     if preferences and state.session_factory:
         def grounded():
             with state.session_factory() as db:
@@ -240,11 +238,17 @@ async def guide(payload: GuideRequest, request: Request):
                                        access_type="donated" if preferences.free_only else None, limit=8)
                 return recommendations, directory(request, db, query).programs
         try:
-            result.recommendations, result.community_programs = await run_in_threadpool(grounded)
+            recommendations, programs = await run_in_threadpool(grounded)
         except (SQLAlchemyError, ApiError):
-            result.search_status = "unavailable"
+            search_status = "unavailable"
     elif preferences:
-        result.search_status = "unavailable"
+        search_status = "unavailable"
+    result = await answer(
+        payload, language(request), state.provider if search_status != "unavailable" else None,
+        state.ai_limit, state.settings.ai_timeout_seconds, recommendations,
+    )
+    result.search_status = search_status
+    result.recommendations, result.community_programs = recommendations, programs
     if result.search_status == "not_requested" and scope == "preview" and state.session_factory and payload.country and select_topic(payload)[2] != "health":
         def examples():
             with state.session_factory() as db:

@@ -414,6 +414,10 @@ def overview(db, filters, settings, now):
     database_listings = []
     mapped_retailers = None
     research = []
+    current_month = local_month(now)
+    live_workspace = filters.mode == "live" and settings.catalogue_scope == "live"
+    if live_workspace and any(period and period > current_month for period in (filters.start, filters.end)):
+        raise ApiError("future_period", 422)
     if filters.mode == "demo":
         names = {
             row.id: row.data["name"]
@@ -440,7 +444,7 @@ def overview(db, filters, settings, now):
             database_listings = live_supply(db, filters.country, now, settings.stale_days)
             combined.update({row.id: row for row in database_listings})
             supply = list(combined.values())
-            if not (filters.category or filters.start or filters.end):
+            if not filters.category:
                 mapped = osm_rows(filters.country).where(RetailerLocation.osm_kind != "community")
                 if filters.region:
                     mapped = mapped.where(RetailerLocation.locality_id == filters.region)
@@ -473,10 +477,12 @@ def overview(db, filters, settings, now):
         {cell.period for cell in countries_cells}
         | {row.observed_at.strftime("%Y-%m") for row in countries_supply if row.observed_at}
     )
-    start, end = (
-        filters.start or (months[0] if months else local_month(now)),
-        filters.end or (months[-1] if months else local_month(now)),
-    )
+    if live_workspace:
+        end = filters.end or current_month
+        start = filters.start or f"{end[:4]}-01"
+    else:
+        start = filters.start or (months[0] if months else current_month)
+        end = filters.end or (months[-1] if months else current_month)
     if not filters.start and filters.end and start > end:
         start = end
     if not filters.end and filters.start and start > end:
@@ -564,4 +570,8 @@ def overview(db, filters, settings, now):
         supply_limited=not any(row.kind != "retailer" for row in supply),
         opportunities=opportunities_for(cells, supply, affordable),
         research=research,
+        research_preview=live_workspace and settings.market_noncommercial_research,
+        supply_outside_period=sum(row.kind == "listing" for row in selected_supply)
+        - sum(row.kind == "listing" for row in supply),
+        current_month=current_month if live_workspace else None,
     )

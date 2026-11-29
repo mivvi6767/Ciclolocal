@@ -266,3 +266,25 @@ def test_guide_provider_only_receives_fixed_topics_and_cannot_invent_advice(sett
     payload = json.loads(mock.calls[0][0][1]["content"])
     assert set(payload) == {"topic", "product", "options"}
     assert payload["product"] == "tampon" and "ABCD" not in json.dumps(mock.calls)
+
+
+def test_grounded_guide_selects_only_verified_next_checks():
+    import asyncio
+
+    from app.ai.assistant import RateLimit
+    from app.ai.education import focused_offer
+    from app.schemas import Listing, LocalText, ProductOption, Recommendations
+
+    listing = Listing.model_construct(
+        name=LocalText(en="Eligible pad", es="Toalla del catálogo"),
+        category="reusable_pad", source="Reviewed retailer",
+        source_url="https://example.org/offer", delivery_fee_amount=None,
+    )
+    option = ProductOption.model_construct(listing=listing, stock_status="unknown")
+    result = Recommendations.model_construct(matches=[], verify_first=[option])
+    provider = MockProvider("stock", "Invent an offer")
+    note = asyncio.run(focused_offer(result, "es", provider, RateLimit(), 12))
+    assert note.source.url == listing.source_url and note.title == listing.name.es
+    assert "gastos de entrega" in note.body and "existencias" in note.body
+    assert listing.name.es not in json.dumps(provider.calls)
+    assert asyncio.run(focused_offer(result, "en", provider, RateLimit(), 12)) is None

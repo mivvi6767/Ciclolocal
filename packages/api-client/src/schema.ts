@@ -1185,6 +1185,7 @@ export interface components {
         GuideResponse: {
             /** Cards */
             cards: components["schemas"]["GuideCard"][];
+            offer_note?: components["schemas"]["GuideCard"] | null;
             /** Catalogue Examples */
             catalogue_examples?: components["schemas"]["Listing"][];
             /** Product Context */
@@ -1623,6 +1624,18 @@ export interface components {
             affordability_gaps?: components["schemas"]["AffordabilityGap"][];
             /** Research */
             research?: components["schemas"]["MarketResearch"][];
+            /**
+             * Research Preview
+             * @default false
+             */
+            research_preview: boolean;
+            /**
+             * Supply Outside Period
+             * @default 0
+             */
+            supply_outside_period: number;
+            /** Current Month */
+            current_month?: string | null;
         };
         /** MarketPriceRange */
         MarketPriceRange: {

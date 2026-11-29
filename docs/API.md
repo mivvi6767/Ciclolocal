@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.10.0
+# CicloLocal API v1 · contract 1.11.0
 
 ## Canonical grouping and guided search
 
@@ -132,3 +132,9 @@ The market assistant accepts `assist: false` for a reviewed evidence response wi
 The country selector scopes research. Locality, product category and monthly filters continue to scope observed retail and released consumer evidence. Research uses the published reference periods. The array is empty in the fictional demo and in the absence of eligible live sources. Noncommercial entries require `MARKET_NONCOMMERCIAL_RESEARCH=true` and are excluded from saved snapshots, CSV and AI provider prompts. Existing report snapshots can omit the new array.
 
 `POST /api/v1/analytics/assistant` adds `research_sources` alongside the existing dated supply references. Published figures and programme leads remain distinguishable from recorded consumer demand. The provider can select only eligible server-reviewed evidence. The same deterministic research and links are available when AI assistance is disabled or unavailable. [Regional coverage](REGIONAL_MARKET_RESEARCH.md)
+
+## Demo readiness in 1.11.0
+
+API v1 responses carry a server-generated `X-Request-ID` for correlation. The consumer guide retrieves eligible options first. On a validated model selection it can return an optional `offer_note` with a reviewed next check, the actual listing source and applicable stock or delivery caveats. The evidence-choice provider calls have an eighteen-second ceiling, at most 512 generated tokens and zero SDK retries. General guide cards remain available.
+
+Live market overviews default to January through the current reporting month in Costa Rica. Explicit future months return `future_period` with HTTP 422. Dated product observations use the inclusive selected interval. `supply_outside_period` counts only previously publication-eligible listings excluded by the dates. `current_month` bounds live date controls and `research_preview` identifies the configured noncommercial research view. Published research keeps its own reference periods and the mapped-place layer keeps its own snapshot date.

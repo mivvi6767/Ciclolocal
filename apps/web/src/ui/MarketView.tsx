@@ -50,9 +50,11 @@ function Filters({ model }: { model: Market }) {
         <option value="">{text.all}</option>
         {categories.map((value) => <option key={value} value={value}>{dashboardTerm(language, value)}</option>)}
       </Select>
-      <Input label={text.start} type="month" value={filters.start ?? model.data?.filters.start ?? ""}
+      <Input label={text.start} type="month" max={model.data?.current_month ?? undefined}
+        value={filters.start ?? model.data?.filters.start ?? ""}
         onChange={(event) => filter({ start: event.target.value || null })} />
-      <Input label={text.end} type="month" value={filters.end ?? model.data?.filters.end ?? ""}
+      <Input label={text.end} type="month" max={model.data?.current_month ?? undefined}
+        value={filters.end ?? model.data?.filters.end ?? ""}
         onChange={(event) => filter({ end: event.target.value || null })} />
       {marketMode === "demo" && <Select label={text.mode} value={filters.mode} onChange={(event) =>
         filter({ mode: event.target.value as typeof filters.mode })}>
@@ -92,15 +94,15 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
   </details>;
 }
 
-function LiveCoverageNote({ data, model }: { data: API["MarketOverview"]; model: Market }) {
+function LiveCoverageNote({ data, model, tab }: { data: API["MarketOverview"]; model: Market; tab: MarketTab }) {
   if (data.filters.mode !== "live") return null;
   const text = marketCopy(model.language);
-  const noDemand = data.metrics.requests == null;
-  const noListings = !data.metrics.listings;
+  const noDemand = (tab === "overview" || tab === "demand") && data.metrics.requests == null;
+  const noListings = tab !== "demand" && !data.metrics.listings;
   if (!noDemand && !noListings) return null;
   return <aside className="market-live-note">
     {noDemand && <p>{text.liveDemandEmpty}</p>}
-    {noListings && <p>{text.liveSupplyEmpty}</p>}
+    {noListings && <p>{data.supply_outside_period ? text.supplyOutsidePeriod : text.liveSupplyEmpty}</p>}
     {noListings && !!data.mapped_retailers && <p>{text.liveMapOnly}</p>}
     {marketMode === "demo" && <Button secondary onClick={() => model.filter({ mode: "demo" })}>{text.demo}</Button>}
   </aside>;
@@ -207,7 +209,7 @@ export function MarketView({ model, tab, go, sourcing }: {
   return <main className="shell market-workspace" id="contenido">
     <header className="market-heading">
       <h1>{text.title}</h1>
-      <Badge>{filters.mode === "live" ? text.live : text.demo}</Badge>
+      <Badge>{filters.mode === "live" ? data?.research_preview ? text.researchPreview : text.live : text.demo}</Badge>
     </header>
     <div className="market-layout">
       <nav className="market-nav" aria-label={text.navigation}>
@@ -240,15 +242,15 @@ export function MarketView({ model, tab, go, sourcing }: {
               <p className="meta">{text.period} · {countryNames[data.filters.country][language]} · {monthLabel(data.filters.start, language)} – {monthLabel(data.filters.end, language)}</p>
               <Provenance data={data} language={language} />
             </div>
-            {["overview", "demand", "supply", "pricing"].includes(tab) && <LiveCoverageNote data={data} model={model} />}
+            {["overview", "demand", "supply", "pricing"].includes(tab) && <LiveCoverageNote data={data} model={model} tab={tab} />}
             {(tab === "overview" || tab === "economics" || tab === "wholesale" || tab === "sourcing" || tab === "opportunities") &&
               <RegionalEvidence data={data} language={language} view={tab} />}
             {(tab === "overview" || tab === "demand") && <>
-              {data.metrics.requests == null && <Notice>{text.insufficient}</Notice>}
+              {data.filters.mode === "demo" && data.metrics.requests == null && <Notice>{text.insufficient}</Notice>}
               {tab === "overview" && <>
                 <Metrics data={data} language={language} />
                 <BudgetMedian data={data} language={language} />
-                {data.supply_limited && <p className="meta">{text.limited}</p>}
+                {data.filters.mode === "demo" && data.supply_limited && <p className="meta">{text.limited}</p>}
               </>}
               {data.metrics.requests != null && <DemandCharts data={data} language={language} compact={tab === "overview"} />}
               {tab === "overview" && data.filters.mode === "live" && <GeographyCoverage data={data} language={language} />}
