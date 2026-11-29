@@ -111,6 +111,34 @@ Research imports require a separate PostgreSQL database with different credentia
 
 ## Validation
 
+### Local soft pink frontend review
+
+The redesign is on `redesign/soft-pink`. The local review uses [the isolated same-origin build](#optional-same-origin-fictional-preview) with `PUBLIC_PORT=3213`. The website starts at `http://127.0.0.1:3213/site/en/`, the consumer app at `http://127.0.0.1:3213/?lang=en`, and business intelligence at `http://127.0.0.1:3213/site/en/business/`.
+
+To reproduce a fresh local demo database before following those build steps, run this from the project root:
+
+```powershell
+$fixture = (Join-Path (Get-Location) 'build/soft-pink/demo.sqlite').Replace('\', '/')
+New-Item -ItemType Directory -Force 'build/soft-pink' | Out-Null
+$env:DATASET_SCOPE = 'demo'
+$env:DEMO_MODE = 'true'
+$env:APP_ENV = 'local'
+$env:INGESTION_ENABLED = 'false'
+$env:AI_ENABLED = 'false'
+$env:DATABASE_URL = "sqlite:///$fixture"
+$env:MIGRATION_DATABASE_URL = $env:DATABASE_URL
+$env:CICLOLOCAL_PUBLIC_DEMO_DATABASE_URL = $env:DATABASE_URL
+Push-Location backend
+..\.venv\Scripts\python.exe -m alembic upgrade head
+..\.venv\Scripts\python.exe -m app.seed
+Pop-Location
+$env:PUBLIC_PORT = '3213'
+```
+
+The restore point, independent copies and rollback instructions are in [Frontend restore point](docs/FRONTEND_RESTORE_POINT.md). Use `git show --stat 337de3e` for the implementation file list. After visual approval, follow [the Railway deployment procedure](#fictional-demo-on-railway) from the approved commit and upload the `consumer` and `website` services from the repository root. Reuse their existing public build URLs and the same published API service. Check both `/health` routes, the English and Spanish site links, and a save/reopen workflow from the framed app before announcing the release.
+
+### Repository checks
+
 ~~~sh
 cd backend
 python -m pytest -q

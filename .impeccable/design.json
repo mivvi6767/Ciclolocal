@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T18:27:10.956Z",
+  "title": "Design System: CicloLocal",
+  "extensions": {
+    "colorMeta": {
+      "rose": {
+        "role": "primary",
+        "displayName": "Rose",
+        "tonalRamp": [
+          "oklch(15% 0.167 1.1)",
+          "oklch(26% 0.167 1.1)",
+          "oklch(38% 0.167 1.1)",
+          "oklch(49% 0.167 1.1)",
+          "oklch(61% 0.167 1.1)",
+          "oklch(72% 0.167 1.1)",
+          "oklch(84% 0.167 1.1)",
+          "oklch(95% 0.167 1.1)"
+        ]
+      },
+      "dark-rose": {
+        "role": "primary",
+        "displayName": "Dark rose",
+        "tonalRamp": [
+          "oklch(15% 0.138 1.7)",
+          "oklch(26% 0.138 1.7)",
+          "oklch(38% 0.138 1.7)",
+          "oklch(49% 0.138 1.7)",
+          "oklch(61% 0.138 1.7)",
+          "oklch(72% 0.138 1.7)",
+          "oklch(84% 0.138 1.7)",
+          "oklch(95% 0.138 1.7)"
+        ]
+      },
+      "soft-pink": {
+        "role": "secondary",
+        "displayName": "Soft pink",
+        "tonalRamp": [
+          "oklch(15% 0.092 357.4)",
+          "oklch(26% 0.092 357.4)",
+          "oklch(38% 0.092 357.4)",
+          "oklch(49% 0.092 357.4)",
+          "oklch(61% 0.092 357.4)",
+          "oklch(72% 0.092 357.4)",
+          "oklch(84% 0.092 357.4)",
+          "oklch(95% 0.092 357.4)"
+        ]
+      },
+      "blush": {
+        "role": "secondary",
+        "displayName": "Blush",
+        "tonalRamp": [
+          "oklch(15% 0.033 356.3)",
+          "oklch(26% 0.033 356.3)",
+          "oklch(38% 0.033 356.3)",
+          "oklch(49% 0.033 356.3)",
+          "oklch(61% 0.033 356.3)",
+          "oklch(72% 0.033 356.3)",
+          "oklch(84% 0.033 356.3)",
+          "oklch(95% 0.033 356.3)"
+        ]
+      },
+      "pale-pink": {
+        "role": "neutral",
+        "displayName": "Pale pink",
+        "tonalRamp": [
+          "oklch(15% 0.012 358.8)",
+          "oklch(26% 0.012 358.8)",
+          "oklch(38% 0.012 358.8)",
+          "oklch(49% 0.012 358.8)",
+          "oklch(61% 0.012 358.8)",
+          "oklch(72% 0.012 358.8)",
+          "oklch(84% 0.012 358.8)",
+          "oklch(95% 0.012 358.8)"
+        ]
+      },
+      "off-white": {
+        "role": "neutral",
+        "displayName": "Off-white",
+        "tonalRamp": [
+          "oklch(15% 0.004 360.0)",
+          "oklch(26% 0.004 360.0)",
+          "oklch(38% 0.004 360.0)",
+          "oklch(49% 0.004 360.0)",
+          "oklch(61% 0.004 360.0)",
+          "oklch(72% 0.004 360.0)",
+          "oklch(84% 0.004 360.0)",
+          "oklch(95% 0.004 360.0)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(26% 0.000 0.0)",
+          "oklch(38% 0.000 0.0)",
+          "oklch(49% 0.000 0.0)",
+          "oklch(61% 0.000 0.0)",
+          "oklch(72% 0.000 0.0)",
+          "oklch(84% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "plum": {
+        "role": "neutral",
+        "displayName": "Plum",
+        "tonalRamp": [
+          "oklch(15% 0.049 342.1)",
+          "oklch(26% 0.049 342.1)",
+          "oklch(38% 0.049 342.1)",
+          "oklch(49% 0.049 342.1)",
+          "oklch(61% 0.049 342.1)",
+          "oklch(72% 0.049 342.1)",
+          "oklch(84% 0.049 342.1)",
+          "oklch(95% 0.049 342.1)"
+        ]
+      },
+      "muted-plum": {
+        "role": "neutral",
+        "displayName": "Muted plum",
+        "tonalRamp": [
+          "oklch(15% 0.053 347.0)",
+          "oklch(26% 0.053 347.0)",
+          "oklch(38% 0.053 347.0)",
+          "oklch(49% 0.053 347.0)",
+          "oklch(61% 0.053 347.0)",
+          "oklch(72% 0.053 347.0)",
+          "oklch(84% 0.053 347.0)",
+          "oklch(95% 0.053 347.0)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control border",
+        "tonalRamp": [
+          "oklch(15% 0.065 351.9)",
+          "oklch(26% 0.065 351.9)",
+          "oklch(38% 0.065 351.9)",
+          "oklch(49% 0.065 351.9)",
+          "oklch(61% 0.065 351.9)",
+          "oklch(72% 0.065 351.9)",
+          "oklch(84% 0.065 351.9)",
+          "oklch(95% 0.065 351.9)"
+        ]
+      },
+      "divider": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.037 351.8)",
+          "oklch(26% 0.037 351.8)",
+          "oklch(38% 0.037 351.8)",
+          "oklch(49% 0.037 351.8)",
+          "oklch(61% 0.037 351.8)",
+          "oklch(72% 0.037 351.8)",
+          "oklch(84% 0.037 351.8)",
+          "oklch(95% 0.037 351.8)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success",
+        "tonalRamp": [
+          "oklch(15% 0.059 170.6)",
+          "oklch(26% 0.059 170.6)",
+          "oklch(38% 0.059 170.6)",
+          "oklch(49% 0.059 170.6)",
+          "oklch(61% 0.059 170.6)",
+          "oklch(72% 0.059 170.6)",
+          "oklch(84% 0.059 170.6)",
+          "oklch(95% 0.059 170.6)"
+        ]
+      },
+      "success-surface": {
+        "role": "semantic",
+        "displayName": "Success surface",
+        "tonalRamp": [
+          "oklch(15% 0.013 167.2)",
+          "oklch(26% 0.013 167.2)",
+          "oklch(38% 0.013 167.2)",
+          "oklch(49% 0.013 167.2)",
+          "oklch(61% 0.013 167.2)",
+          "oklch(72% 0.013 167.2)",
+          "oklch(84% 0.013 167.2)",
+          "oklch(95% 0.013 167.2)"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning",
+        "tonalRamp": [
+          "oklch(15% 0.083 72.1)",
+          "oklch(26% 0.083 72.1)",
+          "oklch(38% 0.083 72.1)",
+          "oklch(49% 0.083 72.1)",
+          "oklch(61% 0.083 72.1)",
+          "oklch(72% 0.083 72.1)",
+          "oklch(84% 0.083 72.1)",
+          "oklch(95% 0.083 72.1)"
+        ]
+      },
+      "warning-surface": {
+        "role": "semantic",
+        "displayName": "Warning surface",
+        "tonalRamp": [
+          "oklch(15% 0.036 83.8)",
+          "oklch(26% 0.036 83.8)",
+          "oklch(38% 0.036 83.8)",
+          "oklch(49% 0.036 83.8)",
+          "oklch(61% 0.036 83.8)",
+          "oklch(72% 0.036 83.8)",
+          "oklch(84% 0.036 83.8)",
+          "oklch(95% 0.036 83.8)"
+        ]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.133 15.3)",
+          "oklch(26% 0.133 15.3)",
+          "oklch(38% 0.133 15.3)",
+          "oklch(49% 0.133 15.3)",
+          "oklch(61% 0.133 15.3)",
+          "oklch(72% 0.133 15.3)",
+          "oklch(84% 0.133 15.3)",
+          "oklch(95% 0.133 15.3)"
+        ]
+      },
+      "error-surface": {
+        "role": "semantic",
+        "displayName": "Error surface",
+        "tonalRamp": [
+          "oklch(15% 0.024 8.2)",
+          "oklch(26% 0.024 8.2)",
+          "oklch(38% 0.024 8.2)",
+          "oklch(49% 0.024 8.2)",
+          "oklch(61% 0.024 8.2)",
+          "oklch(72% 0.024 8.2)",
+          "oklch(84% 0.024 8.2)",
+          "oklch(95% 0.024 8.2)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Public display",
+        "purpose": "Landing mission headline."
+      },
+      "headline": {
+        "displayName": "Public headline",
+        "purpose": "Public site section headings."
+      },
+      "dashboard-title": {
+        "displayName": "Dashboard title",
+        "purpose": "Market workspace page title."
+      },
+      "body": {
+        "displayName": "Web body",
+        "purpose": "Site and market body text."
+      },
+      "label": {
+        "displayName": "Web control label",
+        "purpose": "Button text."
+      },
+      "consumer-title": {
+        "displayName": "Consumer title",
+        "purpose": "Expo consumer hero heading."
+      }
+    },
+    "shadows": [
+      {
+        "name": "web-panel",
+        "value": "0 7px 22px color-mix(in srgb, var(--ink), transparent 96%)",
+        "purpose": "Faint depth for web panels and the disclosure menu."
+      },
+      {
+        "name": "phone-frame",
+        "value": "0 13px 30px color-mix(in srgb, var(--ink) 22%, transparent)",
+        "purpose": "Separate the device from its blush stage."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "120ms ease-out",
+        "purpose": "Web button color transitions that respect reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-frame",
+        "value": "480px"
+      },
+      {
+        "name": "site-fields",
+        "value": "35rem"
+      },
+      {
+        "name": "market-filters",
+        "value": "40rem"
+      },
+      {
+        "name": "partnerships",
+        "value": "760px"
+      },
+      {
+        "name": "landing-hero",
+        "value": "50rem"
+      },
+      {
+        "name": "app-preview",
+        "value": "860px"
+      },
+      {
+        "name": "site-navigation",
+        "value": "54rem"
+      },
+      {
+        "name": "market-navigation",
+        "value": "56rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled rose action for the next step.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Open the app</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.55rem .95rem;border:1px solid;border-radius:.75rem;font:700 .9375rem/1.25 var(--body,\"DM Sans\",system-ui,sans-serif);cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out;background:var(--accent,#a5265a);border-color:var(--accent,#a5265a);color:var(--paper,#ffffff)}.ds-primary:hover{background:var(--accent-hover,#842047)}.ds-primary:focus-visible{outline:3px solid var(--focus,#842047);outline-offset:4px}.ds-primary:disabled{opacity:.65;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined action on a white surface.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Open in a new tab</button>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.55rem .95rem;border:1px solid;border-radius:.75rem;font:700 .9375rem/1.25 var(--body,\"DM Sans\",system-ui,sans-serif);cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out;background:var(--paper,#ffffff);border-color:var(--line,#a5768a);color:var(--ink,#402536)}.ds-secondary:hover{background:var(--pale,#fce0e9)}.ds-secondary:focus-visible{outline:3px solid var(--focus,#842047);outline-offset:4px}.ds-secondary:disabled{opacity:.65;cursor:not-allowed}"
+    },
+    {
+      "name": "Labeled field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Persistent label, clear input edge and optional nearby help.",
+      "html": "<label class=\"ds-field\">City or town<input type=\"text\" placeholder=\"Start typing your city or town\"></label>",
+      "css": ".ds-field{display:grid;gap:.25rem;color:var(--ink,#402536);font:650 1rem/1.55 var(--body,\"DM Sans\",system-ui,sans-serif)}.ds-field input{min-height:2.75rem;padding:.5rem .65rem;background:var(--paper,#ffffff);border:1px solid var(--line,#a5768a);border-radius:.75rem;color:var(--ink,#402536);font:400 1rem var(--body,\"DM Sans\",system-ui,sans-serif)}.ds-field input::placeholder{color:var(--muted,#765365);opacity:1}.ds-field input:focus-visible{outline:3px solid var(--focus,#842047);outline-offset:4px}"
+    },
+    {
+      "name": "Scope badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Short text label for a meaningful state.",
+      "html": "<span class=\"ds-badge\">Fictional data</span>",
+      "css": ".ds-badge{display:inline-block;width:fit-content;background:var(--pale,#fce0e9);color:var(--accent,#a5265a);border-radius:.75rem;padding:.25rem .55rem;font:700 .875rem/1.55 var(--body,\"DM Sans\",system-ui,sans-serif)}"
+    },
+    {
+      "name": "Evidence card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White surface with a visible title, value and source context.",
+      "html": "<article class=\"ds-card\"><h3>Recorded requests</h3><p class=\"ds-card-value\">1,652</p><p>Fictional demo · Costa Rica</p></article>",
+      "css": ".ds-card{display:grid;gap:.5rem;padding:clamp(.95rem,3vw,2rem);border:1px solid var(--soft-line,#e5c7d3);border-radius:1.125rem;background:var(--paper,#ffffff);color:var(--ink,#402536);font:400 .875rem/1.35 var(--body,\"DM Sans\",system-ui,sans-serif);box-shadow:var(--raised,0 7px 22px color-mix(in srgb,#402536,transparent 96%))}.ds-card h3,.ds-card p{margin:0}.ds-card p{color:var(--muted,#765365)}.ds-card .ds-card-value{color:var(--ink,#402536);font-size:1.55rem;font-weight:750;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Site navigation",
+      "kind": "nav",
+      "description": "Wrap-capable destination links with an indicated current page.",
+      "html": "<nav class=\"ds-site-nav\" aria-label=\"Site navigation\"><a href=\"#how-it-works\">How it works</a><a href=\"#business\" aria-current=\"page\">Business dashboard</a><a href=\"#partners\">Partnerships</a></nav>",
+      "css": ".ds-site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;font:650 .9375rem/1.55 var(--body,\"DM Sans\",system-ui,sans-serif)}.ds-site-nav a{color:var(--ink,#402536);text-decoration:none}.ds-site-nav a:hover,.ds-site-nav a[aria-current]{color:var(--accent,#a5265a);text-decoration:underline}.ds-site-nav a:focus-visible{outline:3px solid var(--focus,#842047);outline-offset:4px}"
+    },
+    {
+      "name": "Consumer dock",
+      "kind": "nav",
+      "refersTo": "consumer-dock",
+      "description": "A row of four icon-and-label actions with a blush pressed state.",
+      "html": "<nav class=\"ds-dock\" aria-label=\"Consumer navigation\"><button type=\"button\" aria-pressed=\"true\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg><span>Home</span></button><button type=\"button\" aria-pressed=\"false\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/></svg><span>Explore</span></button><button type=\"button\" aria-pressed=\"false\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z\"/></svg><span>AI Guide</span></button><button type=\"button\" aria-pressed=\"false\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/></svg><span>Saved</span></button></nav>",
+      "css": ".ds-dock{display:flex;gap:4px;padding:4px;background:var(--paper,#ffffff);border-top:1px solid var(--soft-line,#e5c7d3)}.ds-dock button{display:grid;place-content:center;justify-items:center;gap:4px;flex:1;min-width:0;min-height:48px;padding:4px;background:var(--paper,#ffffff);border:2px solid transparent;border-radius:12px;color:var(--muted,#765365);font:600 12px/1.25 system-ui,sans-serif;cursor:pointer}.ds-dock button[aria-pressed=true],.ds-dock button:hover{background:var(--pale,#fce0e9);color:var(--accent,#a5265a)}.ds-dock button:focus-visible{border-color:var(--accent-hover,#842047)}"
+    },
+    {
+      "name": "Evidence bars",
+      "kind": "custom",
+      "description": "Rose and plum marks with visible values and a table disclosure.",
+      "html": "<section class=\"ds-evidence\"><h3>Product interests</h3><ul class=\"ds-bars\"><li><span>Disposable pads</span><strong>622</strong><span class=\"ds-bar\" aria-hidden=\"true\"><i style=\"width:100%\"></i></span></li><li><span>Menstrual cups</span><strong>446</strong><span class=\"ds-bar\" aria-hidden=\"true\"><i style=\"width:72%\"></i></span></li></ul><details><summary>Table view</summary><table><tr><th scope=\"col\">Product</th><th scope=\"col\">Requests</th></tr><tr><td>Disposable pads</td><td>622</td></tr><tr><td>Menstrual cups</td><td>446</td></tr></table></details><p>Fictional demo values</p></section>",
+      "css": ".ds-evidence{padding:1rem;border:1px solid var(--soft-line,#e5c7d3);border-radius:1.125rem;background:var(--paper,#ffffff);color:var(--ink,#402536);font:400 .875rem/1.4 var(--body,\"DM Sans\",system-ui,sans-serif)}.ds-evidence h3{margin:0 0 .75rem}.ds-bars{display:grid;gap:.55rem;margin:0 0 .75rem;padding:0;list-style:none}.ds-bars li{display:grid;grid-template-columns:1fr auto;gap:.25rem .5rem}.ds-bar{grid-column:1/-1;border-radius:.75rem;background:var(--pale,#fce0e9)}.ds-bar i{display:block;height:.48rem;border-radius:inherit;background:var(--accent,#a5265a)}.ds-bars li:nth-child(even) i{background:var(--ink,#402536)}.ds-evidence summary{min-height:2.75rem;align-content:center;border-top:1px solid var(--soft-line,#e5c7d3);cursor:pointer}.ds-evidence summary:focus-visible{outline:3px solid var(--focus,#842047);outline-offset:4px}.ds-evidence td,.ds-evidence th{text-align:start;padding:.25rem .45rem}.ds-evidence p{margin:.5rem 0 0;color:var(--muted,#765365)}"
+    },
+    {
+      "name": "Phone frame",
+      "kind": "custom",
+      "refersTo": "phone-frame",
+      "description": "Static specimen of the plum frame that holds the working app in the site.",
+      "html": "<figure class=\"ds-phone-stage\"><div class=\"ds-phone\"><div class=\"ds-phone-screen\"><strong>CicloLocal.</strong><p>Your cycle.<br>Your choices.</p></div></div><figcaption>Consumer app preview</figcaption></figure>",
+      "css": ".ds-phone-stage{display:grid;justify-items:center;gap:1rem;margin:0;padding:1rem;border-radius:1.125rem;background:var(--pale,#fce0e9);color:var(--ink,#402536);font:650 .9375rem/1.55 var(--body,\"DM Sans\",system-ui,sans-serif)}.ds-phone{position:relative;width:min(100%,14rem);padding:.7rem;border-radius:2.35rem;background:var(--ink,#402536);box-shadow:0 13px 30px color-mix(in srgb,var(--ink,#402536) 22%,transparent)}.ds-phone::before{content:\"\";position:absolute;inset:.27rem auto auto calc(50% - 1rem);width:2rem;height:.16rem;border-radius:1rem;background:var(--line,#a5768a)}.ds-phone-screen{min-height:10rem;padding:1rem;border-radius:1.68rem;background:var(--surface,#fff4f7);color:var(--ink,#402536);font-family:system-ui,sans-serif}.ds-phone-screen p{padding:.75rem;border-radius:20px;background:var(--pale,#fce0e9);font-size:1.25rem;font-weight:800;line-height:1.16}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Dignity, access and choice",
+    "overview": "The public site uses editorial type and broad blush sections to explain the mission beside a working consumer app. The app and dashboard carry the same palette into labeled controls, readable evidence and task-focused layouts.",
+    "keyCharacteristics": [],
+    "rules": [],
+    "dos": [
+      "Do label fictional values and illustrative retailer positions where they appear.",
+      "Do preserve scope, dates, sources and missing states alongside evidence.",
+      "Do check both languages, keyboard focus and phone-width wrapping when changing layouts."
+    ],
+    "donts": []
+  }
+}
