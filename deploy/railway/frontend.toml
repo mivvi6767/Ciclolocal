@@ -1,5 +1,4 @@
 [build]
-builder = "DOCKERFILE"
 dockerfilePath = "deploy/railway/Dockerfile.frontend"
 
 [deploy]

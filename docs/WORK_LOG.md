@@ -672,3 +672,17 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **WHAT** Created the requested Railway project in the authorized workspace with private `Postgres` and `api`, `website`, and `consumer` services. Reserved a Railway HTTPS domain for each app service. GitHub renamed the existing repository to `mivvi6767/Ciclolocal` with its original repository ID, and local `origin` now uses the canonical URL.
 - **HOW** Railway CLI used the owner's browser-authorized session. GitHub used the repository owner's authenticated authorization and verified the repository ID after the rename. The deployment files are being checked before uploading committed source.
 - **WHY** Direct source uploads can deploy the current local release without publishing unrelated local commits or settings. The database service is dedicated to fictional application data.
+
+#### Railway rollout and readiness recovery
+
+- The initial uploads from `e2071c8` built all three images, and the PostgreSQL template started on private networking. Public `/ready` and recommendations returned 503 after the API started. Deployment metadata showed that Railway had skipped the legacy TOML-based pre-deploy settings for the new service.
+- Current Railway supports these service settings through `serviceInstanceUpdate`. Inspect the live input type with `railway api describe ServiceInstanceUpdateInput`, then set the Dockerfile path, readiness probe and bounded, demo-only pre-deploy command. Validate the applied values on the service before retrying the same image source. [Railway configuration guidance](https://docs.railway.com/config-as-code)
+- The user explicitly authorized the existing AI credential for this project's API service. It was configured through stdin as an API variable. No credential went into source or either frontend.
+
+#### 2026-11-29T12:14:21-05:00 — Hosted fictional release verified
+
+- Status DONE for the requested browser-verifiable Railway release and repository rename. See DEV-023. Physical-phone verification remains pending under DEV-001.
+- **WHAT** The dedicated PostgreSQL service and all three app deployments reported `SUCCESS`. Railway logs confirmed the fictional seed after the guarded migration step. API 1.16.0 returned HTTP 200 readiness and populated fictional business evidence across all seven countries. GitHub confirmed `mivvi6767/Ciclolocal` and the local remote matches.
+- **HOW** Updated private service settings through the Railway CLI GraphQL API, verified health paths and pre-deploy command, and reuploaded the reviewed `e2071c8` source with `railway up . --path-as-root --project PROJECT_ID --environment production --service SERVICE_ID --detach --json`. Chromium saved and recovered a consumer plan in a fresh mobile-size context, reopened a saved business report, and showed a real AI response with 763 tokens. Ruff and 88 backend tests passed. [Public endpoints and observed tests](TEST_RESULTS.md)
+- **WHY** A working edge response alone could hide an unseeded database. The final run exercised actual database-backed workflows and preserved the user's separate live project.
+- Use the [hosted demo script](DEMO_SCRIPT.md#hosted-fictional-demo) for rehearsal and the [Railway settings runbook](../README.md#fictional-demo-on-railway) for subsequent releases. The active API deployment is `ec0fc290-cde8-48d5-8ec1-3b2d5548313a`. This deployment used direct source uploads.

@@ -1,5 +1,13 @@
 # CicloLocal demo script
 
+## Hosted fictional demo
+
+1. Open the [consumer app](https://consumer-production-e0e5f20b.up.railway.app/?lang=en). Enter **Santa Cruz, Guanacaste**, select **Disposable pads**, and set a maximum of **CRC 5,000**. Choose **Explore my options**, save the plan, and reload to show it persists.
+2. Open the [English business dashboard](https://website-production-ab196316.up.railway.app/en/business/). Point out the **Fictional demo** label. Select **Panama**, open **AI analyst**, and ask **Which products are most requested?** The accepted response shows **AI-written answer** and model usage when the provider reports it. The reviewed answer appears when assistance is unavailable.
+3. Return to **Overview**, save the report, reload, and open it from **Reports and saved plans**. Keep plan and report recovery keys out of screen shares.
+
+## Local rehearsal
+
 Allow about two and a half minutes. Open the three local tabs before presenting. Use the same browser to reopen saved records. Keep recovery keys out of screen shares and screenshots.
 
 ## 0:00–0:55 · Find and save a real product option

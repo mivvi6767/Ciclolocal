@@ -147,7 +147,9 @@ From `backend`, activate the project virtual environment and run `python -m app.
 
 ### Fictional demo on Railway
 
-Use a separate Railway project with PostgreSQL and three services named `api`, `website`, and `consumer`. Set each service's source root to the repository root. Point the API service to `/deploy/railway/api-demo.toml` and both frontend services to `/deploy/railway/frontend.toml`. These files specify the Dockerfiles and health endpoints. Reserve the three HTTPS service domains before building either frontend. [Railway monorepo setup](https://docs.railway.com/deployments/monorepo)
+The public demo is available through the [website](https://website-production-ab196316.up.railway.app/en/), [business dashboard](https://website-production-ab196316.up.railway.app/en/business/), and [consumer app](https://consumer-production-e0e5f20b.up.railway.app/?lang=en). See the [hosted walkthrough](docs/DEMO_SCRIPT.md#hosted-fictional-demo) and [verification results](docs/TEST_RESULTS.md).
+
+Use a separate Railway project with PostgreSQL and three services named `api`, `website`, and `consumer`. Set each service's source root to the repository root. Apply the values in [api-demo.toml](deploy/railway/api-demo.toml) and [frontend.toml](deploy/railway/frontend.toml) through the Railway service settings or the `serviceInstanceUpdate` API. Use the Dockerfile path, health endpoint, and, for the API, the pre-deploy command and its timeout. Reserve the three HTTPS service domains before building either frontend. [Railway monorepo setup](https://docs.railway.com/deployments/monorepo) · [Railway service settings API](https://docs.railway.com/integrations/api/manage-services)
 
 | Service | Variables |
 | --- | --- |
