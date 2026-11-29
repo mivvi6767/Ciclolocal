@@ -32,6 +32,7 @@ def args_for(argv):
     parser.add_argument("--max-queries", type=int, choices=range(1, 21), metavar="1..20")
     parser.add_argument("--max-credits", type=int, choices=range(1, 1001), metavar="1..1000")
     parser.add_argument("--max-pages", type=int, choices=range(1, 101), metavar="1..100")
+    parser.add_argument("--refresh-preview-page", help="Recheck prices for one previously collected preview page ID.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--network-dry-run", action="store_true")
@@ -44,6 +45,8 @@ def args_for(argv):
     mode.add_argument("--history", action="store_true")
     mode.add_argument("--stale", action="store_true")
     args = parser.parse_args(argv)
+    if args.refresh_preview_page and (args.job != "prices" or not args.country or args.max_pages not in (1, None)):
+        parser.error("--refresh-preview-page requires --job prices, --country, and at most one page")
     if (args.enable or args.disable or args.revoke) and not args.source:
         parser.error("Specify --source")
     return args
@@ -128,7 +131,8 @@ def operate(db, settings, args):
                 raise ValueError("Use dry-run or a bounded prototype job. Use production mode for reviewed-source commands.")
             return run_prototype(db, settings, job=args.job or "all", country=args.country,
                                  max_queries=args.max_queries, max_pages=args.max_pages,
-                                 max_credits=args.max_credits, offline=args.dry_run)
+                                 max_credits=args.max_credits, offline=args.dry_run,
+                                 refresh_page=args.refresh_preview_page)
         if args.job or args.country or args.max_queries or args.max_credits:
             raise ValueError("Prototype job controls require prototype mode")
         mode = "offline" if args.dry_run else "network" if args.network_dry_run else "apply"

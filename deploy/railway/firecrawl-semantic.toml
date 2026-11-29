@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "backend/Dockerfile"
+
+[deploy]
+cronSchedule = "0 13 * * *"
+startCommand = "python -m app.ingestion.semantic --scope preview --max-calls 5"
+restartPolicyType = "NEVER"

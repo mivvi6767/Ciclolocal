@@ -8,7 +8,8 @@ import { discoveryCopy } from "../i18n/discovery";
 import { AreaFields, BudgetFields, CoverageNote, DisplayCurrencyField, DistanceField, PriceNotes } from "./DiscoveryFields";
 import { CommunityOptions } from "./CommunityOptions";
 import { ProductChoices } from "./ProductChoices";
-import { ListingCard } from "./Results";
+import { ProductCard } from "./Results";
+import { groupOffers } from "../domain/productGroups";
 import { Badge, Body, Button, Card, ChoiceGroup, Heading, Input, Status, styles } from "./primitives";
 
 export function CatalogueView({ model, language, onPlan, onGuide, live }: {
@@ -81,11 +82,9 @@ export function CatalogueView({ model, language, onPlan, onGuide, live }: {
       {!data.is_sample && !data.listings.length && <Status>{data.is_prototype
         ? language === "en" ? "No prototype observations match these filters." : "No hay observaciones piloto para estos filtros."
         : language === "en" ? "No verified offers match these filters." : "No hay ofertas verificadas que coincidan con estos filtros."}</Status>}
-      {data.listings.map((item) => <ListingCard key={item.id} item={item} language={language} display={data.display_price}>
-        <View style={styles.row}>
-          <Button secondary onPress={() => onPlan(item)} disabled={busy}>{text.use}</Button>
-        </View>
-      </ListingCard>)}
+      {(data.products ?? groupOffers(data.listings)).map((product) => <ProductCard
+        key={product.id} product={product} language={language} display={data.display_price} action={(item) =>
+          <Button secondary onPress={() => onPlan(item)} disabled={busy}>{text.use}</Button>} />)}
       {!data.is_sample && <CommunityOptions coverage={data.coverage} language={language} />}
       {data.next_cursor && <Button secondary disabled={busy} onPress={model.more}>{text.more}</Button>}
     </>}

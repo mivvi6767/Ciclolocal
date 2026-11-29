@@ -6,6 +6,7 @@ import { formatMoney } from "../domain/discovery";
 import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
 import { Body, Button, Card, Heading, Input, Status, styles as common } from "./primitives";
+import { Results } from "./Results";
 
 export function GuideView({ language, model, onDiscover }: {
   language: Language; model: GuideModel; onDiscover: (category?: API["Listing"]["category"] | null) => void;
@@ -13,6 +14,14 @@ export function GuideView({ language, model, onDiscover }: {
   const { turns, send, busy, clear } = model;
   const [question, setQuestion] = useState("");
   const text = discoveryCopy(language);
+  const en = language === "en";
+  const searchStatus = {
+    needs_location: en ? "Choose a locality in product discovery or tell me your town and country." : "Elige una localidad en la búsqueda o dime tu localidad y país.",
+    ambiguous_location: en ? "Several places match that name. Add the province or select your locality in product discovery." : "Varias localidades coinciden. Añade la provincia o elige tu localidad en la búsqueda.",
+    needs_budget: en ? "Include an amount and currency, or set a budget in product discovery." : "Incluye un monto y la moneda, o fija un presupuesto en la búsqueda.",
+    unavailable: en ? "Catalogue search is temporarily unavailable." : "La búsqueda del catálogo no está disponible temporalmente.",
+    grounded: null, not_requested: null,
+  };
   return <>
     <Heading primary>{text.guide}</Heading>
     <Body>{text.guideIntro}</Body>
@@ -27,6 +36,20 @@ export function GuideView({ language, model, onDiscover }: {
       </View>
       {turn.answer && <Card>
         <Body muted>{turn.answer.mode === "assisted" ? text.ai : text.reviewed}</Body>
+        {turn.answer.ai_status === "provider_unavailable" && <Body muted>
+          {en ? "AI is currently unavailable. Catalogue search and reviewed guidance are available." : "La IA no está disponible temporalmente. Puedes consultar el catálogo y la orientación revisada."}
+        </Body>}
+        {turn.answer.search_status && searchStatus[turn.answer.search_status] &&
+          <Status>{searchStatus[turn.answer.search_status] ?? ""}</Status>}
+        {turn.answer.recommendations && <Results result={turn.answer.recommendations} language={language} showCommunity={false} />}
+        {turn.answer.community_programs?.map((program) => <View key={program.id} style={styles.answer}>
+          <Heading level={3}>{program.name}</Heading>
+          <Body>{program.organization} · {program.details.method}</Body>
+          <Body muted>{program.details.eligibility}</Body>
+          <Button secondary onPress={() => void Linking.openURL(program.contact_url ?? program.source_url)}>
+            {en ? "Check programme details" : "Consultar el programa"}
+          </Button>
+        </View>)}
         {turn.answer.cards.map((card) => <View key={card.title} style={styles.answer}>
           <Heading>{card.title}</Heading>
           <Body selectable>{card.body}</Body>

@@ -9,13 +9,25 @@ from pydantic import Field, ValidationError
 from app.ai.assistant import RateLimit
 from app.ai.provider import AIProvider, ProviderError
 from app.catalogue.normalize import normalized
-from app.schemas import Category, CentralCountry, Contract, Language, Listing
+from app.routers.community import Resource
+from app.schemas import (
+    AccessArea,
+    BudgetInput,
+    Category,
+    CentralCountry,
+    Contract,
+    Language,
+    Listing,
+    Recommendations,
+)
 from app.services.discovery import REFERENCE
 
 
 class GuideRequest(Contract):
     message: str = Field(min_length=1, max_length=600)
     country: CentralCountry | None = None
+    access_area: AccessArea | None = None
+    budget_input: BudgetInput | None = None
     product_context: Category | None = None
 
 
@@ -35,6 +47,10 @@ class GuideResponse(Contract):
     catalogue_examples: list[Listing] = Field(default_factory=list)
     product_context: Category | None = None
     mode: Literal["guidance", "assisted"]
+    ai_status: Literal["assisted", "provider_unavailable", "guidance"] = "guidance"
+    search_status: Literal["not_requested", "grounded", "needs_location", "ambiguous_location", "needs_budget", "unavailable"] = "not_requested"
+    recommendations: Recommendations | None = None
+    community_programs: list[Resource] = Field(default_factory=list)
 
 
 class GuideSelection(Contract):
@@ -152,4 +168,5 @@ async def answer(
         ],
         product_context=product,
         mode=mode,
+        ai_status=mode if topic == "health" or mode == "assisted" else "provider_unavailable",
     )

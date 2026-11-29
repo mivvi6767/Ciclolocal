@@ -138,3 +138,17 @@ The original baseline was `spec.md` v0.2. Approved revisions and deviations are 
 
 - Operational result: 0007 is applied and the prototype collected real Costa Rican products. The bounded run reached its configured daily reservation cap. It discovered leads from Belize and Guatemala without validating an assistance programme. The verified source registry and production projections remain separate.
 - Implementation limits: The collector uses Search and single-page Scrape because each request needs an exact path policy check. It holds unsupported product or programme metadata, blocked sites and ambiguous access signals. The supplied environment provides no verified Spur integration or Railway linkage. Deterministic bilingual queries, built-in product guidance and checked-in job definitions cover the local prototype. See [the runbook](PROTOTYPE_INGESTION.md) and [the live results](TEST_RESULTS.md).
+
+### DEV-014 — Canonical consumer results and required semantic processing
+
+- Agent: Codex. Status: APPROVED by the master architecture alignment request.
+- Spec: Supersedes the optional future semantic processing in the prior catalogue approach. The consumer uses canonical product results with nested variants, offers and dated price history. Scheduled Spur decisions are evidence-bound and auditable.
+- Approach: Preserve compatibility for existing flat consumers and saved snapshots. Group the actual linked products and variants for new consumers. Record candidate evidence, validated AI decisions and conflict checks. Reconcile through scope-bound reversible links and no destructive row deletion.
+- Scope and verification: Verify the Foemi count before and after, keep actual Firecrawl observations, confirm live provider behavior with a bounded smoke where credentials permit, and document explicit degraded behavior and any unavailable P0–P2 operation.
+
+### DEV-015 — Provider and evidence gaps for architecture alignment
+
+- Date and agent: 2026-11-28, Codex. Status: TEMPORARY. Hosted execution and remote semantic acceptance remain pending.
+- Requirement and outcome: Successful structured Spur inference, additional verified country offers, active assistance records, scheduled Railway jobs and verified material-supplier facts. The Spur model registry authenticated, and bounded completion calls timed out across the advertised models tried. The catalogue worker retains pending production evidence for later preview assessment. Semantic link, conflict and downgrade behavior were exercised with a test provider.
+- Impact and mitigation: The guide and business assistant use controlled queries and reviewed explanations during the outage. The release contains a private material-lead search and independently verified consumer and business read paths. Actual assistance and material supplier publication require eligible facts. Product images depend on reusable source assets. Generated translations remain proposals in the private decision log. Prototype acquisition retains exact-page checks before Scrape.
+- Activation: Confirm a structured completion from the configured worker environment, run an audited dry-run and advance pending work. Activate checked-in schedules after linking the authorized Railway project. Verify additional source coverage and programmes before claiming pilot coverage. Retain deterministic search, private review, scope controls and reversible product links. See [test results](TEST_RESULTS.md) and [handoff](HANDOFF.md).

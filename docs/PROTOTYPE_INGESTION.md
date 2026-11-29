@@ -19,6 +19,19 @@ The dry run reports the plan without network calls. A paid `all` run discovers p
 
 The collector generates public English and Spanish search phrases using country, city and product words. Deterministic queries and factual classification run without an AI dependency. The current environment has no verified Spur AI integration. Some optional site hints accelerate focused discovery. NGO leads come from separate assistance and distribution searches. Search titles are leads. Retailer identity, products, availability, assistance and geography require evidence in the source page or its public metadata. Discovery stores source and retailer candidates even when collection is held.
 
+## Spur semantic processing
+
+Use the same live database connection as the collector. Configure `AI_ENABLED`, `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` as backend secrets or environment settings. Spur's OpenAI-compatible API root is `https://ai.spuric.com/v1`. Use an advertised model. This environment authenticated `GET /v1/models` with the existing key and selected `spur-qwen2.5-7b`. The tested completion requests timed out. [Spur inference documentation](https://ai.spuric.com/docs)
+
+~~~sh
+python -m app.ingestion.semantic --scope preview --max-calls 1 --dry-run
+python -m app.ingestion.semantic --scope preview --max-calls 5
+~~~
+
+The scheduled worker checks newly collected products, public source metadata and close product pairs. Run `python -m app.ingestion.run --job materials --country CR --max-queries 1 --max-credits 2` for a separate, private batch of material-supplier leads. Index titles and URLs enter the same source review queue. Verified supplier profiles, lots and attributes still require independent source evidence and a material review. It validates structured decisions and persists the source evidence, model, outcome and uncertainty. Exact source identities and scoped database constraints keep ingestion idempotent. High-confidence equivalence still requires matching published facts. Uncertain cases remain in the review queue, and link conflicts preserve both product records. Production identity reconciliation requires reviewed evidence. The capped worker retries pending provider work on later runs. The targeted country discovery job can also ask Spur for one bounded additional query. Firecrawl credit caps and all source checks still apply.
+
+For a one-page price recheck, use `--job prices --country <code> --refresh-preview-page <id> --max-pages 1 --max-credits 2`. First run the same command with `--dry-run`. The page must have a previously successful permitted preview collection. It passes the same site and path checks on the recheck. Stable source identities preserve offers, and new successful snapshots append price observations.
+
 ## Access checks and evidence
 
 For each selected page, the worker checks the public robots directives for its crawler, Firecrawl and the wildcard group. It checks accessible terms linked by the publisher, blocks detected restrictions, and keeps ambiguous or inaccessible sources on hold. A public HTTPS preflight rejects redirects for product pages, authentication, rate limits and denied access. It pins public DNS and validates the hostname on direct requests. Firecrawl uses the basic proxy and receives only the checked exact URL. Large responses and unexpected provider URLs are rejected. Search and single-page Scrape suit this path-specific check. Broad Map, Crawl and Batch Scrape would require verifying the policy for every requested URL. A blocked source does not prevent checks on other candidates. [Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) · [Firecrawl Search](https://docs.firecrawl.dev/api-reference/endpoint/search) · [Firecrawl Scrape](https://docs.firecrawl.dev/api-reference/endpoint/scrape)
@@ -37,6 +50,7 @@ Set `PROTOTYPE_CATALOGUE_ENABLED=true` on a dedicated prototype API with `DATASE
 | --- | --- | --- |
 | Find retailers and product pages | `/deploy/railway/firecrawl-discover.toml` | Monday at 12:00 |
 | Collect new product records | `/deploy/railway/firecrawl-products.toml` | Tuesday and Thursday at 12:00 |
+| Assess source and catalogue identity | `/deploy/railway/firecrawl-semantic.toml` | Daily at 13:00 |
 | Update prices | `/deploy/railway/firecrawl-prices.toml` | Wednesday at 12:00 |
 | Refresh online availability | `/deploy/railway/firecrawl-availability.toml` | Friday at 12:00 |
 | Discover and check assistance programmes | `/deploy/railway/firecrawl-community.toml` | Saturday at 12:00 |

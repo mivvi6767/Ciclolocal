@@ -4,15 +4,21 @@ from uuid import UUID
 import httpx
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai.assistant import assist
 from app.ai.education import GuideRequest, GuideResponse, answer, select_topic
+from app.ai.guide_discovery import search_preferences
+from app.catalogue.grouping import group_recommendations
 from app.catalogue.locations import approved_google_matches
-from app.catalogue.query import ProductQuery, catalogue_listings, page
+from app.catalogue.models import PriceObservation, RetailListing
+from app.catalogue.normalize import as_utc
+from app.catalogue.query import ProductQuery, catalogue_listings, grouped_page, listing_rows
 from app.dependencies import DB, Token, demo_only
 from app.errors import ApiError, language
 from app.models import utcnow
+from app.routers.community import CommunityQuery, directory
 from app.schemas import (
     BudgetInput,
     Catalog,
@@ -28,6 +34,7 @@ from app.schemas import (
     LocalityID,
     LocalityReverse,
     LocalitySearch,
+    OfferPriceObservation,
     Preferences,
     PublicLocality,
     RadiusKm,
@@ -92,7 +99,7 @@ def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
         if sample and query.budget_amount is not None
         else None
     )
-    listings, cursor = page(
+    listings, products_, cursor = grouped_page(
         catalogue_listings(
             db,
             utcnow(),
@@ -113,12 +120,32 @@ def products(request: Request, db: DB, query: Annotated[ProductQuery, Query()]):
         is_prototype=settings.consumer_catalogue_scope == "preview",
         regions=records(db, "region", Region) if sample else [],
         listings=listings,
+        products=products_,
         next_cursor=cursor,
         coverage=coverage,
         budget_estimate=estimate,
         budget_conversion_unavailable=sample and query.budget_amount is not None and estimate is None,
         display_price=discovery.display_price(query.display_currency) if sample else None,
     )
+
+
+@router.get("/listings/{listing_id}/price-history", response_model=list[OfferPriceObservation])
+def price_history(listing_id: str, request: Request, db: DB, limit: Annotated[int, Query(ge=1, le=40)] = 20):
+    scope = request.app.state.settings.consumer_catalogue_scope
+    evidence = db.execute(listing_rows(ProductQuery(), scope=scope).where(RetailListing.id == listing_id)).first()
+    if not evidence or scope not in evidence[4].allowed_uses:
+        raise ApiError("not_found", 404)
+    statement = select(PriceObservation).where(PriceObservation.dataset_scope == scope,
+                                             PriceObservation.listing_id == listing_id)
+    superseded = set(db.scalars(statement.with_only_columns(PriceObservation.supersedes_id)
+        .where(PriceObservation.supersedes_id.is_not(None))))
+    return [
+        OfferPriceObservation(observed_at=as_utc(row.observed_at),
+            amount=row.price_amount if row.price_amount is not None else row.price_crc,
+            currency=row.currency, price_type=row.price_type, superseded=row.id in superseded)
+        for row in db.scalars(statement.order_by(PriceObservation.observed_at.desc().nulls_last(),
+                                                PriceObservation.ingestion_at.desc(), PriceObservation.id).limit(limit))
+    ]
 
 
 @router.post("/localities/search", response_model=list[PublicLocality])
@@ -202,7 +229,23 @@ async def guide(payload: GuideRequest, request: Request):
         payload, language(request), state.provider, state.ai_limit, state.settings.ai_timeout_seconds
     )
     scope = state.settings.consumer_catalogue_scope
-    if scope == "preview" and state.session_factory and payload.country and select_topic(payload)[2] != "health":
+    result.search_status, preferences = search_preferences(payload)
+    if preferences and state.session_factory:
+        def grounded():
+            with state.session_factory() as db:
+                area = preferences.access_area
+                coverage = coverage_for(request, area)
+                recommendations = match(db, preferences, request, coverage)
+                query = CommunityQuery(country=area.country, locality_id=area.locality_id, radius_km=area.radius_km,
+                                       access_type="donated" if preferences.free_only else None, limit=8)
+                return recommendations, directory(request, db, query).programs
+        try:
+            result.recommendations, result.community_programs = await run_in_threadpool(grounded)
+        except (SQLAlchemyError, ApiError):
+            result.search_status = "unavailable"
+    elif preferences:
+        result.search_status = "unavailable"
+    if result.search_status == "not_requested" and scope == "preview" and state.session_factory and payload.country and select_topic(payload)[2] != "health":
         def examples():
             with state.session_factory() as db:
                 rows = catalogue_listings(
@@ -244,6 +287,7 @@ def match(
     )
     result.is_prototype = request.app.state.settings.consumer_catalogue_scope == "preview"
     result.discovery_outcome = classify(result)
+    result.products = group_recommendations(result)
     return result
 
 
@@ -302,7 +346,10 @@ def get_plan(plan_id: UUID, request: Request, db: DB, token: Token):
         now,
         stale_days,
     )
-    return {**data, "demand_id": receipt, "snapshot_stale": stale}
+    result = Recommendations.model_validate(data["result"])
+    if not result.products:
+        result.products = group_recommendations(result)
+    return {**data, "result": result, "demand_id": receipt, "snapshot_stale": stale}
 
 
 @router.post("/demand", response_model=DemandReceipt, status_code=201)

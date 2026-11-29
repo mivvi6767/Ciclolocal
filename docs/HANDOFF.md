@@ -1,6 +1,6 @@
 # Implementation handoff
 
-Revision 0007 and API contract 1.8 add bounded Firecrawl discovery and an isolated prototype catalogue. Revision 0006 remains the attributed OpenStreetMap layer. See [prototype operation and source review](PROTOTYPE_INGESTION.md). Submitted Nominatim searches, Geofabrik imports and the separate geography worker are described in [OpenStreetMap operations](OPENSTREETMAP.md). The latest directive is [the November 28 specification](LIVE_CATALOGUE_SPEC.md). See the final [work log](WORK_LOG.md) and [test evidence](TEST_RESULTS.md) for results.
+Supabase revision 0008 and API contract 1.9 add canonical product groupings, offer price history and scoped semantic decisions. Revision 0007 added bounded Firecrawl discovery and an isolated prototype catalogue. Revision 0006 remains the attributed OpenStreetMap layer. See [prototype operation and source review](PROTOTYPE_INGESTION.md). Submitted Nominatim searches, Geofabrik imports and the separate geography worker are described in [OpenStreetMap operations](OPENSTREETMAP.md). The latest directive is [the November 28 specification](LIVE_CATALOGUE_SPEC.md). See the final [work log](WORK_LOG.md) and [test evidence](TEST_RESULTS.md) for results.
 
 ## Local previews
 
@@ -11,13 +11,13 @@ Revision 0007 and API contract 1.8 add bounded Firecrawl discovery and an isolat
 | Live-mode API | [Readiness](http://localhost:8201/ready) · [Products](http://localhost:8201/api/v1/products) |
 | Fictional judging site | [English site](http://localhost:3200/en/) · [Dashboard](http://localhost:3200/en/business/) |
 | Fictional judging app | [English app](http://localhost:8281/?lang=en) |
-| Fictional judging API | [Readiness](http://localhost:8200/ready) · [Products](http://localhost:8200/api/v1/products) |
+| Fictional judging API | [Readiness](http://localhost:8420/ready) · [Products](http://localhost:8420/api/v1/products) |
 
 These are local processes backed by isolated test schemas. Use fictional form inputs in these previews. The isolated live-mode preview includes a fictional branch and offer for the geography test. The configured hosted database contains zero published listings and programs. The demo contains 40 fictional listings. For a fresh local checkout, see [README](../README.md) and the configured scopes in [operations](LIVE_OPERATIONS.md).
 
 ### Current prototype app
 
-The [prototype browser app](http://localhost:8081/?lang=en) points to the prototype API on port 8303. Open **Catalogue** with Costa Rica selected to see the imported Foemi variants. The product guide uses the same catalogue for same-country examples. The previous API on port 8302 still serves reviewed live catalogue endpoints and the independently licensed OpenStreetMap layer.
+The [prototype browser app](http://localhost:8081/?lang=en) points to the prototype API on port 8303. Open **Catalogue** with Costa Rica selected to see the two Foemi products. **Details and offers** opens pack options and the price history for the selected offer. Ask the guide “Where can I find reusable pads with 10,000 colones?” to see real catalogue results and their availability limitations. The previous API on port 8302 still serves reviewed live catalogue endpoints and the independently licensed OpenStreetMap layer.
 
 ### OpenStreetMap local preview
 
@@ -29,7 +29,7 @@ Check the API URL used by the Expo build. The live fixture preview points to por
 
 ## Hosted work in order
 
-1. The configured Supabase database is at revision 0007 with PostGIS, an OpenStreetMap geography layer and a separate prototype catalogue. Use the project DSN from ignored environment or hosting secrets and verify it with the PowerShell command in the [database runbook](DATABASE_SCHEMA.md). That runbook also covers a first upgrade of a separately authorized target.
+1. The configured Supabase database is at revision 0008 with PostGIS, an OpenStreetMap geography layer and a separate prototype catalogue. Use the project DSN from ignored environment or hosting secrets and verify it with the PowerShell command in the [database runbook](DATABASE_SCHEMA.md). That runbook also covers a first upgrade of a separately authorized target.
 2. For the commercial collector, obtain one documented Costa Rican retailer permission and use the configured capped Firecrawl key. Prototype collection is available through the separate worker commands. Review and enable the source, run the offline plan and capped network dry-run, apply, then verify the actual scope, source dates, counts and consumer view. Use the [collector commands](LIVE_OPERATIONS.md).
-3. Connect the API, Expo and site origins, verify separate judging entry, and schedule the Railway collector once after observed authorized acquisition. Verify the stack from a fresh phone outside the team network.
+3. Verify a successful Spur completion from the operator environment before enabling the semantic cron. The model registry authenticated, but the completions tested here timed out. Run the worker with `--dry-run --max-calls 1`, then apply pending preview work after inspecting its result. Connect the API, Expo and site origins, configure the separate Railway jobs and verify from a fresh phone outside the team network.
 4. Configure the separate monthly OpenStreetMap worker and a permitted Nominatim endpoint if needed. Google remains optional and disabled by default. Enable it only after key restrictions, billing, attribution and privacy notices are approved. Review an active NGO program for the public directory. Agree on inquiry access and retention and publish governing notices before broad launch. Real consumer demand collection remains disabled.

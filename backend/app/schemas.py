@@ -116,6 +116,7 @@ class Listing(ScopedResult):
     published_online_orderable: bool | None = None
     product_id: str
     canonical_product_id: str | None = None
+    canonical_variant_id: str | None = None
     name: LocalText
     category: Category
     region_id: RegionID | None
@@ -166,6 +167,27 @@ class Listing(ScopedResult):
     shipping_included: bool | None = None
     mandatory_fee_crc: Budget | None = None
     delivery_fee_crc: Budget | None = None
+
+
+class ProductVariantGroup(Contract):
+    id: str
+    label: str | None = None
+    pack_quantity: ProductQuantity | None = None
+    offers: list[Listing]
+
+
+class ProductGroup(Contract):
+    id: str
+    representative: Listing
+    variants: list[ProductVariantGroup]
+
+
+class OfferPriceObservation(Contract):
+    observed_at: datetime | None
+    amount: Money | None
+    currency: BudgetCurrency
+    price_type: PriceType
+    superseded: bool = False
 
 
 class AccessArea(Contract):
@@ -277,7 +299,14 @@ class ProductOption(ScopedResult):
     pack_subtotal_amount: Decimal | None = None
 
 
+class RecommendedProduct(Contract):
+    product: ProductGroup
+    priority: Literal["matches", "verify_first", "over_budget", "community"]
+    options: list[ProductOption]
+
+
 class Recommendations(ScopedResult):
+    products: list[RecommendedProduct] = Field(default_factory=list)
     matches: list[ProductOption]
     over_budget: list[ProductOption]
     verify_first: list[ProductOption]
@@ -463,6 +492,7 @@ class ProductionPlanCreated(ProductionPlan):
 
 
 class Catalog(ScopedResult):
+    products: list[ProductGroup] = Field(default_factory=list)
     regions: list[Region]
     listings: list[Listing]
     next_cursor: str | None = None

@@ -3,10 +3,11 @@
 > The [live catalogue specification](docs/LIVE_CATALOGUE_SPEC.md) governs commercial publication. The [prototype ingestion addendum](docs/PROTOTYPE_INGESTION.md) supersedes individual retailer approval for prototype collection where automated access is permitted. The baseline also defines compatible demo, sourcing and recovery behavior.
 
 - **Working name** CicloLocal (provisional)
-- **Version** 0.7, prototype retailer discovery and commercial catalogue isolation
+- **Version** 0.8, canonical product identity, grounded discovery and Spur processing
 - **Date** 2026-11-28
 - **Proposed pilot** Guanacaste, Costa Rica. Target localities still need validation.
 - **Primary SDG** 6 — Clean Water and Sanitation, Target 6.2
+- **Secondary SDG** 12 — Responsible Consumption and Production through appropriate reuse and sourcing
 - **Status** Local implementation baseline. Public deployment and pilot validation remain pending.
 
 ## 0. Instructions to Codex: initialize and build
@@ -173,9 +174,9 @@ Configuration (backend only; document in `.env.example`):
 
 ```dotenv
 AI_ENABLED=false
-AI_BASE_URL=https://api.openai.com/v1
+AI_BASE_URL=https://ai.spuric.com/v1
 AI_API_KEY=
-AI_MODEL=
+AI_MODEL=spur-qwen2.5-7b
 AI_TIMEOUT_SECONDS=20
 AI_MAX_RETRIES=1
 AI_MAX_OUTPUT_TOKENS=800
@@ -193,7 +194,11 @@ AI_ENABLE_TOOL_CALLS=false
 
 ### 9.2 AI use cases and boundaries
 
-AI is optional for core correctness. Use it for natural-language preference extraction, retrieval of reviewed educational content, explanations and supplier record parsing. Deterministic FastAPI services own prices, eligibility, aggregation, data access and persistence. Consumer preferences override sustainability considerations.
+Spur Compute is the configured provider for the hackathon. Keep the OpenAI-compatible adapter and explicit runtime configuration. Catalogue discovery uses bounded query suggestions and persistent source assessments. The separate semantic worker proposes relevance, category, normalized bilingual titles, source-backed attributes, inconsistencies and product identity. Its evidence and decision records are scoped and private. A model outage leaves semantic work pending with a reason. The free consumer workflow continues through deterministic catalogue retrieval and reviewed guidance.
+
+Exact source IDs, normalized product and pack identities, retailer-specific SKU and validated GTIN constraints remain the first line of catalogue deduplication. Semantic processing uses bounded brand/category candidates and distinguishes equivalent variants, different packs of a single product, different products and insufficient evidence. Known conflicts in pack size, identifiers, materials or suitability require review. Decisions can create reversible canonical membership. Retain each original observation, variant, offer and source reference. Apply additions in transactions after a dry-run reconciliation for existing data.
+
+Consumer search, recommendations and reopened plans display canonical groups with genuine pack variants and retailer offers. Public history uses dated price observations for a specific visible offer. The guide extracts explicit discovery preferences and looks up matching offers and active verified programmes through FastAPI. It asks for clarification when a locality or budget is ambiguous. Local stock requires branch-specific evidence. Consumer chat text stays transient and the provider receives only reviewed topic options. Business explanations use released aggregates. Deterministic FastAPI services own prices, eligibility, aggregation, data access and persistence. Consumer preferences take priority over sustainability.
 
 Example application-owned structured response:
 
@@ -298,6 +303,8 @@ Prefix business endpoints with `/api/v1`. Version contract changes and update do
 | GET | /ready | Database readiness (no secret detail) |
 | GET | /api/v1/products | Search sample listings |
 | POST | /api/v1/chat | Validated AI preference extraction or explanation |
+| POST | /api/v1/guide | Reviewed guidance and source-attributed catalogue and community discovery |
+| GET | /api/v1/listings/{listing_id}/price-history | Dated price observations for a visible offer |
 | POST | /api/v1/recommendations | Deterministic product matching |
 | POST | /api/v1/plans | Persist consumer plan; return opaque ID |
 | GET | /api/v1/plans/{id} | Retrieve authorized saved plan |

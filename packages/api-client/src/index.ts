@@ -61,6 +61,8 @@ export function client(origin: string, language: Language) {
         .join("&");
       return get<API["Catalog"]>("/products" + (query ? "?" + query : ""));
     },
+    offerPriceHistory: (id: string, signal?: AbortSignal) =>
+      request<API["OfferPriceObservation"][]>("/listings" + byId(id) + "/price-history", { signal }),
     session: (role: API["SessionRequest"]["role"]) => post<API["SessionCreated"]>("/sessions", { role }),
     recommend: (input: API["Preferences"]) => post<API["Recommendations"]>("/recommendations", input),
     assist: (message: string) => post<API["ChatResult"]>("/chat", { message }),

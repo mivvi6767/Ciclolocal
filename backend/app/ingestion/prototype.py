@@ -1,5 +1,6 @@
 """Discover, verify and collect bounded prototype evidence using Firecrawl."""
 
+import asyncio
 import json
 from collections import Counter
 from datetime import timedelta
@@ -31,11 +32,13 @@ from app.ingestion.collector import DEADLINE, LOCK, acquire, audit, debit
 from app.ingestion.firecrawl import MAX_RESPONSE, FetchError, approved_url, scrape
 from app.ingestion.prototype_access import eligible_page, inspect_site
 from app.ingestion.prototype_facts import COUNTRY_INFO, category, community_facts, extract_products, label
+from app.ingestion.semantic import discovery_queries, queue_decision
 from app.models import utcnow
 from app.services.plans import insert_once
 
 SEARCH_URL = "https://api.firecrawl.dev/v2/search"
-JOBS = ("all", "discover", "collect", "products", "prices", "availability", "community")
+JOBS = ("all", "discover", "collect", "products", "prices", "availability", "community", "materials")
+SEARCH_ONLY = {"discover", "materials"}
 SEARCH_COST = 2
 EXCLUDE_DOMAINS = ["amazon.com", "facebook.com", "instagram.com", "tiktok.com", "youtube.com", "pinterest.com", "academia.edu"]
 RETAILER_HINTS = {
@@ -49,6 +52,7 @@ def search_plan(job):
     product = []
     alternate = []
     community = []
+    materials = []
     for code, (en, es, city) in COUNTRY_INFO.items():
         spanish = f'"toallas sanitarias" comprar precio {es}'
         english = f'"sanitary pads" buy price {en}'
@@ -56,6 +60,9 @@ def search_plan(job):
         alternate.append((code, "product",
             f"{es} {city} productos menstruales tampones tienda fabricante distribuidor mayorista"
             if code == "BZ" else f"{en} {city} menstrual products shop brand manufacturer wholesaler buy pads price"))
+        materials.append((code, "materials",
+            f"{en} wholesale reusable cloth recycled cotton textile supplier" if code == "BZ"
+            else f"{es} {city} proveedor mayorista tela algodón textiles reciclados"))
         community.append((code, "community", (
             f"{en} menstrual products assistance charity nonprofit period kit programme"
             if code == "BZ" else f"{es} programas entrega toallas sanitarias kits menstruales donación ONG fundación"
@@ -64,6 +71,8 @@ def search_plan(job):
         return product + alternate
     if job == "community":
         return community
+    if job == "materials":
+        return materials
     if job == "all":
         return product + community + alternate
     return []
@@ -139,6 +148,17 @@ def record_discovery(db, country, kind, hits, clock):
         ):
             skipped["not_community_page"] += 1
             continue
+        if kind == "materials":
+            if not title or not any(term in normalized(title + " " + path) for term in
+                                    ("textil", "tejid", "tela", "algodon", "cotton", "fabric", "cloth", "fibre", "fiber")):
+                skipped["not_material_source"] += 1
+                continue
+            source_id = key("material-source", country, hostname)
+            evidence = {"record": {"label": title, "url": url, "country": country, "purpose": "material_supplier_discovery"}}
+            pages += queue_decision(db, "preview", "source", source_id, None, evidence)
+            db.flush()
+            sources.add(source_id)
+            continue
         source_id = "preview-" + key("firecrawl-site", country, hostname)[:56]
         origin = f"https://{hostname}/"
         insert_once(db, Source, {
@@ -163,14 +183,17 @@ def record_discovery(db, country, kind, hits, clock):
     return sources, pages, skipped
 
 
-def queue(db, job, settings, country, limit, now):
+def queue(db, job, settings, country, limit, now, refresh_page=None):
     statement = select(PrototypePage, Source).join(Source, (Source.dataset_scope == PrototypePage.dataset_scope)
         & (Source.id == PrototypePage.source_id)).where(PrototypePage.dataset_scope == "preview",
                                                       Source.permission_status != "rejected")
     if country:
         statement = statement.where(Source.country_code == country)
     cooldown = or_(PrototypePage.checked_at.is_(None), PrototypePage.checked_at <= now - timedelta(hours=12))
-    if job in ("all", "collect", "products", "community"):
+    if refresh_page:
+        statement = statement.where(PrototypePage.id == refresh_page, PrototypePage.kind == "product",
+                                    PrototypePage.status == "collected", Source.collection_status == "permitted")
+    elif job in ("all", "collect", "products", "community"):
         statement = statement.where(PrototypePage.collected_at.is_(None), cooldown)
         if job not in ("all", "collect"):
             statement = statement.where(PrototypePage.kind == ("product" if job == "products" else "community"))
@@ -288,14 +311,14 @@ def record_product(db, page, source, html, job, now):
 
 def collect(
     db, run, settings, client, job, pages, clock, deadline, credit_limit, country,
-    counters, skipped_sources, *, policy_check, page_check, fetch,
+    counters, skipped_sources, *, policy_check, page_check, fetch, refresh_page=None,
 ):
     policies = {}
     attempted = 0
     per_host = Counter()
     countries = set()
     origin_blocked = set()
-    for page, source in queue(db, job, settings, country, min(160, max(32, pages * 12)), clock()):
+    for page, source in queue(db, job, settings, country, min(160, max(32, pages * 12)), clock(), refresh_page):
         if attempted >= pages or monotonic() >= deadline or max(run.estimated_credits, run.reported_credits or 0) >= credit_limit:
             break
         host = urlsplit(page.url).hostname
@@ -361,6 +384,10 @@ def collect(
             outcome = str(error) if isinstance(error, ValueError) and str(error).replace("_", "").isalnum() else "record_requires_review"
             page.status = "held"
         if outcome != "collected":
+            # Retain the last successful snapshot when a refresh or fetch fails. Restrictions
+            # are enforced separately by the source and must still remove the page from search.
+            if page.collected_at and source.collection_status == "permitted":
+                page.status = "collected"
             page.facts = {**(page.facts or {}), "last_reason": outcome}
         audit(db, run, {"url": page.url, "source": source.id, "kind": page.kind}, outcome, credits)
         if sent and outcome in ("rate_limited", "provider_authentication_failed", "provider_credits_exhausted"):
@@ -371,11 +398,16 @@ def collect(
 def run_prototype(
     db, settings, *, job="all", country=None, max_queries=None, max_pages=None, max_credits=None, offline=False,
     http=None, search=query_firecrawl, policy_check=inspect_site, page_check=eligible_page, fetch=scrape, clock=utcnow,
+    refresh_page=None,
 ):
     if settings.catalogue_scope != "live":
         return {"status": "live_scope_required"}
+    if refresh_page and (job != "prices" or not country):
+        raise ValueError("A targeted preview refresh requires a country and the prices job.")
     queries = min(max_queries or settings.prototype_max_queries, settings.prototype_max_queries)
     pages = min(max_pages or settings.prototype_max_pages, settings.prototype_max_pages, settings.ingestion_max_pages)
+    if refresh_page:
+        pages = 1
     credit_limit = min(max_credits or settings.ingestion_daily_credits, settings.ingestion_daily_credits, settings.ingestion_monthly_credits)
     plan = [(code, kind, query) for code, kind, query in search_plan(job) if not country or code == country]
     if job == "discover" and country:
@@ -384,7 +416,7 @@ def run_prototype(
         # Leave at least one scrape reservation for combined discovery and collection jobs.
         queries = min(queries, max(0, (credit_limit - settings.ingestion_credits_per_call) // SEARCH_COST))
     if offline:
-        queued = sum(1 for _ in queue(db, job, settings, country, pages, clock())) if job != "discover" else 0
+        queued = sum(1 for _ in queue(db, job, settings, country, pages, clock(), refresh_page)) if job not in SEARCH_ONLY else 0
         return {"status": "planned", "discovery_queries": min(queries, len(plan)), "queued_pages": queued,
                 "maximum_pages": pages, "estimated_credits": 0}
     if not settings.ingestion_enabled:
@@ -402,11 +434,17 @@ def run_prototype(
     db.commit()
     stats = {"retailers_discovered": set(), "eligible_sources": set(), "discovery_queries": 0,
              "pages_discovered": 0, "ngo_resources_discovered": 0, "scrape_requests": 0, "pages_scraped": 0,
-             "products_extracted": 0, "products_imported": 0, "listings_imported": 0, "community_records": 0, "observations_imported": 0}
+             "products_extracted": 0, "products_imported": 0, "listings_imported": 0, "community_records": 0,
+             "material_sources_discovered": 0, "observations_imported": 0}
     skipped = {}
     discarded = Counter()
     discovered_countries = set()
     try:
+        ai_status = 'not_requested'
+        if plan and job != 'all' and queries > 1:
+            suggestion_country, kind, _ = plan[0]
+            ai_status, suggestions = asyncio.run(discovery_queries(settings, suggestion_country, kind))
+            plan[1:1] = [(suggestion_country, kind, text) for text in suggestions[:1]]
         for code, kind, query in plan[:queries]:
             if (monotonic() >= deadline or max(run.estimated_credits, run.reported_credits or 0) + SEARCH_COST > credit_limit
                 or not debit(db, run, settings, clock(), cost_per_call=SEARCH_COST)):
@@ -426,14 +464,16 @@ def run_prototype(
             if kind == "product":
                 stats["retailers_discovered"].update(found)
                 stats["pages_discovered"] += new
-            else:
+            elif kind == "community":
                 stats["ngo_resources_discovered"] += new
+            else:
+                stats["material_sources_discovered"] += new
             audit(db, run, {"country": code, "kind": kind, "leads": new}, "search_complete", credits)
         import_countries = collect(db, run, settings, client, job, pages, clock, deadline, credit_limit, country,
-            stats, skipped, policy_check=policy_check, page_check=page_check, fetch=fetch) if job != "discover" else set()
+            stats, skipped, policy_check=policy_check, page_check=page_check, fetch=fetch, refresh_page=refresh_page) if job not in SEARCH_ONLY else set()
         reasons = Counter(reason for outcomes in skipped.values() for reason in outcomes)
         summary = {name: len(value) if isinstance(value, set) else value for name, value in stats.items()}
-        summary.update(countries_discovered=sorted(discovered_countries), countries_imported=sorted(import_countries),
+        summary.update(ai_discovery=ai_status, countries_discovered=sorted(discovered_countries), countries_imported=sorted(import_countries),
                        sources_skipped=len(skipped), source_skip_reasons=dict(reasons), discarded_hits=dict(discarded))
         run.counts = {**run.counts, **summary}
         run.status = "complete" if run.items else "no_work"

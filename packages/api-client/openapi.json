@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.8.0"
+    "version": "1.9.0"
   },
   "paths": {
     "/health": {
@@ -254,6 +254,16 @@
                 }
               ],
               "title": "Center Longitude"
+            }
+          },
+          {
+            "name": "group_by_product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Group By Product"
             }
           },
           {
@@ -640,6 +650,61 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/listings/{listing_id}/price-history": {
+      "get": {
+        "summary": "Price History",
+        "operationId": "price_history_api_v1_listings__listing_id__price_history_get",
+        "parameters": [
+          {
+            "name": "listing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Listing Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 40,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OfferPriceObservation"
+                  },
+                  "title": "Response Price History Api V1 Listings  Listing Id  Price History Get"
                 }
               }
             }
@@ -2519,6 +2584,13 @@
             "title": "Is Prototype",
             "default": false
           },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductGroup"
+            },
+            "type": "array",
+            "title": "Products"
+          },
           "regions": {
             "items": {
               "$ref": "#/components/schemas/Region"
@@ -3870,6 +3942,26 @@
             ],
             "title": "Country"
           },
+          "access_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetInput-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "product_context": {
             "anyOf": [
               {
@@ -3945,6 +4037,46 @@
               "assisted"
             ],
             "title": "Mode"
+          },
+          "ai_status": {
+            "type": "string",
+            "enum": [
+              "assisted",
+              "provider_unavailable",
+              "guidance"
+            ],
+            "title": "Ai Status",
+            "default": "guidance"
+          },
+          "search_status": {
+            "type": "string",
+            "enum": [
+              "not_requested",
+              "grounded",
+              "needs_location",
+              "ambiguous_location",
+              "needs_budget",
+              "unavailable"
+            ],
+            "title": "Search Status",
+            "default": "not_requested"
+          },
+          "recommendations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendations"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "community_programs": {
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "type": "array",
+            "title": "Community Programs"
           }
         },
         "additionalProperties": false,
@@ -4074,6 +4206,17 @@
               }
             ],
             "title": "Canonical Product Id"
+          },
+          "canonical_variant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Variant Id"
           },
           "name": {
             "$ref": "#/components/schemas/LocalText"
@@ -6244,6 +6387,74 @@
         "type": "object",
         "title": "OSMAttribution"
       },
+      "OfferPriceObservation": {
+        "properties": {
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BZD",
+              "GTQ",
+              "HNL",
+              "USD",
+              "NIO",
+              "CRC",
+              "PAB",
+              "MXN",
+              "CAD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "price_type": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "promo",
+              "subsidized",
+              "donated",
+              "unknown"
+            ],
+            "title": "Price Type"
+          },
+          "superseded": {
+            "type": "boolean",
+            "title": "Superseded",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_at",
+          "amount",
+          "currency",
+          "price_type"
+        ],
+        "title": "OfferPriceObservation"
+      },
       "Opportunity": {
         "properties": {
           "region_id": {
@@ -6892,6 +7103,32 @@
         "type": "object",
         "title": "Preferences"
       },
+      "ProductGroup": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "representative": {
+            "$ref": "#/components/schemas/Listing"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/ProductVariantGroup"
+            },
+            "type": "array",
+            "title": "Variants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "representative",
+          "variants"
+        ],
+        "title": "ProductGroup"
+      },
       "ProductOption": {
         "properties": {
           "is_sample": {
@@ -6999,6 +7236,52 @@
           "reasons"
         ],
         "title": "ProductOption"
+      },
+      "ProductVariantGroup": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "pack_quantity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Quantity"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            },
+            "type": "array",
+            "title": "Offers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "offers"
+        ],
+        "title": "ProductVariantGroup"
       },
       "ProductionPlan": {
         "properties": {
@@ -7316,6 +7599,13 @@
             "title": "Is Prototype",
             "default": false
           },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedProduct"
+            },
+            "type": "array",
+            "title": "Products"
+          },
           "matches": {
             "items": {
               "$ref": "#/components/schemas/ProductOption"
@@ -7456,6 +7746,38 @@
           "outcome"
         ],
         "title": "Recommendations"
+      },
+      "RecommendedProduct": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductGroup"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "matches",
+              "verify_first",
+              "over_budget",
+              "community"
+            ],
+            "title": "Priority"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product",
+          "priority",
+          "options"
+        ],
+        "title": "RecommendedProduct"
       },
       "Region": {
         "properties": {

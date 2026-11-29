@@ -7,6 +7,7 @@ from pydantic import SecretStr
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.catalogue.identity_models import CatalogueAIDecision
 from app.catalogue.models import (
     AvailabilityObservation,
     CommunityProgram,
@@ -16,7 +17,7 @@ from app.catalogue.models import (
     Source,
 )
 from app.ingestion.firecrawl import FetchError, ScrapedPage
-from app.ingestion.prototype import run_prototype
+from app.ingestion.prototype import record_discovery, run_prototype
 from app.ingestion.prototype_access import eligible_page, inspect_site
 from app.ingestion.prototype_facts import extract_products
 from app.main import create_app
@@ -99,6 +100,19 @@ def test_prototype_ingests_from_zero_and_isolates_projection_and_refreshes(engin
         item = result["listings"][0]
         assert item["requires_review"] and item["price_amount"] == "12.5000" and item["stock_units"] is None
         assert item["published_online_availability"] == "out_of_stock"
+        group = preview.get("/api/v1/products?country=BZ&group_by_product=true&limit=1").json()["products"][0]
+        assert group["variants"][0]["offers"][0]["id"] == item["id"]
+        history = preview.get(f"/api/v1/listings/{item['id']}/price-history")
+        assert history.status_code == 200 and len(history.json()) == 1
+        grounded = preview.post("/api/v1/guide", json={
+            "message": "Where can I buy disposable pads with 15 BZD?", "country": "BZ",
+        }).json()
+        assert grounded["search_status"] == "grounded"
+        assert grounded["ai_status"] == "provider_unavailable"
+        assert grounded["recommendations"]["products"][0]["product"]["representative"]["id"] == item["id"]
+        assert grounded["community_programs"] == []
+        nearby = preview.post("/api/v1/guide", json={"message": "Where can I get free products near me?", "country": "BZ"}).json()
+        assert nearby["search_status"] == "needs_location"
         guide = preview.post("/api/v1/guide", json={"message": "How do I use pads?", "country": "BZ"}).json()
         assert guide["catalogue_examples"][0]["id"] == item["id"]
         directory = preview.get("/api/v1/community-resources?country=BZ").json()
@@ -108,11 +122,26 @@ def test_prototype_ingests_from_zero_and_isolates_projection_and_refreshes(engin
     commercial = live.model_copy(update={"ingestion_mode": "production"})
     with TestClient(create_app(commercial)) as production:
         assert production.get("/api/v1/products?country=BZ").json()["listings"] == []
+        assert production.get(f"/api/v1/listings/{item['id']}/price-history").status_code == 404
         assert production.get("/api/v1/community-resources?country=BZ").json()["suggested_programs"] == []
         blocked = production.post("/api/v1/plans", headers={"Authorization": "Bearer " + token},
             json={"client_request_id": "97e33791-feef-4dba-8d9a-a978c1a01340",
                   "preferences": {"access_area": {"country": "BZ"}}})
         assert blocked.status_code == 403
+
+
+def test_material_leads_are_internal_and_idempotent(engine):
+    hits = [{"url": "https://fabric.example.bz/catalogue", "title": "Recycled cotton fabric supplier"}]
+    with Session(engine) as db:
+        _, count, _ = record_discovery(db, "BZ", "materials", hits, utcnow)
+        assert count == 1
+        _, count, _ = record_discovery(db, "BZ", "materials", hits, utcnow)
+        assert count == 0
+        work = db.scalar(select(CatalogueAIDecision).where(CatalogueAIDecision.dataset_scope == "preview"))
+        assert work.status == "pending_provider"
+        assert work.evidence["record"]["purpose"] == "material_supplier_discovery"
+        assert db.scalar(select(func.count()).select_from(RetailListing).where(RetailListing.dataset_scope == "preview")) == 0
+        assert db.scalar(select(func.count()).select_from(PrototypePage)) == 0
 
 
 def test_shopify_embedded_variants_preserve_currency_and_online_orderability():

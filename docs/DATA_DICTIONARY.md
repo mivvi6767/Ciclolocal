@@ -1,5 +1,15 @@
 # Data dictionary
 
+## Canonical catalogue and AI processing
+
+| Entity | Fields | Semantics |
+| --- | --- | --- |
+| `catalogue_ai_decisions` | dataset_scope, id, stage, target_id, candidate_id, evidence, decision, model, attempts, status, created_at, updated_at | Private work queue and evidence audit. Evidence derives from observed catalogue fields or public source metadata. Stages are product, source and semantic match. Evidence references, relationship and confidence are validated before applying a link. |
+| `catalogue_product_membership` | dataset_scope, id, canonical_id, decision_id | Reversible product alias. Original products retain their identity and source associations. |
+| `catalogue_variant_membership` | dataset_scope, id, canonical_id, decision_id | Reversible pack alias for equivalent variants. Distinct packs retain separate variant IDs even when they share a product. |
+| Public product group | id, representative, variants[].offers | Canonical product, selectable packs and matching retailer offers. The group projection selects one valid current price per offer, with dated observations available from its history route. |
+
+
 See the [physical schema](DATABASE_SCHEMA.md) for revision 0005 and the scope boundary. Live source review, country, coverage and freshness are independently verified. Prices and charges use Decimal in the original currency. Availability and price history are separate. Programs need manual publication review and a current verification date. Partnership contact information is a private operations record with consent notice version.
 
 Branch and distribution address records, their source evidence and nullable coordinates are described in the [geography data dictionary](GEOGRAPHY.md). The retailer organization and community program remain the parent records.

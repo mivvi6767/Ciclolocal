@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import { formatDistance, formatMoney } from "../domain/discovery";
+import { recommendedProducts } from "../domain/productGroups";
+import { apiFor } from "../api/demo";
+import { SelectField } from "./SelectField";
 import { copy, label } from "../i18n/copy";
 import { catalogueCopy } from "../i18n/catalogue";
 import { discoveryCopy } from "../i18n/discovery";
@@ -10,9 +13,9 @@ import { CoverageNote, PriceNotes } from "./DiscoveryFields";
 import { CommunityOptions } from "./CommunityOptions";
 import { Badge, Body, Button, Card, Heading, Status } from "./primitives";
 
-export function ListingCard({ item, option, onePack, display, language, children }: {
+function OfferDetails({ item, option, onePack, display, language }: {
   item: API["Listing"]; option?: API["ProductOption"]; onePack?: boolean;
-  display?: API["DisplayPrice"] | null; language: Language; children?: ReactNode;
+  display?: API["DisplayPrice"] | null; language: Language;
 }) {
   const text = copy(language);
   const catalogue = catalogueCopy(language);
@@ -62,8 +65,7 @@ export function ListingCard({ item, option, onePack, display, language, children
     facts.push([catalogue.service, money(item.is_sample ? item.mandatory_fee_crc : item.mandatory_fee_amount)]);
     facts.push([catalogue.tax, label(language, item.tax_included == null ? "unknown" : item.tax_included ? "yes" : "no")]);
   }
-  return <Card>
-    <Heading level={option ? 4 : 3}>{item.name[language]}</Heading>
+  return <View style={styles.offer}>
     {item.retailer_name && <Body muted>{item.retailer_name}</Body>}
     {branch?.branch_name && branch.branch_name !== item.retailer_name && <Body>{branch.branch_name}</Body>}
     {location && location !== item.retailer_name && location !== branch?.branch_name && <Body muted>{location}</Body>}
@@ -106,16 +108,101 @@ export function ListingCard({ item, option, onePack, display, language, children
     {item.source_url && !item.is_sample && <Button secondary onPress={() => void Linking.openURL(item.source_url!)}>
       {language === "en" ? "Open source listing" : "Ver la oferta original"}
     </Button>}
-    {children}
+    {item.observation_id && !item.is_sample && <OfferHistory id={item.id} language={language} />}
+  </View>;
+}
+
+function OfferHistory({ id, language }: { id: string; language: Language }) {
+  const [open, setOpen] = useState(false);
+  const [history, setHistory] = useState<API["OfferPriceObservation"][] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const en = language === "en";
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    setHistory(null);
+    setFailed(false);
+    void apiFor(language).offerPriceHistory(id, controller.signal).then(setHistory).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [id, language, open]);
+  return <View style={styles.group}>
+    <Button secondary expanded={open} onPress={() => setOpen(!open)}>
+      {en ? "Price history" : "Historial de precios"}
+    </Button>
+    {open && (failed ? <Status kind="error">{en ? "Price history is unavailable." : "El historial no está disponible."}</Status>
+      : !history ? <Status kind="busy">{catalogueCopy(language).loading}</Status>
+      : !history.length ? <Body muted>{en ? "No price observations." : "No hay observaciones de precio."}</Body>
+      : history.map((row, index) => <Body key={index} muted>
+        {dateLabel(row.observed_at, language, copy(language).unknown)} · {
+          row.amount == null || !row.currency ? copy(language).unknown : formatMoney(row.amount, row.currency, language, true)
+        }{row.superseded ? en ? " · corrected" : " · corregido" : ""}
+      </Body>))}
+  </View>;
+}
+
+export function ProductCard({ product, language, options = [], onePack, display, action }: {
+  product: API["ProductGroup"]; language: Language; options?: API["ProductOption"][]; onePack?: boolean;
+  display?: API["DisplayPrice"] | null; action?: (item: API["Listing"]) => ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [variantId, setVariantId] = useState("");
+  const variant = product.variants.find(({ id }) => id === variantId) ?? product.variants[0];
+  const item = variant?.offers[0] ?? product.representative;
+  const en = language === "en";
+  const unknown = copy(language).unknown;
+  const catalogue = catalogueCopy(language);
+  const money = (amount: string | number | null | undefined) => {
+    if (amount == null || !item.currency) return unknown;
+    if (item.is_sample && display?.rate_from_crc && display.currency !== "CRC")
+      return "≈ " + formatMoney(Number(amount) * Number(display.rate_from_crc), display.currency, language, true);
+    return formatMoney(amount, item.currency, language, !item.is_sample);
+  };
+  const pack = money(item.is_sample ? item.price_crc : item.price_amount);
+  const unitAmount = item.is_sample ? item.unit_price_crc : item.unit_price_amount;
+  const currentOption = options.find((option) => option.listing.id === item.id);
+  const online = item.coverage_scope === "online" || item.coverage_scope === "chain";
+  const place = item.retailer_location?.locality ?? item.location[language];
+  const access = [place !== item.retailer_name ? place : null,
+    item.distance_km != null ? formatDistance(item.distance_km, language) : null].filter(Boolean).join(" · ");
+  return <Card>
+    <Heading level={3}>{product.representative.name[language]}</Heading>
+    <Body muted>{label(language, item.category)}{item.pack_quantity ? " · " + item.pack_quantity + " " + label(language, "unit_" + (item.unit_kind ?? "unknown")) : ""}</Body>
+    <Body>{copy(language).pack} · {pack}{item.pack_quantity && item.pack_quantity > 1 && unitAmount != null ? " · " + money(unitAmount) + " " + catalogue.unit : ""}</Body>
+    {item.retailer_name && <Body>{item.retailer_name}</Body>}
+    {online ? <Body muted>{en ? "Online offer · local stock unknown" : "Oferta en línea · existencias locales desconocidas"}</Body>
+      : access && <Body muted>{access}</Body>}
+    {currentOption?.stock_status && !online && <Body muted>{label(language, currentOption.stock_status)}</Body>}
+    {item.price_status === "stale" && <Body muted>{en ? "Price needs updating" : "El precio requiere actualización"}</Body>}
+    {action?.(item)}
+    <Button secondary expanded={expanded} onPress={() => setExpanded(!expanded)}>
+      {en ? "Details and offers" : "Detalles y ofertas"}
+    </Button>
+    {expanded && <>
+      {product.variants.length > 1 && <SelectField label={en ? "Variant" : "Variante"} value={variant?.id ?? ""}
+        options={product.variants.map((entry, index) => ({
+          id: entry.id, label: entry.label ?? (en ? "Variant " : "Variante ") + (index + 1),
+        }))} onChange={setVariantId} cancelLabel={en ? "Cancel" : "Cancelar"} />}
+      {(variant?.offers ?? [item]).map((offer) => <View key={offer.id} style={styles.group}>
+        <OfferDetails item={offer} option={options.find(({ listing }) => listing.id === offer.id)}
+          onePack={onePack} display={display} language={language} />
+      </View>)}
+    </>}
   </Card>;
 }
 
-export function Results({ result, language }: { result: API["Recommendations"]; language: Language }) {
+export function Results({ result, language, showCommunity = true }: {
+  result: API["Recommendations"]; language: Language; showCommunity?: boolean;
+}) {
   const text = copy(language);
   const discovery = discoveryCopy(language);
-  const groups: [string, API["ProductOption"][]][] = [
-    [text.matches, result.matches], [text.verify, result.verify_first], [text.over, result.over_budget],
-    [text.community, result.community],
+  const products = recommendedProducts(result);
+  const groups: [string, API["RecommendedProduct"][]][] = [
+    [text.matches, products.filter(({ priority }) => priority === "matches")],
+    [text.verify, products.filter(({ priority }) => priority === "verify_first")],
+    [text.over, products.filter(({ priority }) => priority === "over_budget")],
+    [text.community, products.filter(({ priority }) => priority === "community")],
   ];
   return (
     <View style={styles.results}>
@@ -134,11 +221,11 @@ export function Results({ result, language }: { result: API["Recommendations"]; 
       {groups.filter(([, options]) => options.length > 0).map(([title, options]) => (
         <View key={title} style={styles.group}>
           <Heading level={3}>{title}</Heading>
-          {options.map((option) => <ListingCard key={option.listing.id} item={option.listing} option={option}
+          {options.map(({ product, options: offers }) => <ProductCard key={product.id} product={product} options={offers}
             onePack={result.cost_basis === "one_pack"} display={result.display_price} language={language} />)}
         </View>
       ))}
-      {!result.is_sample && <CommunityOptions coverage={result.coverage} language={language} />}
+      {showCommunity && !result.is_sample && <CommunityOptions coverage={result.coverage} language={language} />}
       {result.alternatives.length > 0 && result.matches.length === 0 &&
         <Body>{text.alternatives} · {result.alternatives.map((item) => label(language, item)).join(", ")}</Body>}
     </View>
@@ -148,6 +235,7 @@ export function Results({ result, language }: { result: API["Recommendations"]; 
 const styles = StyleSheet.create({
   results: { gap: t.space.lg },
   group: { gap: t.space.sm },
+  offer: { gap: t.space.sm, borderTopWidth: 1, borderTopColor: t.color.line, paddingTop: t.space.sm },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: t.space.xs },
   facts: { flexDirection: "row", flexWrap: "wrap", gap: t.space.sm, borderTopWidth: 1,
     borderTopColor: t.color.line, paddingTop: t.space.sm },

@@ -2,10 +2,11 @@ import { useRef, useState } from "react";
 import type { API, Language } from "@ciclolocal/api-client";
 import { apiFor } from "../api/demo";
 import { copy } from "../i18n/copy";
+import { areaInput, budgetInput, type AreaDraft, type BudgetDraft } from "../domain/discovery";
 
 type Turn = { question: string; answer?: API["GuideResponse"]; error?: string };
 
-export function useGuide(language: Language, country: API["GuideRequest"]["country"]) {
+export function useGuide(language: Language, area: AreaDraft, budget: BudgetDraft) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -20,7 +21,16 @@ export function useGuide(language: Language, country: API["GuideRequest"]["count
     setBusy(true);
     setTurns((previous) => [...(retry ? previous.slice(0, -1) : previous), { question: message }]);
     try {
-      const answer = await apiFor(language).guide({ message, country, product_context: context.current });
+      let amount: API["GuideRequest"]["budget_input"];
+      try {
+        amount = budgetInput(budget);
+      } catch {
+        amount = undefined;
+      }
+      const answer = await apiFor(language).guide({ message, country: area.country, product_context: context.current,
+        access_area: areaInput(area),
+        budget_input: amount,
+      });
       if (id !== generation.current) return;
       context.current = answer.product_context;
       setTurns((previous) => [...previous.slice(0, -1), { question: message, answer }]);

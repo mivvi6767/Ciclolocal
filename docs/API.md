@@ -1,4 +1,12 @@
-# CicloLocal API v1 · contract 1.8.0
+# CicloLocal API v1 · contract 1.9.0
+
+## Canonical grouping and guided search
+
+- `GET /api/v1/products?group_by_product=true` pages canonical products, with the representative in `listings` and complete matching `variants[].offers` in `products`. The representative follows the selected sort. Default paging retains one entry per offer in `listings` and groups the current page in `products`. Grouped and flat cursors are mode-specific.
+- `POST /api/v1/recommendations` and reopened plan snapshots add `products`. Each canonical product appears in its highest-priority result section. Per-offer reasons and conditions remain in `options`. Existing flat priority arrays remain compatible. Each listing also exposes `canonical_variant_id` alongside the original variant and offer identifiers.
+- `GET /api/v1/listings/{listing_id}/price-history?limit=20` returns at most 40 original-scope price observations in reverse date order, with currency, amount, price type and correction flag. The visibility rules for the current offer apply to history. The preview and commercial catalogue are separate.
+- `POST /api/v1/guide` accepts optional `access_area` and `budget_input`. It returns `search_status`, `ai_status`, grouped `recommendations` and eligible `community_programs` for recognized search intent. Missing or ambiguous location and budget inputs receive clarification states. Existing reviewed cards and prototype examples remain available. The guided lookup shares the standard catalogue matcher and verified community directory.
+
 
 FastAPI exposes [the versioned OpenAPI document](../packages/api-client/openapi.json). [The shared API client](../packages/api-client/src/index.ts) reads generated TypeScript types. Use `Accept-Language: es` or `en` for localized API errors. The operator configures the dataset. The demo preserves the 1.4 workflows. Live provides reviewed catalogue, community and market evidence, private plans and partnership inquiries.
 

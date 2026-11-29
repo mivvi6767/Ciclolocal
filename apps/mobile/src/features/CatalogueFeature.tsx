@@ -3,6 +3,7 @@ import type { API, CatalogueQuery, Language } from "@ciclolocal/api-client";
 import { apiFor } from "../api/demo";
 import { catalogueDefaults, toCatalogueQuery, type Filters } from "../domain/catalogue";
 import { catalogueCopy } from "../i18n/catalogue";
+import { groupOffers } from "../domain/productGroups";
 import { inputError } from "../i18n/discovery";
 import { CatalogueView } from "../ui/CatalogueView";
 
@@ -36,8 +37,10 @@ function useCatalogue(language: Language, live: boolean) {
       setData((previous) => {
         const coverage = response.coverage && (osm || (append && previous?.coverage?.location_provider === "osm"))
           ? { ...response.coverage, location_provider: "osm" as const } : response.coverage;
+        const products = response.products ?? groupOffers(response.listings);
         return { ...response, coverage, listings: append && previous
-          ? [...previous.listings, ...response.listings] : response.listings };
+          ? [...previous.listings, ...response.listings] : response.listings,
+          products: append && previous ? [...(previous.products ?? groupOffers(previous.listings)), ...products] : products };
       });
       setActiveQuery(query);
       if (!append) setCountryFallback(!!submitted && !query.locality_id);

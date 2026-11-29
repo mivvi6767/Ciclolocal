@@ -30,6 +30,7 @@ export function toCatalogueQuery(filters: Filters): CatalogueQuery {
     sort: filters.sort === "distance" && !area.locality ? "id" : filters.sort,
     administrative_area_1: filters.administrative_area_1?.trim() || undefined,
     neighborhood: filters.neighborhood?.trim() || undefined,
+    group_by_product: true,
     limit: 8,
   };
 }

@@ -247,7 +247,10 @@ test("phone catalogue compares like units and starts a category-specific access 
     await page.getByRole("button", { name: "Sin preferencia", exact: true }).click();
     await page.getByRole("button", { name: "Precio por unidad", exact: true }).click();
     await page.getByRole("button", { name: "Buscar en el catálogo", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Toallas de día Nube Demo", exact: true })).toHaveCount(3);
+    const product = page.getByRole("heading", { name: "Toallas de día Nube Demo", exact: true });
+    await expect(product).toHaveCount(1);
+    await product.locator("..").getByRole("button", { name: "Detalles y ofertas", exact: true }).click();
+    await expect(page.getByRole("combobox", { name: "Variante", exact: true }).locator("option")).toHaveCount(2);
     await expect(page.getByText(/₡\s*78(?:[,.]00)?$/, { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Fecha del precio", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Fuente", { exact: true }).first()).toBeVisible();
@@ -259,7 +262,10 @@ test("phone catalogue compares like units and starts a category-specific access 
     await page.getByRole("textbox", { name: "Máximo (opcional)", exact: true }).fill("4000");
     await expect(page.getByRole("textbox", { name: "Cantidad de productos" })).toHaveCount(0);
     await page.getByRole("button", { name: "Encontrar productos", exact: true }).click();
-    await expect(page.getByText(/₡\s*1[.\s,]?560(?:[,.]00)?$/).first()).toBeVisible();
+    const recommended = page.getByRole("heading", { name: "Toallas de día Nube Demo", exact: true }).locator("..");
+    await recommended.getByRole("button", { name: "Detalles y ofertas", exact: true }).click();
+    await recommended.getByRole("combobox", { name: "Variante", exact: true }).selectOption({ label: "20" });
+    await expect(recommended.getByText(/₡\s*1[.\s,]?560(?:[,.]00)?/).first()).toBeVisible();
   } finally {
     await context.close();
   }
@@ -303,7 +309,9 @@ test("discovery autocomplete, country currencies, multiple categories and indepe
   });
   await expect(page.getByText(/Reference budget.*USD.*CRC/)).toBeVisible();
   await expect(page.getByText(/Straight-line radius 50 km/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Nube Demo daytime pads", exact: true }).first()).toBeVisible();
+  const result = page.getByRole("heading", { name: "Nube Demo daytime pads", exact: true });
+  await expect(result).toHaveCount(1);
+  await result.locator("..").getByRole("button", { name: "Details and offers", exact: true }).click();
   await expect(page.getByText(/Original · (?:₡|CRC)/).first()).toBeVisible();
 
   await country.selectOption("GT");

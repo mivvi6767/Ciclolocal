@@ -37,3 +37,9 @@ These are leads from the specification. No active permission, source schema, pro
 | Belize | Spiez Pharma and other verified retail or pharmacy sources | BZD or USD |
 
 CEPIA and Days for Girls are unverified community leads. A direct review must establish an active program, source, documented eligibility, distribution and verification date before any directory publication. Neither lead was imported. See the [approval and job runbook](LIVE_OPERATIONS.md).
+
+## Prototype alignment observations, 2026-11-28
+
+The Foemi publisher supplied one mixed cloth-pad page with 13 pack compositions and a disc page with three variants. Permission checks supported the isolated factual preview. A targeted recheck added dated price evidence. Commercial reuse remains a separate review decision. [Foemi audit](FOEMI_RECONCILIATION.md)
+
+Two indexed Honduras retailer pages advanced to source checks. One policy homepage was unavailable and the other selected page lacked a structured menstrual product. The Honduras programme page lacked the evidence for active verified distribution. One Costa Rican material-supplier lead entered the private semantic source queue. These leads retain their URLs and outcomes in the operator audit. [Test results](TEST_RESULTS.md)

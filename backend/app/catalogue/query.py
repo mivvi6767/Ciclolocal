@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.catalogue.grouping import apply_memberships, group_listings
 from app.catalogue.models import (
     PackVariant,
     PriceObservation,
@@ -44,6 +45,7 @@ EARLIEST = datetime.min.replace(tzinfo=UTC)
 
 
 class ProductQuery(GeoFilters):
+    group_by_product: bool = False
     q: str | None = Field(default=None, min_length=1, max_length=100)
     category: Category | None = None
     categories: list[Category] | None = Field(default=None, min_length=1, max_length=9)
@@ -331,6 +333,7 @@ def catalogue_listings(
         for row in db.execute(statement)
         if scope in row[4].allowed_uses
     ]
+    rows = apply_memberships(db, scope, rows)
     if scope in ("live", "preview") and query.availability:
         rows = [row for row in rows if known_availability(row) == query.availability]
     if scope in ("live", "preview") and query.center_latitude is None and coverage and coverage.status != "country":
@@ -403,7 +406,17 @@ def in_area(row: Listing, coverage: SearchCoverage) -> bool:
     return False
 
 
-def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tuple[list[Listing], str | None]:
+def grouped_page(rows, query, *, scope):
+    if not query.group_by_product:
+        listings, cursor = page(rows, query, scope=scope)
+        return listings, group_listings(listings), cursor
+    groups = group_listings(ordered_listings(rows, query))
+    by_offer = {group.representative.id: group for group in groups}
+    representatives, cursor = page([group.representative for group in groups], query, scope=scope)
+    return representatives, [by_offer[offer.id] for offer in representatives], cursor
+
+
+def ordered_listings(rows: list[Listing], query: ProductQuery) -> list[Listing]:
     def order(row: Listing):
         current = row.price_status == "current"
         price = row.price_crc if row.is_sample else row.price_amount
@@ -435,8 +448,14 @@ def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tupl
             )
         return (row.id,)
 
-    rows = sorted(rows, key=order)
+    return sorted(rows, key=order)
+
+
+def page(rows: list[Listing], query: ProductQuery, *, scope: str = DEMO) -> tuple[list[Listing], str | None]:
+    rows = ordered_listings(rows, query)
     filters = query.model_dump(exclude={"cursor", "limit"})
+    if not query.group_by_product:
+        filters.pop("group_by_product")
     for field in ("categories", "display_currency", "free_only", "administrative_area_1", "administrative_area_2",
                   "administrative_area_3", "locality", "neighborhood", "center_latitude", "center_longitude"):
         if filters[field] is None:

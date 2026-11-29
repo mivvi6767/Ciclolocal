@@ -1,12 +1,13 @@
 from sqlalchemy import text
 
 from alembic import context
+from app.catalogue import identity_models
 from app.catalogue import models as catalogue_models
 from app.config import Settings
 from app.database import make_engine
 from app.models import Base
 
-assert catalogue_models.Source.metadata is Base.metadata
+assert catalogue_models.Source.metadata is identity_models.ProductMembership.metadata is Base.metadata
 
 SPATIAL_INDEXES = {
     "ix_catalogue_retailer_locations_geography",

@@ -202,3 +202,23 @@ The three live-mode browser checks passed again after the final display adjustme
 
 - Verified the actual preview API returned 16 listings with source, price, review status, no branch stock, and 14 orderable and two unavailable-to-order variants. Recommendations returned all 16 as verify-first. The product guide returned a real imported example for a menstrual-disc question in its built-in guidance mode. The current workspace has no configured remote AI provider or verified Spur integration. A production-mode API connected to the same Supabase database exposed zero prototype rows.
 - Verified the English 390 px browser layout with an actual catalogue and guide example, and the Spanish 1,280 px layout with the imported listings, source controls and online orderability. Ruff, 72 backend tests with local SQLite and PostgreSQL migration fixtures, workspace TypeScript checks, and Expo/Next.js builds passed. No production publication or hosted cron activation occurred.
+
+### 2026-11-28 — Canonical catalogue and Spur acceptance
+
+| Check | Actual result |
+| --- | --- |
+| Foemi audit | Two products, 16 variants and 16 listings before and after. The kit retained 13 variants. The disc retained three. The products and offer identities required zero record merges. |
+| Supabase migration | Rehearsed SQLite and PostgreSQL upgrades. Applied 0008 in Supabase, then verified the revision, RLS, anonymous SELECT denial and no schema drift. |
+| Firecrawl price recheck | One Foemi page fetched. Thirteen additional price observations. Zero new listings and zero updated online availability observations. One reported credit and two reserved. |
+| Honduras discovery and collection | Two queries returned two candidate pages. One source policy homepage was unavailable. One scraped page lacked a structured menstrual product. Zero additional verified products. Five reported credits and six reserved. |
+| Costa Rican materials discovery | One funded query staged one private material-source lead. Two reported and two reserved credits. Source facts, verification and publication remain pending. |
+| Honduras community discovery | A funded search and scrape staged one assistance lead as unverified. Zero active programmes qualified. Three reported and four reserved credits. |
+| Spur provider | Authenticated GET /v1/models returned 200 with 22 model IDs. The unauthenticated comparison returned 401. Completion requests timed out across six advertised models, including the configured spur-qwen2.5-7b. No successful remote structured assessment. The worker recorded pending provider work. |
+| Semantic constraints | Fixtures exercised a cross-language equivalent pair, a different pack, a forced pack conflict, conservative review, a dry-run rollback, idempotent reprocessing and persistence of the original records. |
+| FastAPI live prototype | Legacy catalogue returned 16 flat offers. Grouped limit-one paging returned complete groups of 13 and three variants. Per-offer histories contained 29 observations. The consumer guide retrieved the real grouped kit with a CRC budget while reporting AI unavailable. |
+| OpenStreetMap | PostGIS search within 5 km of Liberia returned five attributed mapped pharmacies in distance order. The nearest was 0.33 km away. The guided budget and radius returned an online kit with unconfirmed local stock. |
+| Market and privacy | The live overview returned no released demand cohort and a minimum threshold of ten. The live assistant returned a reviewed answer. Local regression tests verified suppression, consent, isolation and saved plan/report compatibility. |
+
+From `backend`, ran `python -m alembic current`, `python -m alembic upgrade head`, `python -m alembic check`, `python -m ruff check app alembic tests` and `python -m pytest -q`. The backend suite passed 76 tests including both isolated migration fixtures. The existing Starlette TestClient and SQLite adapter warnings remain. Root API type generation, workspace typecheck, Expo web export and Next.js production build succeeded. [Reconciliation evidence](FOEMI_RECONCILIATION.md)
+
+The final Playwright runs passed 18 checks across the demo, isolated live fixture and Supabase-backed prototype. They covered grouped bilingual cards at 390 and 1440 px, all 13 Foemi pack options, multiple offers, dated price history, source and currency details, saved records, consent, geographic coverage, partnership inquiry, and accessibility. Set `PLAYWRIGHT_PROTOTYPE_MOBILE_URL=http://localhost:8081/` for the Foemi suite. The isolated branch fixture uses `PLAYWRIGHT_GEO_RETAILER_NAME="Example Stores"`. Browser runs used Chromium with phone viewport emulation. Physical-device and public-hosting tests remain pending.
