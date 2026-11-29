@@ -401,3 +401,24 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **Correction** A first import included six Walmart Centroamérica storefronts and Titan. An independent terms search found restrictions beyond the initial preflight. Applied reversible source holds to the seven affected storefronts and removed their 280 offers from the replayable dataset and API. Private historical records remain held.
 - **WHY** The reviewed manifest favors traceable observations and usable storefronts under the existing source and publication controls. This pass used zero Firecrawl credits and made zero Spur calls.
 - **Validation** Ruff and 79 tests passed, including SQLite and PostgreSQL migration rehearsal. See [source evidence](CATALOGUE_SOURCES.md), [test evidence](TEST_RESULTS.md) and the [reviewed manifest](../data/catalogue/2026-11-28-preview.json).
+
+### 2026-11-28T21:30:23-05:00 — Codex — External research archive import
+
+- Status IN PROGRESS on main at ba15868. Preserve unrelated local edits.
+- **WHAT** Review the supplied research CSVs, reconcile them with the existing Supabase prototype, import eligible offers and unconfirmed programme evidence, and retain held records in private review.
+- **HOW** Apply known source restrictions and direct terms checks. Require exact documented product, package and variant evidence before linking. Preserve unknown price dates, newer observations, the original research identifiers and the existing commercial and demo boundaries. Dry-run, commit twice and compare the API and browser results.
+- **WHY** Reuse the verified catalogue writer and existing staging tables to get research evidence into the app without Firecrawl or Spur.
+
+#### 2026-11-28 — Eligibility and dry run
+
+- **WHAT** Read all 188 CSV rows and reviewed the archive's collection notes. The dry run projected 16 additional offers and 12 pending programme records, with the original 59 products and 99 visible offers as the baseline.
+- **HOW** Bound the row decisions to the archive checksum, reused the prototype catalogue writer, and retained the full archive row dispositions in the private import audit. Specific source and offer checks are in the [import notes](RESEARCH_IMPORT.md).
+- **WHY** The entire archive has blank price observation dates. Exact matches reuse the existing records. Reuse restrictions, ambiguous amounts, and unverified coverage keep the other rows in review.
+
+#### 2026-11-28 — Import applied and verified
+
+- Status DONE. Spec deviations for this import: None.
+- **WHAT** The prototype now serves 75 unique products and 115 offers, up from 59 and 99. Added 16 undated observations and 12 private pending programme leads. Matched 11 research offers to existing listings, including two held conflicts, and matched four programmes. Updated zero existing records. The audit retains 109 offers for review.
+- **HOW** The final dry run rolled back. The two following apply commands used the same archive checksum. The second insert pass added zero duplicate offers, observations, programmes or audit batches. Verified all seven country-filtered responses and one grouped offer in the browser. Commands, source decisions and per-country coverage are in the [research import notes](RESEARCH_IMPORT.md).
+- **WHY** All price dates and physical stock remain unknown where the research supplied no observation. Prototype source controls exclude the held data. The configured Supabase database was already at revision 0009 and Alembic detected no pending changes. This task consumed zero Firecrawl credits and made zero Spur calls.
+- **Tests** Ruff passed. Pytest passed 80 tests including the new replay regression and migration rehearsal. FastAPI and Chromium checks passed. See [test evidence](TEST_RESULTS.md).

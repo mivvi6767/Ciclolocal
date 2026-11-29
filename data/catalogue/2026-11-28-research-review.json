@@ -1,0 +1,155 @@
+{
+  "sha256": "6104bec105aa9dfc96a367bfc87894afabfa01d3d260daaef3ec133ec5c17ce3",
+  "sources": {
+    "NI-LC-01": "location_dependent_catalogue",
+    "CR-FO-01": "starting_price_only",
+    "GT-CI-01": "storefront_reuse_unreviewed",
+    "PA-RE-01": "marketplace_branch_unverified",
+    "PA-RE-02": "marketplace_branch_unverified",
+    "PA-XF-01": "marketplace_branch_unverified",
+    "CR-WM-01": "retailer_reuse_restricted",
+    "CR-WM-02": "retailer_reuse_restricted",
+    "GT-WM-01": "retailer_reuse_restricted",
+    "GT-WM-02": "retailer_reuse_restricted",
+    "HN-WM-01": "retailer_reuse_restricted",
+    "HN-WM-02": "retailer_reuse_restricted",
+    "SV-WM-01": "retailer_reuse_restricted"
+  },
+  "offers": {
+    "cr-ciclica-ciclica-toalla-de-tela-flujo-moderado": {
+      "source": "CR-CI-01",
+      "url": "https://ciclicaoficial.com/products/toalla-de-tela-moderado",
+      "name": "Toalla de Tela Flujo Moderado"
+    },
+    "cr-ciclica-ciclica-bio-toallas-flujo-moderado-12": {
+      "source": "CR-CI-01",
+      "url": "https://ciclicaoficial.com/products/bio-toallas-ciclica-flujo-moderado",
+      "name": "Bio-Toallas Cíclica - Flujo moderado"
+    },
+    "cr-ciclica-ciclica-toalla-de-tela-flujo-abundante": {
+      "source": "CR-CI-01",
+      "url": "https://ciclicaoficial.com/products/toalla-de-tela-flujo-abundante",
+      "name": "Toalla de Tela Flujo Abundante"
+    },
+    "cr-ciclica-ciclica-bio-toallas-flujo-abundante-10": {
+      "source": "CR-CI-01",
+      "url": "https://ciclicaoficial.com/products/bio-toallas-ciclica-flujo-abundante",
+      "name": "Bio-Toallas Cíclica - Flujo abundante"
+    },
+    "gt-aletse-s-market-vivi-cup-vivi-cup": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/vivi-cup/",
+      "name": "Vivi Cup"
+    },
+    "gt-aletse-s-market-meluna-clasica": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/meluna/",
+      "name": "MeLuna Clásica"
+    },
+    "gt-aletse-s-market-merula-merula": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/merula/",
+      "name": "Merula"
+    },
+    "gt-aletse-s-market-meluna-sport": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/meluna-sport/",
+      "name": "MeLuna Sport"
+    },
+    "gt-aletse-s-market-meluna-suave": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/meluna-suave/",
+      "name": "MeLuna Suave"
+    },
+    "gt-aletse-s-market-hello-cup-hello-cup": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/hello-cup/",
+      "name": "Hello Cup"
+    },
+    "gt-aletse-s-market-aletses-copa-sport": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/copa-aletses-sport/",
+      "name": "Copa Aletse’s Sport"
+    },
+    "gt-aletse-s-market-intimina-lily-cup-ultra-suave": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/intimina-lily-cup-ultra-suave/",
+      "name": "Intimina Lily Cup Ultra-Suave"
+    },
+    "gt-aletse-s-market-aletses-calzoneta-menstrual": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/calzoneta-menstrual-aletses/",
+      "name": "Calzoneta menstrual Aletse’s"
+    },
+    "gt-aletse-s-market-super-jennie-super-jennie": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/super-jennie/",
+      "name": "Super Jennie"
+    },
+    "gt-aletse-s-market-divacup-diva-cup": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/diva-cup/",
+      "name": "Diva Cup"
+    },
+    "gt-aletse-s-market-aletses-disco-menstrual": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/disco-menstrual-aletses-unidad/"
+    },
+    "gt-aletse-s-market-aletses-copa-menstrual": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/copa-menstrual-aletses-individual/"
+    },
+    "gt-aletse-s-market-aletses-kit-discos-menstruales": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/kit-discos-menstruales-aletses/",
+      "category": "menstrual_kit"
+    },
+    "gt-aletse-s-market-aletses-kit-copas-menstruales": {
+      "source": "GT-AL-01",
+      "url": "https://copasmenstrualesgt.com/producto/kit-copas-menstruales-aletses/",
+      "category": "menstrual_kit"
+    },
+    "sv-the-eco-shop-protector-diario-de-tela": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/protector-diario-de-tela",
+      "name": "Protector Diario de Tela"
+    },
+    "sv-the-eco-shop-panty-menstrual-lace-design": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/panty-menstrutal-estilo-malla-copia"
+    },
+    "sv-the-eco-shop-panty-menstrual-estilo-malla": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/panty-menstrutal-estilo-malla"
+    },
+    "sv-the-eco-shop-panty-menstrual-color-natural": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/panty-menstrutal-color-natural"
+    },
+    "sv-the-eco-shop-toalla-sanitaria-regular": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/toalla-sanitaria-regular",
+      "category": "disposable_pad",
+      "hold": "matched_category_needs_review"
+    },
+    "sv-the-eco-shop-kit-5-toallas-tamano-regular-5": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/kit-5-toallas-tamano-regular",
+      "category": "menstrual_kit"
+    },
+    "sv-the-eco-shop-aletses-copa-menstrual-l": {
+      "source": "SV-ES-01",
+      "url": "https://www.theecoshopsv.com/products/copa-menstrual-alterses-talla-s-copia"
+    },
+    "hn-musa-intimos-copa-menstrual": {
+      "source": "HN-MU-01",
+      "url": "https://www.musaintimoshn.com/products/copa-menstrual"
+    }
+  },
+  "programmes": {
+    "gt-partner-for-surgery-menstrual-health-and-dignity": "https://partnerforsurgery.org/womens-and-girls-health/",
+    "gt-the-pad-project-washable-pad-making-programmes": "https://thepadproject.org/how-we-help/",
+    "hn-pink-box-purpose-reusable-pad-distribution": "https://www.pinkboxpurpose.org/period",
+    "ni-unfpa-nicaragua-mifam-dignity-kit-emergency-response": "https://nicaragua.unfpa.org/es/news/unfpa-reafirma-su-compromiso-con-el-bienestar-de-las-adolescentes-y-mujeres-de-nicaragua"
+  }
+}

@@ -235,3 +235,11 @@ The final Playwright runs passed 18 checks across the demo, isolated live fixtur
 - Supabase reached Alembic 0009. Alembic comparison found no drift, with no new tables. Dry-run validation rolled back the first batch. The final manifest includes 77 priced offers and six programme references from 16 sources. Replaying it added zero prices and one independently documented location.
 - After applying the source holds, direct SQL counted 59 visible products, 94 variants, 99 offers, 112 historical prices and ten retailers. Checked each of seven country responses from FastAPI. Customers can access offers in six countries. The held records are outside the user-facing catalogue.
 - Chromium at 390 px selected Nicaragua, retrieved the reviewed products and verified one card with its publisher offer link. Ruff and the full 79-test backend suite passed with the local SQLite and PostgreSQL migration fixtures. Zero Firecrawl credits and zero Spur calls were used.
+
+### 2026-11-28 — External research archive
+
+- Ran the [documented import commands](RESEARCH_IMPORT.md) against Supabase. The final dry run rolled back. The first apply added 16 offers and 12 pending community leads. The replay added zero offers, prices, programmes or audit batches. SQL confirmed 188 audit rows in one batch, 16 undated archive prices and 12 new pending unverified programmes.
+- `python -m alembic current` returned `0009 (head)`. `python -m alembic check` found no new operations. No migration ran.
+- `python -m ruff check app/catalogue/import_research.py tests/test_research_import.py` passed. `python -m pytest -q` with the isolated SQLite and PostgreSQL fixtures passed 80 tests with three existing library deprecation warnings. The new regression checks the archive checksum, rollback, private review, undated prices and replay.
+- FastAPI port 8303 returned 75 distinct product groups and 115 distinct offers across seven country-filtered requests. The Merula offer's undated price was visible in history and excluded by a confirmed budget ceiling. The held Walmart offers and private Belize community leads were absent from the consumer responses.
+- Chromium at 390 px and 1440 px displayed one Merula card in the Guatemala consumer catalogue. The phone-width details showed 450 GTQ, an unverified price date and the retailer source action without horizontal overflow.

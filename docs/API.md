@@ -112,3 +112,7 @@ Recommendations add `discovery_outcome` alongside the legacy outcome. Consumer p
 The assistant classifies a question up to 500 characters and returns reviewed text, basis, suggested action and sources. A configured provider can choose from allowed summaries. Provider failure keeps the reviewed answer. The route has a per-process request allowance and may return 429. Private demand signals and consumer text are unavailable to the assistant.
 
 Report creation is idempotent under the existing session and client request ID rules. Report snapshots include the server-applied filters and computed evidence. Other sessions cannot list or read a report through its ID alone. The separate production-plan endpoints preserve existing sourcing keys.
+
+## External research observations
+
+The research archive uses the existing prototype catalogue contract. `GET /api/v1/products?country=GT&group_by_product=true` returns imported offers under unique products and their variants when the prototype is enabled. A price without an observation date returns `price_status: "unverified"` and `price_observed_at: null`. The amount and retailer source URL remain available for browsing. Confirmed budget filters exclude these amounts. Price history retains the undated observation. Held offers and private programme leads stay outside consumer responses. [Import evidence](RESEARCH_IMPORT.md)
