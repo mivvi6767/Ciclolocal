@@ -437,3 +437,17 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** The separate local process keeps port 8303 available to the consumer preview. Configured public URLs in the ignored web environment file and ran `npm run build -w @ciclolocal/web`. Chromium verified a 201 session and 200 overview, then switched from Costa Rica to Guatemala with no failed API requests. The consumer API still returned the imported Merula offer.
 - **WHY** The isolated fixture has its own origin. The live analytics endpoint counts commercially reviewed data and returned limited supply coverage for both country checks. Consumer research offers remain in the prototype catalogue.
 - Restart instructions are in the [handoff](HANDOFF.md). Application code and schema did not change.
+
+### 2026-11-28T23:47:43-05:00 — Codex — Local restore point and GitHub
+
+- Status IN PROGRESS on main at 3a028e4. The checkout has no Git remote.
+- **WHAT** Save the project history, uncommitted editor configuration, local environment settings, available project reference PDFs and research inputs, and the configured Supabase application schema.
+- **HOW** Use a private local backup directory outside the checkout. Verify the portable PostgreSQL archive and Git bundle, and record the restore steps and scope. Keep local configuration, project PDFs and database contents out of GitHub.
+- **WHY** Provide a recoverable point before follow-up edits and push the tracked project only to the confirmed GitHub destination.
+
+#### 2026-11-28 — Restore snapshot verified
+
+- **WHAT** Saved the Supabase `public` application schema at Alembic 0009, the reference PDF and its two identical downloaded copies, the source archives, local settings and a patch for the two unrelated working-tree edits.
+- **HOW** Downloaded the PostgreSQL 17.12 client tools from EDB and verified the supplied SHA-256. Exported a repeatable-read snapshot with `pg_dump --format=custom --schema=public`. Parsed the archive with `pg_restore --list` and decoded all data, matching 26 table counts and 43,462 rows against the same snapshot. No target database was modified.
+- **WHY** The portable archive and Git restore tag preserve the application at a known revision. The local backup directory holds the dump, private configuration, restore instructions and the checksum manifest. The database export covers the application's public schema. Supabase-managed auth, storage and vault are outside that export.
+- Status DONE for backup. GitHub push awaits the remote repository destination. No specification deviation.
