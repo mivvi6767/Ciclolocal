@@ -14,12 +14,23 @@ export function useMarket(language: Language) {
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [answer, setAnswer] = useState<API["MarketAnswer"] | null>(null);
+  const [enhancing, setEnhancing] = useState(false);
   const [reports, setReports] = useState<API["MarketReportSummary"][]>([]);
   const [saved, setSaved] = useState<API["MarketSavedReport"] | null>(null);
   const [recovery, setRecovery] = useState<AccessKey>({ id: "", token: "" });
   const [notice, setNotice] = useState("");
   const mutex = useRef(false);
+  const answerRequest = useRef<AbortController | null>(null);
   const saveId = useRef<{ selection: string; id: string } | null>(null);
+
+  useEffect(() => () => answerRequest.current?.abort(), []);
+
+  function resetAnswer() {
+    answerRequest.current?.abort();
+    answerRequest.current = null;
+    setAnswer(null);
+    setEnhancing(false);
+  }
 
   useEffect(() => {
     let current = true;
@@ -58,12 +69,12 @@ export function useMarket(language: Language) {
 
   const currentData = loading || loadError ? null : data;
   return {
-    language, filters, data: currentData, regionOptions: data?.filters.country === filters.country
+    language, filters, data: currentData, enhancing, regionOptions: data?.filters.country === filters.country
       && data?.filters.mode === filters.mode ? data.regions : [], loading, working, loadError, error, answer,
     reports, saved, recovery, notice, setRecovery,
     filter(update: Partial<API["MarketFilter"]>) {
       setLoading(true);
-      setAnswer(null);
+      resetAnswer();
       setFilters((previous) => ({
         ...previous,
         ...(update.country || update.mode ? { region: null, administrative_area_1: null } : {}),
@@ -73,7 +84,30 @@ export function useMarket(language: Language) {
     retry: () => setReload((value) => value + 1),
     ask(question: string) {
       return act("ask", async () => {
-        setAnswer(await businessRequest(api, (token) => api.marketAsk(token, { filters, question })));
+        resetAnswer();
+        const request = new AbortController();
+        answerRequest.current = request;
+        async function loadAnswer(assist: boolean) {
+          return businessRequest(api, (token) => api.marketAsk(token, { filters, question, assist }, request.signal));
+        }
+        let reviewed;
+        try {
+          reviewed = await loadAnswer(false);
+        } catch (failure) {
+          if (!request.signal.aborted) throw failure;
+          return;
+        }
+        if (request.signal.aborted) return;
+        setAnswer(reviewed);
+        if (reviewed.ai_status !== "ready") return;
+        setEnhancing(true);
+        void loadAnswer(true).then((response) => {
+          if (!request.signal.aborted) setAnswer(response);
+        }).catch(() => {
+          if (!request.signal.aborted) setAnswer({ ...reviewed, ai_status: "unavailable" });
+        }).finally(() => {
+          if (!request.signal.aborted) setEnhancing(false);
+        });
       });
     },
     save(purpose: API["MarketReportRequest"]["purpose"], opportunity_id?: string) {

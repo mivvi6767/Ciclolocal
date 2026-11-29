@@ -63,7 +63,7 @@ async def ask(payload: MarketQuestion, request: Request, db: DB, token: Token):
         raise ApiError("rate_limited", 429)
     filters, topic = assistant.question_scope(payload.filters, payload.question)
     data = service.overview(db, filters, request.app.state.settings, utcnow())
-    return await assistant.answer(data, topic, language(request), request.app.state)
+    return await assistant.answer(data, topic, language(request), request.app.state, assist=payload.assist)
 
 
 @router.get("/reports", response_model=list[MarketReportSummary])

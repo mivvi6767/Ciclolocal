@@ -105,8 +105,10 @@ export function client(origin: string, language: Language) {
       request<string>("/analytics/export?" + marketQuery(filters), { token, text: true }),
     reportCsv: (key: AccessKey) =>
       request<string>("/reports" + byId(key.id) + "/export", { token: key.token.trim(), text: true }),
-    marketAsk: (token: string, input: API["MarketQuestion"]) =>
-      request<API["MarketAnswer"]>("/analytics/assistant", { method: "POST", body: input, token, timeout: 65_000 }),
+    marketAsk: (token: string, input: API["MarketQuestion"], signal?: AbortSignal) =>
+      request<API["MarketAnswer"]>("/analytics/assistant", {
+        method: "POST", body: input, token, signal, timeout: input.assist === false ? 25_000 : 65_000,
+      }),
     marketReports: (token: string) => get<API["MarketReportSummary"][]>("/reports", token),
     saveMarketReport: (token: string, input: API["MarketReportRequest"]) =>
       post<API["MarketReportCreated"]>("/reports", input, token),

@@ -277,6 +277,7 @@ class MarketOverview(Contract):
 class MarketQuestion(Contract):
     filters: MarketFilter
     question: Annotated[str, Field(min_length=1, max_length=500)]
+    assist: bool = True
 
 
 class MarketAnswer(Contract):
@@ -286,6 +287,7 @@ class MarketAnswer(Contract):
     source_ids: list[str]
     sources: list[SupplyEvidence]
     mode: Literal["reviewed", "assisted"]
+    ai_status: Literal["ready", "assisted", "unavailable", "no_evidence"] = "unavailable"
 
 
 ReportPurpose = Literal["opportunity", "distribution", "overview", "category", "affordability", "pricing"]

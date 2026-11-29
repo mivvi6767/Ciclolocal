@@ -64,7 +64,7 @@ function Filters({ model }: { model: Market }) {
 function Assistant({ model, standalone }: { model: Market; standalone?: boolean }) {
   const [question, setQuestion] = useState("");
   const text = marketCopy(model.language);
-  const { working, answer } = model;
+  const { working, answer, enhancing } = model;
   return <details open={standalone || undefined} className="panel market-assistant">
     <summary>{text.ask}</summary>
     <form className="form" onSubmit={(event) => { event.preventDefault(); void model.ask(question.trim()); }}>
@@ -72,16 +72,34 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
         onChange={(event) => setQuestion(event.target.value)} required />
       <Button type="submit" disabled={!question.trim() || !!working}>{working === "ask" ? text.asking : text.send}</Button>
     </form>
+    {working === "ask" && <p className="meta" role="status">{text.asking}</p>}
     {answer && <section className="market-answer" role="status">
       <Badge>{text[answer.mode]}</Badge>
       <p>{answer.text}</p>
       <p className="meta">{text.answerBasis} · {answer.basis}</p>
       <p>{text.nextAction} · {answer.next_action}</p>
+      {enhancing && <p className="meta">{text.enhancing}</p>}
+      {answer.ai_status === "unavailable" && <p className="meta">{text.aiUnavailable}</p>}
+      {answer.ai_status === "no_evidence" && <p className="meta">{text.noAnswerEvidence}</p>}
       {!!answer.sources.length && <details className="market-details">
         <summary>{text.sources}</summary><SupplyTable rows={answer.sources} language={model.language} />
       </details>}
     </section>}
   </details>;
+}
+
+function LiveCoverageNote({ data, model }: { data: API["MarketOverview"]; model: Market }) {
+  if (data.filters.mode !== "live") return null;
+  const text = marketCopy(model.language);
+  const noDemand = data.metrics.requests == null;
+  const noListings = !data.metrics.listings;
+  if (!noDemand && !noListings) return null;
+  return <aside className="market-live-note">
+    {noDemand && <p>{text.liveDemandEmpty}</p>}
+    {noListings && <p>{text.liveSupplyEmpty}</p>}
+    {noListings && !!data.mapped_retailers && <p>{text.liveMapOnly}</p>}
+    {marketMode === "demo" && <Button secondary onClick={() => model.filter({ mode: "demo" })}>{text.demo}</Button>}
+  </aside>;
 }
 
 function Opportunities({ data, model, go }: {
@@ -217,6 +235,7 @@ export function MarketView({ model, tab, go, sourcing }: {
               <p className="meta">{text.period} · {countryNames[data.filters.country][language]} · {monthLabel(data.filters.start, language)} – {monthLabel(data.filters.end, language)}</p>
               <Provenance data={data} language={language} />
             </div>
+            <LiveCoverageNote data={data} model={model} />
             {(tab === "overview" || tab === "demand") && <>
               {data.metrics.requests == null && <Notice>{text.insufficient}</Notice>}
               {tab === "overview" && <>

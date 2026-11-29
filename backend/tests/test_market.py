@@ -230,8 +230,16 @@ def test_report_persistence_ownership_and_assistant_bounds(settings, engine):
             "filters": {"mode": "demo"},
             "question": "Which areas have unmet requests? Private marker F1D2.",
         }
+        immediate = api.post(PREFIX + "/analytics/assistant", json={**question, "assist": False}, headers=owner).json()
+        assert immediate["mode"] == "reviewed" and immediate["ai_status"] == "ready"
+        assert "observed barrier" in immediate["text"] and not mock.calls
+        empty = api.post(PREFIX + "/analytics/assistant", json={
+            **question, "filters": {"mode": "live"},
+        }, headers=owner).json()
+        assert empty["ai_status"] == "no_evidence" and not mock.calls
         answer = api.post(PREFIX + "/analytics/assistant", json=question, headers=owner).json()
-        assert answer["mode"] == "assisted" and "observed barrier" in answer["text"]
+        assert answer["mode"] == "assisted" and answer["ai_status"] == "assisted"
+        assert "observed barrier" in answer["text"]
         assert "F1D2" not in json.dumps(mock.calls)
         answer = api.post(PREFIX + "/analytics/assistant", json=question, headers=owner).json()
         assert answer["mode"] == "reviewed"
@@ -278,6 +286,10 @@ def test_exact_variant_prices_history_and_report_export(api, engine):
     }).json()
     assert "Comparable Shop" in answer["text"] and "2000" in answer["text"]
     assert answer["mode"] == "reviewed" and len(answer["source_ids"]) >= 2
+    highest = api.post(PREFIX + "/analytics/assistant", headers=headers, json={
+        "filters": evidence["filters"], "question": "Which retailer has the highest price?",
+    }).json()
+    assert "highest observed price" in highest["text"] and "3000" in highest["text"]
     saved = api.post(PREFIX + "/reports", headers=headers, json={
         "filters": evidence["filters"], "purpose": "pricing", "client_request_id": str(uuid4()),
     })

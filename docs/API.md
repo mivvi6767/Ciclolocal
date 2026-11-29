@@ -122,3 +122,5 @@ The research archive uses the existing prototype catalogue contract. `GET /api/v
 `GET /api/v1/analytics/overview` adds retailer assortment, price freshness, canonical variant comparisons, median released budget bands, affordability comparisons and geographic coverage. Geographic positions belong to public localities. Raw branch coordinates and private demand events are excluded. Existing report snapshots remain readable with defaults for the additional fields.
 
 `GET /api/v1/analytics/export` accepts overview filters and returns UTF-8 CSV with the same business session requirement, release thresholds and rate limit. `GET /api/v1/reports/{report_id}/export` accepts the saved report's owner session or valid recovery key. Both omit withheld values and individual events. Report creation also accepts `category`, `affordability` and `pricing`.
+
+The market assistant accepts `assist: false` for a reviewed evidence response without a provider call. `ai_status` indicates `ready`, `assisted`, `unavailable` or `no_evidence`. Existing callers that omit the flag may request optional enrichment as before. An empty evidence selection returns immediately.

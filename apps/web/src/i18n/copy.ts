@@ -2,7 +2,7 @@ import type { Language } from "@ciclolocal/api-client";
 
 export const siteCopy = {
   title: "CicloLocal · Acceso menstrual",
-  description: "Una demostración de acceso menstrual con datos ficticios, alineada con el ODS 6, meta 6.2.",
+  description: "Busca productos menstruales según tu ubicación, presupuesto y preferencias con CicloLocal.",
   skip: "Ir al contenido",
   navigation: "Principal",
   heroTitle: "Acceso menstrual,",
@@ -44,12 +44,12 @@ export const siteCopy = {
   educationLink: "Productos de higiene menstrual · UNICEF",
   goalLink: "ODS 6, meta 6.2 · Naciones Unidas",
   secondaryGoalLink: "ODS 12, meta 12.5 · Naciones Unidas",
-  footer: "Demostración · ODS 6, meta 6.2",
+  footer: "ODS 6, meta 6.2",
 };
 
 const englishSiteCopy: typeof siteCopy = {
   title: "CicloLocal · Menstrual product access",
-  description: "A fictional menstrual product access demo aligned with SDG 6, Target 6.2.",
+  description: "Find menstrual products based on your location, budget, and preferences with CicloLocal.",
   skip: "Skip to content",
   navigation: "Main navigation",
   heroTitle: "Menstrual product access,",
@@ -91,7 +91,7 @@ const englishSiteCopy: typeof siteCopy = {
   educationLink: "Menstrual hygiene products · UNICEF",
   goalLink: "SDG 6, Target 6.2 · United Nations",
   secondaryGoalLink: "SDG 12, Target 12.5 · United Nations",
-  footer: "Demo · SDG 6, Target 6.2",
+  footer: "SDG 6, Target 6.2",
 };
 
 export const siteCopyFor = (language: Language) => language === "en" ? englishSiteCopy : siteCopy;

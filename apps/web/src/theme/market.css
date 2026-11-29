@@ -85,6 +85,12 @@
 .market-answer { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
 .market-inline { color: var(--accent-hover); text-decoration: underline; font-weight: 650; cursor: pointer; }
 .market-impact { padding-top: var(--space-1); }
+.market-live-note {
+  display: grid; justify-items: start; gap: var(--space-1);
+  padding: var(--space-2); border: 1px solid var(--soft-line); border-radius: var(--control-radius);
+  background: var(--pale);
+}
+.market-live-note p { max-width: 70ch; }
 
 .market-price-panel, .market-map-panel, .market-evidence-section { display: grid; gap: var(--space-2); }
 .market-price-panel > .field { max-width: 38rem; min-width: 0; }

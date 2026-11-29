@@ -4,6 +4,36 @@ import { expect, test } from "@playwright/test";
 const preview = process.env.PLAYWRIGHT_MARKET_DEMO_URL;
 test.skip(!preview, "Point this check at the fictional market demo.");
 
+test("reviewed market answer appears while optional AI is still pending", async ({ page }) => {
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/analytics/assistant", async (route) => {
+    const input = route.request().postDataJSON();
+    const answer = {
+      text: "Reviewed pricing evidence.", basis: "Fictional demonstration, CR",
+      next_action: "Check observation dates.", source_ids: [], sources: [], mode: "reviewed",
+    };
+    if (input.assist === false) {
+      await route.fulfill({ json: { ...answer, ai_status: "ready" } });
+    } else {
+      await pending;
+      await route.fulfill({ json: { ...answer, ai_status: "unavailable" } });
+    }
+  });
+  try {
+    await page.goto(new URL("en/business/", preview).href);
+    await page.getByRole("button", { name: "AI analyst", exact: true }).click();
+    await page.getByLabel("Question about this market").fill("Which retailer had the lowest price?");
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await expect(page.getByText("Reviewed pricing evidence.")).toBeVisible();
+    await expect(page.getByText("Checking for additional AI context…")).toBeVisible();
+    release();
+    await expect(page.getByText("AI context is unavailable.", { exact: false })).toBeVisible();
+  } finally {
+    release();
+  }
+});
+
 test("business users compare prices, change map measures and export a saved report", async ({ page }) => {
   await page.goto(new URL("en/business/", preview).href);
   const navigation = page.getByRole("navigation", { name: "Business workspace" });

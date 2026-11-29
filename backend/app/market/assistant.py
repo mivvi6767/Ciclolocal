@@ -19,7 +19,10 @@ COUNTRIES = {
     "CR": ("costa rica",),
     "PA": ("panama",),
 }
-PRICING = ("cheapest", "lowest", "highest", "mas barato", "menor precio", "precios comparables", "comparable prices")
+PRICING = ("cheapest", "mas barato", "menor precio", "mayor precio", "precios comparables", "comparable prices")
+PRICE_WORDS = ("price", "prices", "precio", "precios")
+PRICE_EXTREMES = ("lowest", "highest", "most expensive", "mas caro", "menor", "mayor")
+HIGHEST = ("highest", "most expensive", "mas caro", "mayor precio")
 PRODUCTS = {
     "reusable_pad": ("reusable pads", "toallas reutilizables"),
     "disposable_pad": ("disposable pads", "toallas desechables"),
@@ -59,8 +62,8 @@ def question_scope(filters, question):
     country = next((id_ for id_, names in COUNTRIES.items() if contains(names, text)), filters.country)
     category = next((id_ for id_, names in PRODUCTS.items() if contains(names, text)), filters.category)
     topic = next((id_ for id_, terms in TOPICS.items() if contains(terms, text)), "demand")
-    if contains(PRICING, text):
-        topic = "pricing"
+    if contains(PRICING, text) or (contains(PRICE_WORDS, text) and contains(PRICE_EXTREMES, text)):
+        topic = "pricing_high" if contains(HIGHEST, text) else "pricing"
     return filters.model_copy(
         update={
             "country": country,
@@ -149,15 +152,19 @@ def reviewed_answers(data, locale):
     group = comparable_group(data)
     pricing = ("No hay precios vigentes del mismo formato en dos comercios."
                if es else "No current prices for the same variant and pack were observed at two retailers.")
-    if group:
-        offer = group.current_offers[0]
-        pricing = (
-            f"Para {group.product.es}, {offer.retailer} tiene el menor precio observado, "
+    def price_answer(highest=False):
+        if not group:
+            return pricing
+        offer = group.current_offers[-1 if highest else 0]
+        extreme = ("mayor" if highest else "menor") if es else ("highest" if highest else "lowest")
+        return (
+            f"Para {group.product.es}, {offer.retailer} tiene el {extreme} precio observado, "
             f"{group.currency} {offer.price:g} por paquete de {group.pack_quantity}."
             if es else
-            f"For {group.product.en}, {offer.retailer} has the lowest observed price, "
+            f"For {group.product.en}, {offer.retailer} has the {extreme} observed price, "
             f"{group.currency} {offer.price:g} per pack of {group.pack_quantity}."
         )
+    price_action = "Comprueba la fecha y los cargos de entrega." if es else "Check observation dates and delivery charges."
     return {
         "demand": (
             demand,
@@ -175,8 +182,8 @@ def reviewed_answers(data, locale):
             if es
             else "Compare equivalent pack sizes in the same currency.",
         ),
-        "pricing": (pricing, "Comprueba la fecha y los cargos de entrega."
-                    if es else "Check observation dates and delivery charges."),
+        "pricing": (price_answer(), price_action),
+        "pricing_high": (price_answer(highest=True), price_action),
         "opportunity": (
             opportunity,
             "Valida la cobertura con organizaciones locales."
@@ -194,19 +201,35 @@ def reviewed_answers(data, locale):
     }, basis
 
 
-async def answer(data, topic, locale, state):
+def has_evidence(data, topic):
+    if topic.startswith("pricing"):
+        return comparable_group(data) is not None
+    if topic == "opportunity":
+        return bool(data.opportunities)
+    if topic == "demand":
+        return data.metrics.requests is not None
+    if topic == "affordability":
+        return data.outcomes is not None
+    return not data.supply_limited
+
+
+async def answer(data, topic, locale, state, *, assist=True):
     answers, basis = reviewed_answers(data, locale)
     related = {
         "opportunity": "supply",
         "affordability": "supply",
         "pricing": "supply",
+        "pricing_high": "supply",
         "demand": "opportunity",
         "supply": "opportunity",
         "sourcing": "supply",
     }
     chosen = topic
     extra = None
-    if state.provider and state.ai_limit.allow():
+    evidence_available = has_evidence(data, topic)
+    ready = evidence_available and state.provider is not None
+    status = "ready" if ready and not assist else "unavailable" if evidence_available else "no_evidence"
+    if ready and assist and state.ai_limit.allow():
         try:
             alternate = related[topic]
             mode = "json_object" if state.settings.ai_structured_output == "json_object" else "prompt_json"
@@ -237,13 +260,14 @@ async def answer(data, topic, locale, state):
                 candidate = Choice.model_validate_json(candidate).id
             if candidate in {topic, alternate}:
                 extra = candidate
+                status = "assisted"
         except (TimeoutError, ValidationError, ProviderError):
             pass
     body, next_action = answers[chosen]
     if extra and extra != chosen:
         body += " " + answers[extra][0]
     sources = data.opportunities[0].sources if topic == "opportunity" and data.opportunities else data.supply
-    if topic == "pricing":
+    if topic.startswith("pricing"):
         group = comparable_group(data)
         ids = {offer.listing_id for offer in group.current_offers} if group else set()
         sources = [row for row in data.supply if row.id in ids]
@@ -254,4 +278,5 @@ async def answer(data, topic, locale, state):
         source_ids=[row.id for row in sources[:5]],
         sources=sources[:5],
         mode="assisted" if extra else "reviewed",
+        ai_status=status,
     )

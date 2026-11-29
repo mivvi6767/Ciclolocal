@@ -501,3 +501,12 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **WHY** Give visitors a short path from understanding the app to using it, with coverage described for the active catalogue mode. Verify both languages and phone and desktop layouts.
 
 - Status DONE. Reused the existing home navigation anchor and added a direct app link after the three steps. Source and coverage wording now reflects the active website mode. Both Next.js builds passed. Chromium verified navigation, both language versions, the expected consumer app links and no horizontal overflow at 390 and 1360 px. Axe reported zero violations in the section and the Impeccable detector returned no findings. Specification deviations: None.
+
+### 2026-11-29T01:48:35-05:00 — Codex — Live dashboard and assistant audit
+
+- Status IN PROGRESS on main at b2e022d.
+- **WHAT** Diagnose the assistant's delayed response and explain empty live demand and product readings. Audit the current public pages and market workspace.
+- **HOW** Compare browser and API behavior in both modes, check Supabase publication counts, and make the reviewed answer independent of Spur timing. Preserve scope protections. Verify status messages, price-question direction and filtering.
+- **WHY** The local live endpoint returned HTTP 200 with no released demand or approved product listings. Its mapped shops are a separate evidence layer. The assistant was waiting for optional model context before displaying a valid answer.
+
+- Status DONE for diagnosis, remediation and local audit. The reviewed answer now arrives independently of optional AI. The live selection returns its evidence limitation promptly and bypasses Spur. Highest-price queries now use the highest eligible observed offer. No publication changes or database migration. Specification deviations: None. See the [site audit](SITE_AUDIT.md) and [test results](TEST_RESULTS.md).

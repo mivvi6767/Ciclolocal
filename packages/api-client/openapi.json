@@ -5546,6 +5546,17 @@
               "assisted"
             ],
             "title": "Mode"
+          },
+          "ai_status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "assisted",
+              "unavailable",
+              "no_evidence"
+            ],
+            "title": "Ai Status",
+            "default": "unavailable"
           }
         },
         "additionalProperties": false,
@@ -6256,6 +6267,11 @@
             "maxLength": 500,
             "minLength": 1,
             "title": "Question"
+          },
+          "assist": {
+            "type": "boolean",
+            "title": "Assist",
+            "default": true
           }
         },
         "additionalProperties": false,

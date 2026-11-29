@@ -1467,6 +1467,12 @@ export interface components {
              * @enum {string}
              */
             mode: "reviewed" | "assisted";
+            /**
+             * Ai Status
+             * @default unavailable
+             * @enum {string}
+             */
+            ai_status: "ready" | "assisted" | "unavailable" | "no_evidence";
         };
         /** MarketFilter */
         MarketFilter: {
@@ -1642,6 +1648,11 @@ export interface components {
             filters: components["schemas"]["MarketFilter"];
             /** Question */
             question: string;
+            /**
+             * Assist
+             * @default true
+             */
+            assist: boolean;
         };
         /** MarketRegion */
         MarketRegion: {
