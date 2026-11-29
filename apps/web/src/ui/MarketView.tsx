@@ -3,7 +3,7 @@ import type { API } from "@ciclolocal/api-client";
 import { marketMode } from "../api/demo";
 import type { Market } from "../features/useMarket";
 import { dashboardTerm, siteCopyFor } from "../i18n/copy";
-import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
+import { countryNames, marketCopy, type MarketTab } from "../i18n/market";
 import { Affordability, BudgetMedian, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
 import { CompetitivePricing, GeographicIntelligence } from "./MarketResearch";
 import { MarketMap } from "./MarketMap";
@@ -13,6 +13,11 @@ import { Badge, Button, Input, Notice, Select, Table } from "./primitives";
 const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
   "disposable_pad", "reusable_pad", "tampon", "menstrual_cup", "menstrual_disc",
   "period_underwear", "pantyliner", "menstrual_kit", "other", "either", "unsure",
+];
+const tabGroups: { en: string; es: string; tabs: MarketTab[] }[] = [
+  { en: "Market evidence", es: "Evidencia de mercado", tabs: ["overview", "demand", "supply", "pricing", "geographic", "economics"] },
+  { en: "Supply planning", es: "Planificación de oferta", tabs: ["wholesale", "opportunities", "sourcing"] },
+  { en: "Analysis and reports", es: "Análisis e informes", tabs: ["analyst", "reports"] },
 ];
 
 function Filters({ model }: { model: Market }) {
@@ -84,13 +89,18 @@ function Assistant({ model, standalone, openMap }: { model: Market; standalone?:
   return <details open={standalone || undefined} className="panel market-assistant">
     <summary>{text.ask}</summary>
     <form className="form" onSubmit={(event) => { event.preventDefault(); void model.ask(question.trim()); }}>
-      <Input label={text.question} value={question} maxLength={500} placeholder={text.askHint}
+      <Input label={text.question} value={question} maxLength={500} aria-describedby="market-question-example"
         onChange={(event) => editQuestion(event.target.value)} required />
+      <p className="meta" id="market-question-example">{text.askHint}</p>
       <Button type="submit" disabled={!question.trim() || !!working}>{working === "ask" ? text.asking : text.send}</Button>
     </form>
     {needsClarification && <p className="market-answer" role="status">{answer.text}</p>}
-    {!working && ((standalone && !answer) || needsClarification) && <div className="actions">
-      {[text.demandPrompt, text.pricesPrompt].map((prompt) =>
+    {!working && ((standalone && !answer) || needsClarification) && <div className="actions market-prompts">
+      {[text.demandPrompt, text.pricesPrompt,
+        model.language === "en" ? "What affordability concerns are documented here?" : "¿Qué barreras de asequibilidad se han documentado aquí?",
+        model.language === "en" ? "What material sourcing options are available?" : "¿Qué opciones de abastecimiento de materiales hay?",
+        model.language === "en" ? "Where could subsidized distribution improve access?" : "¿Dónde ayudaría una distribución subsidiada?",
+      ].map((prompt) =>
         <Button key={prompt} type="button" secondary onClick={() => editQuestion(prompt)}>{prompt}</Button>)}
     </div>}
     {working === "ask" && <p className="meta" role="status">{text.asking}</p>}
@@ -238,20 +248,30 @@ export function MarketView({ model, tab, go, sourcing }: {
   const analytical = tab !== "reports" && (tab !== "sourcing" || filters.mode === "live" || regionalDemo || loading);
   const canExport = ["overview", "demand", "supply", "pricing", "geographic", "opportunities"].includes(tab);
   const reportPurpose = tab === "pricing" ? "pricing" : tab === "demand" && filters.category ? "category"
-    : tab === "demand" ? "affordability" : tab === "overview" || tab === "geographic" ? "overview" : null;
+    : tab === "demand" ? "affordability" : tab === "overview" || tab === "geographic" || tab === "analyst" ? "overview" : null;
   return <main className="shell market-workspace" id="contenido">
     <header className="market-heading">
-      <h1>{text.title}</h1>
+      <div>
+        <h1>{text.title}</h1>
+        <p className="meta">{language === "en" ? "Explore demand, affordability and supply by market."
+          : "Explora la demanda, la asequibilidad y la oferta por mercado."}</p>
+      </div>
       <Badge>{filters.mode === "live" ? data?.research_preview ? text.researchPreview : text.live : text.demo}</Badge>
     </header>
     <div className="market-layout">
       <nav className="market-nav" aria-label={text.navigation}>
-        {marketTabs.map((id) => <button type="button" key={id} aria-current={id === tab ? "page" : undefined}
-          onClick={() => go(id)}>{text[id]}</button>)}
+        {tabGroups.map((group) => <div className="market-nav-group" key={group.en}>
+          <p>{group[language]}</p>
+          {group.tabs.map((id) => <button type="button" key={id} aria-current={id === tab ? "page" : undefined}
+            className={id === "analyst" ? "market-analyst-link" : undefined}
+            onClick={() => go(id)}>{text[id]}</button>)}
+        </div>)}
       </nav>
       <div className="market-content">
         <div className="market-section-head">
           <h2>{text[tab]}</h2>
+          {data && tab === "analyst" && <Button secondary disabled={!!working}
+            onClick={() => void model.save("overview")}>{text.saveOverview}</Button>}
           {data && canExport && <div className="actions">
             <Button secondary disabled={!!working} onClick={() => void model.download()}>{text.exportCsv}</Button>
             {reportPurpose && <Button secondary disabled={!!working}

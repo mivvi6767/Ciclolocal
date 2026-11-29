@@ -31,7 +31,9 @@ const es = {
   packTotal: "Total de un paquete con cargos",
   guide: "Guía de productos", guideIntro: "Pregunta sobre opciones menstruales, cómo usarlas y cómo cuidarlas.",
   privacy: "Evita incluir nombres, direcciones o información médica personal.",
-  starters: ["¿Qué productos menstruales puedo considerar?", "¿Cómo limpio una copa menstrual?", "¿Cómo uso un tampón?"],
+  starters: ["Busca productos menstruales asequibles cerca de mí", "Compara opciones de productos menstruales",
+    "Busca productos menstruales gratuitos o subsidiados", "¿Qué productos menstruales puedo considerar?",
+    "¿Cómo limpio una copa menstrual?", "¿Cómo uso un tampón?"],
   ask: "Tu pregunta", send: "Enviar pregunta", thinking: "Buscando una respuesta…", retry: "Reintentar pregunta",
   reviewed: "Guía revisada", ai: "Selección con IA en vivo", you: "Tú", clear: "Borrar conversación", source: "Fuente",
 };
@@ -66,7 +68,9 @@ const en: typeof es = {
   packTotal: "Total for one pack including fees",
   guide: "Product guide", guideIntro: "Ask about menstrual product options, how to use them and how to take care of them.",
   privacy: "Avoid including names, addresses or personal medical information.",
-  starters: ["What menstrual products could I consider?", "How do I clean a menstrual cup?", "How do I use a tampon?"],
+  starters: ["Find affordable menstrual products near me", "Compare menstrual product options",
+    "Find free or subsidized menstrual products", "What menstrual products could I consider?",
+    "How do I clean a menstrual cup?", "How do I use a tampon?"],
   ask: "Your question", send: "Send question", thinking: "Looking up an answer…", retry: "Retry question",
   reviewed: "Reviewed guidance", ai: "Live AI selection", you: "You", clear: "Clear conversation", source: "Source",
 };

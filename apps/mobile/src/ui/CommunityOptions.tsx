@@ -20,8 +20,10 @@ export function CommunityOptions({ coverage, language }: {
   const en = language === "en";
 
   if (!country) return null;
-  return <Card>
-    <Heading>{en ? "Other ways to find products" : "Otras formas de encontrar productos"}</Heading>
+  return <Card blush>
+    <Heading>{en ? "Free and subsidized products" : "Productos gratuitos y subsidiados"}</Heading>
+    <Body>{en ? "Check community programmes and their pickup or eligibility details for this area."
+      : "Consulta los programas comunitarios, dónde recoger productos y los requisitos de esta zona."}</Body>
     <View style={styles.row}>
       <Button secondary onPress={() => void load("directory")} disabled={!!pending}>
         {en ? "Community programs" : "Programas comunitarios"}

@@ -5,9 +5,19 @@ import { siteCopyFor } from "../i18n/copy";
 import { SiteFrame } from "./SiteFrame";
 import "../theme/app-preview.css";
 
-export function AppPreview({ language }: { language: Language }) {
+export function PhonePreview({ language, className = "" }: { language: Language; className?: string }) {
   const copy = appPreviewCopy(language);
   const app = mobileLink(language);
+  return <figure className={`app-preview-stage ${className}`}>
+    <div className="app-preview-phone">
+      <iframe src={app} title={copy.frameTitle} allow="geolocation" />
+    </div>
+    <figcaption><a href={app} target="_blank" rel="noreferrer">{copy.fullScreen}</a></figcaption>
+  </figure>;
+}
+
+export function AppPreview({ language }: { language: Language }) {
+  const copy = appPreviewCopy(language);
   const demo = marketMode === "demo";
   return <SiteFrame language={language} page="app">
     <main className="shell app-preview" id="contenido">
@@ -16,12 +26,7 @@ export function AppPreview({ language }: { language: Language }) {
         <p>{copy.intro}</p>
         {demo && <span className="badge">{siteCopyFor(language).sample}</span>}
       </header>
-      <figure className="app-preview-stage">
-        <div className="app-preview-phone">
-          <iframe src={app} title={copy.frameTitle} allow="geolocation" />
-        </div>
-        <figcaption><a href={app} target="_blank" rel="noreferrer">{copy.fullScreen}</a></figcaption>
-      </figure>
+      <PhonePreview language={language} />
       <section className="app-preview-walkthrough" aria-labelledby="preview-walkthrough">
         <h2 id="preview-walkthrough">{copy.walkthrough}</h2>
         <ol>

@@ -1,12 +1,22 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { dateLabel, type API, type Language } from "@ciclolocal/api-client";
 import type { GuideModel } from "../features/useGuide";
 import { formatMoney } from "../domain/discovery";
 import { discoveryCopy } from "../i18n/discovery";
 import { tokens as t } from "../theme/tokens";
-import { Body, Button, Card, Heading, Input, Status, styles as common } from "./primitives";
+import { Badge, Body, Button, Card, Heading, Input, Status, styles as common } from "./primitives";
 import { Results } from "./Results";
+
+function GuideEvidence({ language, children }: { language: Language; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return <View style={styles.evidence}>
+    <Button secondary expanded={open} onPress={() => setOpen(!open)}>
+      {language === "en" ? "Supporting source" : "Fuente de la respuesta"}
+    </Button>
+    {open && children}
+  </View>;
+}
 
 export function GuideView({ language, model, onDiscover }: {
   language: Language; model: GuideModel; onDiscover: (category?: API["Listing"]["category"] | null) => void;
@@ -23,8 +33,10 @@ export function GuideView({ language, model, onDiscover }: {
     grounded: null, not_requested: null,
   };
   return <>
-    <Heading primary>{text.guide}</Heading>
-    <Body>{text.guideIntro}</Body>
+    <Card blush>
+      <Heading primary>{text.guide}</Heading>
+      <Body>{text.guideIntro}</Body>
+    </Card>
     {!turns.length && <View style={common.row}>
       {text.starters.map((starter) => <Button key={starter} secondary disabled={busy}
         onPress={() => void send(starter)}>{starter}</Button>)}
@@ -34,8 +46,9 @@ export function GuideView({ language, model, onDiscover }: {
         <Body muted>{text.you}</Body>
         <Body selectable>{turn.question}</Body>
       </View>
-      {turn.answer && <Card>
-        <Body muted>{turn.answer.mode === "assisted" ? text.ai : text.reviewed}</Body>
+      {turn.answer && <Card blush>
+        <Body>{en ? "CicloLocal guide" : "Guía de CicloLocal"}</Body>
+        <Badge>{turn.answer.mode === "assisted" ? text.ai : text.reviewed}</Badge>
         {turn.answer.ai_status === "provider_unavailable" && <Body muted>
           {en ? "AI is currently unavailable. Catalogue search and reviewed guidance are available." : "La IA no está disponible temporalmente. Puedes consultar el catálogo y la orientación revisada."}
         </Body>}
@@ -44,9 +57,11 @@ export function GuideView({ language, model, onDiscover }: {
         {turn.answer.offer_note && <View style={styles.answer}>
           <Heading>{turn.answer.offer_note.title}</Heading>
           <Body>{turn.answer.offer_note.body}</Body>
-          <Button secondary onPress={() => void Linking.openURL(turn.answer!.offer_note!.source.url)}>
-            {text.source + " · " + turn.answer.offer_note.source.title}
-          </Button>
+          <GuideEvidence language={language}>
+            <Button secondary onPress={() => void Linking.openURL(turn.answer!.offer_note!.source.url)}>
+              {text.source + " · " + turn.answer.offer_note.source.title}
+            </Button>
+          </GuideEvidence>
         </View>}
         {turn.answer.recommendations && <Results result={turn.answer.recommendations} language={language} showCommunity={false} />}
         {turn.answer.community_programs?.map((program) => <View key={program.id} style={styles.answer}>
@@ -60,9 +75,9 @@ export function GuideView({ language, model, onDiscover }: {
         {turn.answer.cards.map((card) => <View key={card.title} style={styles.answer}>
           <Heading>{card.title}</Heading>
           <Body selectable>{card.body}</Body>
-          <View style={common.row}>
+          <GuideEvidence language={language}>
             <Button secondary onPress={() => void Linking.openURL(card.source.url)}>{text.source + " · " + card.source.title}</Button>
-          </View>
+          </GuideEvidence>
         </View>)}
         {!!turn.answer.catalogue_examples?.length && <View style={styles.answer}>
           <Heading>{language === "en" ? "Prototype catalogue examples" : "Ejemplos del catálogo piloto"}</Heading>
@@ -111,7 +126,9 @@ const styles = StyleSheet.create({
   turn: { gap: t.space.sm },
   question: {
     alignSelf: "flex-end", padding: t.space.md, gap: t.space.tiny,
-    borderRadius: t.radius.control, backgroundColor: t.color.pale, maxWidth: "90%",
+    borderRadius: t.radius.panel, backgroundColor: t.color.paper, maxWidth: "90%",
+    borderWidth: 1, borderColor: t.color.softLine,
   },
   answer: { gap: t.space.xs },
+  evidence: { gap: t.space.xs, alignItems: "flex-start" },
 });

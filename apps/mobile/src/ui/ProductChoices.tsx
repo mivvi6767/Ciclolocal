@@ -43,13 +43,13 @@ export function ProductChoices({ language, selected, onChange, disabled }: {
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: t.space.xs },
   choice: {
-    flexDirection: "row", alignItems: "center", gap: t.space.xs, padding: t.space.sm,
-    minHeight: t.layout.tap, borderWidth: 2, borderRadius: t.radius.control,
+    flexDirection: "row", alignItems: "center", gap: t.space.xs, padding: t.space.xs,
+    minHeight: 58, borderWidth: 1, borderRadius: t.radius.control,
     borderColor: t.color.line, backgroundColor: t.color.paper,
   },
   half: { flexBasis: "48%" },
   third: { flexBasis: "32%" },
-  selected: { borderColor: t.color.accent, backgroundColor: t.color.pale },
+  selected: { borderColor: t.color.accent, borderWidth: 2, backgroundColor: t.color.pale },
   focused: { borderColor: t.color.focus },
   disabled: { opacity: 0.68 },
   name: { color: t.color.ink, fontSize: t.text.small, fontWeight: "600", lineHeight: 21, flex: 1 },

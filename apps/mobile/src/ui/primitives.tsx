@@ -52,8 +52,8 @@ export function ChoiceGroup<T extends string>({ label, value, options, onChange,
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+export function Card({ children, blush = false }: { children: ReactNode; blush?: boolean }) {
+  return <View style={[styles.card, blush && styles.blush]}>{children}</View>;
 }
 
 export function Badge({ children }: { children: string }) {
@@ -93,7 +93,7 @@ export const styles = StyleSheet.create({
   ink: { color: t.color.ink },
   disabled: { opacity: 0.68 },
   focused: { borderColor: t.color.focus },
-  pressed: { opacity: 0.82 },
+  pressed: { opacity: 0.88 },
   input: {
     borderColor: t.color.line, borderWidth: 2, borderRadius: t.radius.control, minHeight: t.layout.tap,
     paddingHorizontal: t.space.sm, paddingVertical: t.space.xs, fontSize: t.text.body, color: t.color.ink,
@@ -103,9 +103,10 @@ export const styles = StyleSheet.create({
   field: { gap: t.space.tiny, flexGrow: 1 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: t.space.xs },
   card: {
-    padding: t.space.lg, gap: t.space.md, backgroundColor: t.color.paper,
-    borderWidth: 1, borderColor: t.color.line, borderRadius: t.radius.panel,
+    padding: t.space.md, gap: t.space.md, backgroundColor: t.color.paper,
+    borderWidth: 1, borderColor: t.color.softLine, borderRadius: t.radius.panel,
   },
+  blush: { backgroundColor: t.color.pale },
   badge: {
     alignSelf: "flex-start", color: t.color.accent, backgroundColor: t.color.pale,
     paddingVertical: t.space.tiny, paddingHorizontal: t.space.xs, borderRadius: t.radius.control,

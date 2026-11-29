@@ -19,30 +19,54 @@ export function Metrics({ data, language }: { data: API["MarketOverview"]; langu
   const keys = ["requests", "suitable", "without_suitable", "match_rate", "listings", "distinct_products",
     "retailers", "retailer_locations", "participating_localities", "verified_stock_listings", "current_prices", "dated_prices"] as const;
   const format = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
-  return <dl className="market-kpis">
-    {keys.map((key) => <div className="market-kpi" key={key}>
-      <dt>{text[key]}</dt>
-      <dd>{data.metrics[key] == null ? <span className="kpi-missing">{text.unknown}</span>
-        : format.format(data.metrics[key]) + (key === "match_rate" ? "%" : "")}</dd>
-    </div>)}
-  </dl>;
+  const available = keys.filter((key) => data.metrics[key] != null);
+  const missing = keys.filter((key) => data.metrics[key] == null);
+  return <>
+    {!!available.length && <dl className="market-kpis">
+      {available.map((key) => <div className="market-kpi" key={key}>
+        <dt>{text[key]}</dt>
+        <dd>{format.format(data.metrics[key]!) + (key === "match_rate" ? "%" : "")}</dd>
+      </div>)}
+    </dl>}
+    {!!missing.length && <details className="market-details market-missing">
+      <summary>{language === "en" ? "Metrics unavailable for this selection" : "Indicadores sin datos para esta selección"}</summary>
+      <ul>{missing.map((key) => <li key={key}>{text[key]}</li>)}</ul>
+    </details>}
+  </>;
 }
 
-export function Chart({ title, rows, language }: {
-  title: string; rows: Array<{ id: string; label: string; requests: number }>; language: Language;
+export function Chart({ title, rows, language, trend = false }: {
+  title: string; rows: Array<{ id: string; label: string; requests: number; month?: string }>; language: Language; trend?: boolean;
 }) {
   const text = marketCopy(language);
   const total = new Intl.NumberFormat(language);
   const peak = Math.max(1, ...rows.map((row) => row.requests));
+  const months = trend ? rows.map(({ month }) => {
+    const [year, part] = month!.split("-").map(Number);
+    return year * 12 + part;
+  }) : [];
+  const span = (months.at(-1) ?? 0) - (months[0] ?? 0);
+  const points = trend && rows.map(({ requests }, index) => [
+    span ? 12 + 264 * (months[index] - months[0]) / span : 144, 88 - 76 * requests / peak,
+  ]);
   return <section className="panel market-chart">
     <h3>{title}</h3>
     {!rows.length ? <p className="meta">{text.chartEmpty}</p> : <>
-      <ul className="market-bars">
+      {points ? <div className="market-trend">
+        <svg viewBox="0 0 288 100" aria-hidden="true" focusable="false">
+          <path d="M12 88H276 M12 50H276 M12 12H276" className="market-gridlines" />
+          <path className="market-series" d={points.map(([x, y], index) =>
+            `${months[index] - months[index - 1] === 1 ? "L" : "M"}${x} ${y}`).join(" ")} />
+          {points.map(([x, y], index) => <circle key={rows[index].id} cx={x} cy={y} r="2.5" />)}
+        </svg>
+        <p className="meta">{rows[0].label} · {total.format(rows[0].requests)}
+          {rows.length > 1 && <> / {rows.at(-1)!.label} · {total.format(rows.at(-1)!.requests)}</>}</p>
+      </div> : <ul className="market-bars">
         {rows.map((row) => <li key={row.id}>
           <span>{row.label}</span><strong>{total.format(row.requests)}</strong>
           <div className="market-bar" aria-hidden="true"><span style={{ width: (100 * row.requests / peak) + "%" }} /></div>
         </li>)}
-      </ul>
+      </ul>}
       <details className="market-details">
         <summary>{text.table}</summary>
         <Table label={title} headers={[title, text.visualLabel]}>
@@ -63,8 +87,8 @@ export function DemandCharts({ data, language, compact = false }: {
       : text[id as NonNullable<API["Recommendations"]["discovery_outcome"]>],
   })) : [];
   return <div className="market-columns">
-    <Chart language={language} title={text.trends}
-      rows={data.trends.map((row) => ({ ...row, label: monthLabel(row.label, language) }))} />
+    <Chart language={language} title={text.trends} trend
+      rows={data.trends.map((row) => ({ ...row, month: row.label, label: monthLabel(row.label, language) }))} />
     <Chart language={language} title={text.categories}
       rows={data.categories.map((row) => ({ ...row, label: dashboardTerm(language, row.label) }))} />
     {!compact && <>

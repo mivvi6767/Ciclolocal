@@ -26,7 +26,7 @@ test("live consumer search, grounded guide and saved plan", async ({ page }, inf
   await page.reload();
   await expect(page.getByRole("heading", { name: "Plan saved" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Product guide", exact: true }).click();
+  await page.getByRole("button", { name: /^(AI Guide|Product guide)$/ }).click();
   await page.getByRole("textbox", { name: "Your question" }).fill(
     "Where can I find reusable pads near Liberia with 10000 colones?",
   );
@@ -50,7 +50,7 @@ test("live consumer search, grounded guide and saved plan", async ({ page }, inf
   if (strictAI) expect(reply.ai_status).toBe("assisted");
 
   await page.goto(new URL("?lang=es", mobile).href);
-  await page.getByRole("button", { name: "Catálogo", exact: true }).click();
+  await page.getByRole("button", { name: /^(Explorar|Catálogo)$/ }).click();
   await page.getByRole("combobox", { name: "País", exact: true }).selectOption("BZ");
   const belize = page.waitForResponse((r) => r.url().includes("/products?") && r.url().includes("country=BZ"));
   await page.getByRole("button", { name: "Buscar en el catálogo" }).click();

@@ -168,9 +168,11 @@ export function ProductCard({ product, language, options = [], onePack, display,
     item.distance_km != null ? formatDistance(item.distance_km, language) : null].filter(Boolean).join(" · ");
   return <Card>
     <Heading level={3}>{product.representative.name[language]}</Heading>
-    <Body muted>{label(language, item.category)}{item.pack_quantity ? " · " + item.pack_quantity + " " + label(language, "unit_" + (item.unit_kind ?? "unknown")) : ""}</Body>
-    <Body>{copy(language).pack} · {pack}{item.pack_quantity && item.pack_quantity > 1 && unitAmount != null ? " · " + money(unitAmount) + " " + catalogue.unit : ""}</Body>
-    {item.retailer_name && <Body>{item.retailer_name}</Body>}
+    <View style={styles.offerOverview}>
+      <Body muted>{label(language, item.category)}{item.pack_quantity ? " · " + item.pack_quantity + " " + label(language, "unit_" + (item.unit_kind ?? "unknown")) : ""}</Body>
+      <Body>{copy(language).pack} · {pack}{item.pack_quantity && item.pack_quantity > 1 && unitAmount != null ? " · " + money(unitAmount) + " " + catalogue.unit : ""}</Body>
+      {item.retailer_name && <Body>{item.retailer_name}</Body>}
+    </View>
     {online ? <Body muted>{en ? "Online offer · local stock unknown" : "Oferta en línea · existencias locales desconocidas"}</Body>
       : access && <Body muted>{access}</Body>}
     {currentOption?.stock_status && !online && <Body muted>{label(language, currentOption.stock_status)}</Body>}
@@ -235,6 +237,7 @@ export function Results({ result, language, showCommunity = true }: {
 const styles = StyleSheet.create({
   results: { gap: t.space.lg },
   group: { gap: t.space.sm },
+  offerOverview: { gap: t.space.tiny, padding: t.space.sm, borderRadius: t.radius.control, backgroundColor: t.color.alternate },
   offer: { gap: t.space.sm, borderTopWidth: 1, borderTopColor: t.color.line, paddingTop: t.space.sm },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: t.space.xs },
   facts: { flexDirection: "row", flexWrap: "wrap", gap: t.space.sm, borderTopWidth: 1,

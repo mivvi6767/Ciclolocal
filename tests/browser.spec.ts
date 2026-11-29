@@ -38,7 +38,7 @@ test("phone consumer workflow, persistence, voluntary consent and fresh-device r
   const second = await browser.newContext(devices["iPhone 13"]);
   const fresh = await second.newPage();
   await fresh.goto(mobile);
-  await fresh.getByRole("button", { name: "Mi plan", exact: true }).click();
+  await fresh.getByRole("button", { name: "Guardado", exact: true }).click();
   await fresh.getByRole("textbox", { name: "ID del plan", exact: true }).fill(id);
   await fresh.getByLabel("Clave de acceso", { exact: true }).fill(key);
   await fresh.getByRole("button", { name: "Abrir plan", exact: true }).click();
@@ -68,13 +68,16 @@ test("no match and a failed save retains the draft", async ({ page }) => {
 
 test("business report, eligible sourcing and plan recovery after reload", async ({ page, browser }) => {
   await page.goto(web);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Acceso menstrual/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Dignidad, acceso/);
   await expect(page.getByRole("link", { name: "Abrir la app" }).first()).toHaveAttribute("href", new URL("app/", web).pathname);
   await page.goto(dashboard);
   await page.getByRole("button", { name: "Abastecimiento", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Escenarios de abastecimiento" })).toBeVisible();
-  await page.getByLabel("Localidad", { exact: true }).selectOption("sample-santa-cruz");
-  await page.getByLabel("Categoría", { exact: true }).selectOption("disposable_pad");
+  const sampleLots = page.getByText("Comparar lotes ficticios", { exact: true });
+  const sourcing = page.getByRole("heading", { name: "Escenarios de abastecimiento" }).locator("xpath=ancestor::section[1]");
+  await expect(sampleLots.or(sourcing)).toBeVisible();
+  if (await sampleLots.isVisible()) await sampleLots.click();
+  await sourcing.getByLabel("Localidad", { exact: true }).selectOption("sample-santa-cruz");
+  await sourcing.getByLabel("Categoría", { exact: true }).selectOption("disposable_pad");
   await page.getByRole("button", { name: "Explorar lotes" }).click();
   await page.getByLabel("Presupuesto en CRC (opcional)").fill("12000");
   await page.getByRole("button", { name: "Comparar materiales" }).click();
@@ -108,7 +111,9 @@ test("homepage switches languages and opens the interactive app preview", async 
   await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(page).toHaveURL(englishHome);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Menstrual product access/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dignity, access and choice.");
+  await expect(page.frameLocator('iframe[title="Interactive CicloLocal consumer app"]')
+    .getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How the app works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Our commitment to menstrual dignity" })).toBeVisible();
   await expect(page.getByRole("link", { name: /SDG 6, Target 6.2 · United Nations/ }))
@@ -124,7 +129,8 @@ test("homepage switches languages and opens the interactive app preview", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.frameLocator('iframe[title="Interactive CicloLocal consumer app"]')
     .getByRole("heading", { name: "Find menstrual products", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the app in a new tab" })).toHaveAttribute("href", new URL("?lang=en", mobile).href);
+  const standalone = await page.getByRole("link", { name: "Open the app in a new tab" }).getAttribute("href");
+  expect(new URL(standalone!, web).href).toBe(new URL("?lang=en", mobile).href);
   await expect(page.getByRole("link", { name: "App Store", exact: true })).toHaveAttribute("href", "#download-status");
   await expect(page.getByRole("link", { name: "Google Play", exact: true })).toHaveAttribute("href", "#download-status");
   await expect(page.getByText("Store links are placeholders for this presentation.")).toBeVisible();
@@ -164,8 +170,12 @@ test("business dashboard switches languages and reopens the same saved proposal"
   await page.getByRole("button", { name: "Reopen proposal", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Enter the proposal ID and access key.");
   await page.getByRole("button", { name: "Material sourcing", exact: true }).click();
-  await page.getByLabel("Locality", { exact: true }).selectOption("sample-santa-cruz");
-  await page.getByLabel("Category", { exact: true }).selectOption("disposable_pad");
+  const sampleLots = page.getByText("Compare sample material lots", { exact: true });
+  const sourcing = page.getByRole("heading", { name: "Sourcing scenarios" }).locator("xpath=ancestor::section[1]");
+  await expect(sampleLots.or(sourcing)).toBeVisible();
+  if (await sampleLots.isVisible()) await sampleLots.click();
+  await sourcing.getByLabel("Locality", { exact: true }).selectOption("sample-santa-cruz");
+  await sourcing.getByLabel("Category", { exact: true }).selectOption("disposable_pad");
   await page.getByRole("button", { name: "Explore lots", exact: true }).click();
   await page.getByLabel("Budget in CRC (optional)").fill("12000");
   const request = page.waitForRequest((candidate) => candidate.url().endsWith("/api/v1/sourcing"));
@@ -204,10 +214,10 @@ test("market filters isolate demo and live data, assistant explains evidence and
   await expect(country.locator("option")).toHaveCount(7);
   await expect(page.getByText("Fictional baseline", { exact: true })).toBeVisible();
   await country.selectOption("GT");
-  await expect(page.getByText("Limited catalogue coverage.", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Locality", { exact: true }).locator("option")).toHaveText(["All localities", "Guatemala"]);
+  await expect(page.getByText(/Reporting period · Guatemala ·/)).toBeVisible();
+  await expect(page.getByLabel("Locality", { exact: true }).locator("option").first()).toHaveText("All localities");
   await mode.selectOption("live");
-  await expect(page.getByText("Insufficient observed demand data.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/No released live demand for this selection/)).toBeVisible();
   await expect(page.getByText("Fictional baseline", { exact: true })).toHaveCount(0);
   await mode.selectOption("demo");
   await country.selectOption("CR");
@@ -235,7 +245,7 @@ test("market filters isolate demo and live data, assistant explains evidence and
 
 test("guide-assisted discovery uses the recommendation and consent paths", async ({ page }) => {
   await page.goto(new URL("?lang=en", mobile).href);
-  await page.getByRole("button", { name: "Product guide", exact: true }).click();
+  await page.getByRole("button", { name: "AI Guide", exact: true }).click();
   await page.getByRole("textbox", { name: "Your question", exact: true }).fill("How do I use a tampon?");
   await page.getByRole("button", { name: "Send question", exact: true }).click();
   await page.getByRole("button", { name: "Find this type of product", exact: true }).click();
@@ -256,7 +266,7 @@ test("phone catalogue compares like units and starts a category-specific access 
   try {
     const page = await context.newPage();
     await page.goto(mobile);
-    await page.getByRole("button", { name: "Catálogo", exact: true }).click();
+    await page.getByRole("button", { name: "Explorar", exact: true }).click();
     await page.getByRole("textbox", { name: "Buscar por producto o marca" }).fill("toallas de dia");
     await page.getByRole("combobox", { name: "Ciudad o localidad" }).fill("Tamarindo");
     await page.getByRole("option", { name: /^Tamarindo, Guanacaste/ }).click();
@@ -404,7 +414,7 @@ test("phone product guide answers typed questions and follow-ups without an AI k
   try {
     const page = await context.newPage();
     await page.goto(mobile);
-    await page.getByRole("button", { name: "Guía de productos", exact: true }).click();
+    await page.getByRole("button", { name: "Guía IA", exact: true }).click();
     const question = page.getByRole("textbox", { name: "Tu pregunta" });
     const send = page.getByRole("button", { name: "Enviar pregunta" });
     await question.fill("¿Cómo limpio una copa menstrual?");
@@ -418,7 +428,7 @@ test("phone product guide answers typed questions and follow-ups without an AI k
     const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(audit.violations.map((item) => item.id)).toEqual([]);
     await page.reload();
-    await page.getByRole("button", { name: "Guía de productos", exact: true }).click();
+    await page.getByRole("button", { name: "Guía IA", exact: true }).click();
     await expect(page.getByRole("heading", { name: /Limpiar.*copa/i })).toHaveCount(0);
   } finally {
     await context.close();
@@ -429,14 +439,21 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }])
   test("keyboard, contrast, labels and layout at " + size.width + "px", async ({ page }, info) => {
     await page.setViewportSize(size);
     for (const [name, url, heading] of [
-      ["site", web, "Acceso menstrual"],
-      ["site-english", englishHome, "Menstrual product access"],
+      ["site", web, "Dignidad, acceso"],
+      ["site-english", englishHome, "Dignity, access"],
       ["business", dashboard, "Inteligencia de mercado"],
       ["business-english", englishDashboard, "Market intelligence"],
-      ["consumer", mobile, "Encuentra productos menstruales"],
+      ["consumer", new URL("?lang=es", mobile).href, "Tu ciclo. Tus decisiones."],
     ]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1, name: new RegExp(heading) })).toBeVisible();
+      if (name === "site" && size.width === 390) {
+        const menu = page.getByText("Menú", { exact: true });
+        await menu.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByRole("link", { name: "Alianzas", exact: true })).toBeVisible();
+        await page.keyboard.press("Enter");
+      }
       if (name === "business") await expect(page.getByText("Solicitudes registradas", { exact: true })).toBeVisible();
       if (name === "business-english") await expect(page.getByText("Recorded requests", { exact: true })).toBeVisible();
       if (name === "business-english" && size.width === 390) {

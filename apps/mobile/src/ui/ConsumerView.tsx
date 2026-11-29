@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
 import { currency } from "@ciclolocal/api-client";
 import { liveBuild, siteLink } from "../api/demo";
 import { countryCurrency, countryName, defaultBudget, formatMoney, localityName } from "../domain/discovery";
@@ -26,21 +27,26 @@ export function ConsumerView({ model }: { model: Consumer }) {
   const text = copy(language);
   const scroll = useRef<ScrollView>(null);
   useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [view]);
+  const [focusedTab, setFocusedTab] = useState<string | null>(null);
+  const spanish = language === "es";
+  const tabs = [
+    { id: "search", label: spanish ? "Inicio" : "Home", icon: "home" },
+    { id: "catalogue", label: spanish ? "Explorar" : "Explore", icon: "search" },
+    { id: "guide", label: spanish ? "Guía IA" : "AI Guide", icon: "message-circle" },
+    { id: "plan", label: spanish ? "Guardado" : "Saved", icon: "bookmark" },
+  ] as const;
   return (
-    <ScrollView ref={scroll} style={styles.screen} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <View style={styles.screen}>
       <StatusBar barStyle="dark-content" />
+      <View style={styles.headerSurface}>
       <View style={styles.header}>
-        <Text style={styles.brand}>CicloLocal</Text>
+        <Text style={styles.brand}>CicloLocal<Text style={styles.brandDot}>.</Text></Text>
         <Button secondary disabled={!!busy} onPress={() => model.setLanguage(language === "es" ? "en" : "es")}>
           {language === "es" ? "English" : "Español"}
         </Button>
       </View>
-      <View style={common.row}>
-        <Button selected={view === "search"} disabled={!!busy} onPress={() => model.changeView("search")}>{text.search}</Button>
-        <Button selected={view === "catalogue"} disabled={!!busy} onPress={() => model.changeView("catalogue")}>{catalogueCopy(language).title}</Button>
-        <Button selected={view === "guide"} disabled={!!busy} onPress={() => model.changeView("guide")}>{discoveryCopy(language).guide}</Button>
-        <Button selected={view === "plan"} disabled={!!busy} onPress={() => model.changeView("plan")}>{text.plan}</Button>
       </View>
+      <ScrollView ref={scroll} style={styles.screen} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {error && view === "plan" && <Status kind="error">{error}</Status>}
       {notice && <Status>{notice}</Status>}
       {view === "search" && <Search model={model} />}
@@ -62,7 +68,24 @@ export function ConsumerView({ model }: { model: Consumer }) {
           </View>
         </Card>}
       </View>
-    </ScrollView>
+      </ScrollView>
+      <View style={styles.dockSurface}>
+        <View style={styles.dock}>
+          {tabs.map((tab) => {
+            const active = tab.id === view;
+            return <Pressable key={tab.id} accessibilityRole="button" accessibilityLabel={tab.label}
+              accessibilityState={{ selected: active, disabled: !!busy }} aria-pressed={active} disabled={!!busy}
+              onFocus={() => setFocusedTab(tab.id)} onBlur={() => setFocusedTab(null)}
+              onPress={() => model.changeView(tab.id)} style={[
+                styles.dockTab, active && styles.dockActive, focusedTab === tab.id && styles.dockFocused,
+              ]}>
+              <Feather name={tab.icon} size={19} color={active ? t.color.accent : t.color.muted} accessible={false} />
+              <Text style={[styles.dockText, active && styles.dockTextActive]}>{tab.label}</Text>
+            </Pressable>;
+          })}
+        </View>
+      </View>
+    </View>
   );
 }
 
@@ -77,12 +100,13 @@ function Search({ model }: { model: Consumer }) {
   }
   return <>
     <View style={styles.lead}>
-      <Heading primary>{text.title}</Heading>
+      <Heading primary>{language === "en" ? "Your cycle. Your choices." : "Tu ciclo. Tus decisiones."}</Heading>
       <Body>{text.intro}</Body>
       {live ? <Body muted>{language === "en" ? "Compare published offers and check their sources."
         : "Compara ofertas publicadas y consulta sus fuentes."}</Body>
         : <View style={styles.context}><Badge>{text.demo}</Badge><Body muted>{text.sampleIntro}</Body></View>}
     </View>
+    <Heading>{text.title}</Heading>
     <Card>
       <Heading>{discovery.where}</Heading>
       <AreaFields language={language} live={live} value={draft.area} disabled={!!busy}
@@ -193,12 +217,23 @@ function Saved({ model }: { model: Consumer }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: t.color.background },
   container: {
-    alignSelf: "center", width: "100%", maxWidth: t.layout.content, gap: t.space.lg,
-    paddingHorizontal: t.space.md, paddingTop: t.space.lg, paddingBottom: t.space.xxl,
+    alignSelf: "center", width: "100%", maxWidth: t.layout.content, gap: t.space.md,
+    paddingHorizontal: t.space.md, paddingTop: t.space.md, paddingBottom: t.space.lg,
   },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: t.space.xs },
-  brand: { color: t.color.accent, fontWeight: "800", fontSize: t.text.heading },
-  lead: { gap: t.space.sm },
+  headerSurface: { backgroundColor: t.color.alternate, borderBottomWidth: 1, borderBottomColor: t.color.softLine },
+  header: { alignSelf: "center", width: "100%", maxWidth: t.layout.content, padding: t.space.sm,
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: t.space.xs },
+  brand: { color: t.color.ink, fontWeight: "800", fontSize: t.text.heading },
+  brandDot: { color: t.color.accent },
+  lead: { gap: t.space.sm, backgroundColor: t.color.pale, borderRadius: t.radius.panel, padding: t.space.md },
   context: { gap: t.space.xs },
   footer: { gap: t.space.sm, alignItems: "flex-start", marginTop: t.space.md },
+  dockSurface: { backgroundColor: t.color.paper, borderTopWidth: 1, borderTopColor: t.color.softLine },
+  dock: { alignSelf: "center", width: "100%", maxWidth: t.layout.content, flexDirection: "row", padding: t.space.tiny, gap: t.space.tiny },
+  dockTab: { alignItems: "center", justifyContent: "center", gap: t.space.tiny, flex: 1, minHeight: t.layout.tap,
+    borderWidth: 2, borderColor: "transparent", borderRadius: t.radius.control, paddingVertical: t.space.tiny },
+  dockActive: { backgroundColor: t.color.pale },
+  dockFocused: { borderColor: t.color.focus },
+  dockText: { color: t.color.muted, fontWeight: "600", fontSize: 12, textAlign: "center" },
+  dockTextActive: { color: t.color.accent },
 });

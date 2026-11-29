@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import type { API, Language } from "@ciclolocal/api-client";
-import { websiteApi } from "../api/demo";
+import { marketMode, websiteApi } from "../api/demo";
 import { partnerCopy } from "../i18n/partners";
 import { countryNames } from "../i18n/market";
 import { Button, Input, Notice, Select } from "../ui/primitives";
@@ -42,6 +42,7 @@ export function PartnerInquiry({ language }: { language: Language }) {
 
   return <form id="partner-inquiry" className="form partner-form" onSubmit={(event) => void submit(event)}>
     <h2>{text.form}</h2>
+    {marketMode === "demo" && <p className="meta">{text.demoForm}</p>}
     {state === "sent" ? <Notice>{text.received}</Notice> : <>
       <fieldset disabled={state === "sending"} className="form">
         <div className="field-grid">
