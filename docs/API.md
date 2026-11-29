@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.13.0
+# CicloLocal API v1 · contract 1.14.0
 
 ## Canonical grouping and guided search
 
@@ -109,7 +109,7 @@ Recommendations add `discovery_outcome` alongside the legacy outcome. Consumer p
 
 `GET /analytics/overview` returns the applied filters and scope, disjoint released counts, outcome and budget partitions, supply observations and ranked opportunities. Month bounds are inclusive `YYYY-MM` values. Totals describe released records. Unsupported or withheld metrics are null. The mode parameter selects one data source. A missing live feed remains empty.
 
-The assistant classifies a question up to 500 characters and returns reviewed text, basis, suggested action and sources. A configured provider can choose from allowed summaries. Provider failure keeps the reviewed answer. The route has a per-process request allowance and may return 429. Private demand signals and consumer text are unavailable to the assistant.
+The assistant classifies a question up to 500 characters and returns text, basis, suggested action and sources. With eligible evidence, the configured provider can write an answer under the market analyst skill. Provider failure keeps the reviewed answer. The route has a per-process request allowance and may return 429. Private demand signals and consumer text are unavailable to the assistant.
 
 Report creation is idempotent under the existing session and client request ID rules. Report snapshots include the server-applied filters and computed evidence. Other sessions cannot list or read a report through its ID alone. The separate production-plan endpoints preserve existing sourcing keys.
 
@@ -131,7 +131,7 @@ The market assistant accepts `assist: false` for a reviewed evidence response wi
 
 The country selector scopes research. Locality, product category and monthly filters continue to scope observed retail and released consumer evidence. Research uses the published reference periods. The array is empty in the fictional demo and in the absence of eligible live sources. Noncommercial entries require `MARKET_NONCOMMERCIAL_RESEARCH=true` and are excluded from saved snapshots, CSV and AI provider prompts. Existing report snapshots can omit the new array.
 
-`POST /api/v1/analytics/assistant` adds `research_sources` alongside the existing dated supply references. Published figures and programme leads remain distinguishable from recorded consumer demand. The provider can select only eligible server-reviewed evidence. The same deterministic research and links are available when AI assistance is disabled or unavailable. [Regional coverage](REGIONAL_MARKET_RESEARCH.md)
+`POST /api/v1/analytics/assistant` adds `research_sources` alongside the existing dated supply references. Published figures and programme leads remain distinguishable from recorded consumer demand. The same deterministic research and links are available when AI assistance is disabled or unavailable. [Regional coverage](REGIONAL_MARKET_RESEARCH.md)
 
 ## Demo readiness in 1.11.0
 
@@ -146,3 +146,9 @@ Set `MARKET_REGIONAL_DEMO=true` on the dedicated demo API to populate the existi
 ## Market analyst evidence in 1.13.0
 
 Demand answers include `demand_sources`, the leading threshold-qualified product categories and their released request counts. Where visible, the analyst uses the reported above-budget count to suggest a local price check. Offer citations are limited to supply, comparable pricing and explicit opportunity questions. If the provider selects a second reviewed observation, `related_text` carries it separately from the primary answer and action.
+
+## Market analyst completions in 1.14.0
+
+On `assist: true`, FastAPI sends the market analyst skill, classified question intent, language, reporting scope and eligible facts to the configured Chat Completions endpoint. The request has an eighteen-second ceiling subject to server configuration and an output cap of 700 tokens subject to the configured limit. The model writes the explanation and action using fact keys. FastAPI resolves the keys, rejects unknown keys and direct numerical claims, and attaches dashboard evidence. `ai_status: "assisted"` indicates an accepted draft. Failure leaves the reviewed answer. `related_text` remains in the response contract and defaults to null.
+
+`ai_usage` is nullable. After a provider response its nullable fields contain the returned `model`, `completion_id`, `input_tokens`, `output_tokens` and `total_tokens`, when present. A rejected draft can still have usage. `assist: false` makes no provider request and returns no usage. The fields reflect the completion response. Provider billing and account history are managed by the provider.

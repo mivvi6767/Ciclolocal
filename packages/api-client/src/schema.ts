@@ -1451,6 +1451,19 @@ export interface components {
              */
             snapshot_at: string;
         };
+        /** MarketAIUsage */
+        MarketAIUsage: {
+            /** Model */
+            model?: string | null;
+            /** Input Tokens */
+            input_tokens?: number | null;
+            /** Output Tokens */
+            output_tokens?: number | null;
+            /** Total Tokens */
+            total_tokens?: number | null;
+            /** Completion Id */
+            completion_id?: string | null;
+        };
         /** MarketAnswer */
         MarketAnswer: {
             /** Text */
@@ -1480,6 +1493,7 @@ export interface components {
             demand_sources?: components["schemas"]["MarketDemandEvidence"][];
             /** Related Text */
             related_text?: string | null;
+            ai_usage?: components["schemas"]["MarketAIUsage"] | null;
         };
         /** MarketDemandEvidence */
         MarketDemandEvidence: {

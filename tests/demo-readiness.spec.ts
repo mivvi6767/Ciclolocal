@@ -98,10 +98,10 @@ test("77 country views, live research analyst and report recovery", async ({ pag
   expect(reply.research_sources.every((row: {country: string}) => row.country === "BZ")).toBe(true);
   console.log("Market analyst", result.headers()["x-request-id"], reply.ai_status, Date.now() - started, "ms");
   if (reply.ai_status === "assisted") {
-    await expect(page.getByText("AI-assisted evidence selection", { exact: true })).toBeVisible();
+    await expect(page.getByText("AI-written answer", { exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("recorded-business-ai.png") });
   } else {
-    await expect(page.getByText(/AI context is unavailable/)).toBeVisible();
+    await expect(page.getByText(/AI answer unavailable/)).toBeVisible();
   }
   if (strictAI) expect(reply.ai_status).toBe("assisted");
   await nav.getByRole("button", { name: "Overview", exact: true }).click();

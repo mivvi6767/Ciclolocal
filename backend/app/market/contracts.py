@@ -291,6 +291,14 @@ class MarketDemandEvidence(Contract):
     requests: PublicCount
 
 
+class MarketAIUsage(Contract):
+    model: str | None = Field(None, max_length=120)
+    input_tokens: Count | None = None
+    output_tokens: Count | None = None
+    total_tokens: Count | None = None
+    completion_id: str | None = Field(None, max_length=200)
+
+
 class MarketAnswer(Contract):
     text: str
     basis: str
@@ -302,6 +310,7 @@ class MarketAnswer(Contract):
     research_sources: list[MarketResearch] = Field(default_factory=list)
     demand_sources: list[MarketDemandEvidence] = Field(default_factory=list)
     related_text: str | None = None
+    ai_usage: MarketAIUsage | None = None
 
 
 ReportPurpose = Literal["opportunity", "distribution", "overview", "category", "affordability", "pricing"]

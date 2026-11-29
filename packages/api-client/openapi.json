@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.13.0"
+    "version": "1.14.0"
   },
   "paths": {
     "/health": {
@@ -5521,6 +5521,73 @@
         ],
         "title": "MappedPlace"
       },
+      "MarketAIUsage": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "total_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Tokens"
+          },
+          "completion_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MarketAIUsage"
+      },
       "MarketAnswer": {
         "properties": {
           "text": {
@@ -5592,6 +5659,16 @@
               }
             ],
             "title": "Related Text"
+          },
+          "ai_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketAIUsage"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,

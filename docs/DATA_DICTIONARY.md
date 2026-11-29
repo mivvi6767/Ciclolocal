@@ -4,7 +4,7 @@ The market overview's `current_month`, `research_preview` and `supply_outside_pe
 
 Regional demo research carries `is_sample: true` and a null `source_url`. This evidence is computed for the presentation and can appear in scoped fictional report snapshots. Live research requires source attribution and rejects sample rows.
 
-The analyst's `demand_sources` contains threshold-qualified aggregate request counts by category for the answer's selected period and market. It carries no individual requests. `related_text` is an optional reviewed observation selected by the provider for that response.
+The analyst's `demand_sources` contains threshold-qualified aggregate request counts by category for the answer's selected period and market. It carries no individual requests. `related_text` is a nullable compatibility field. `ai_usage` carries optional provider-reported completion metadata, including model, completion ID and input, output and total tokens. FastAPI returns these fields with the answer without storing them in market reports or catalogue tables.
 
 ## Published market research
 

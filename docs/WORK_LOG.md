@@ -581,3 +581,25 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** API 1.13.0 returns released category aggregates for demand answers and limits offer citations to relevant questions. The optional AI observation appears separately. Rebuilt the fictional site on 3202 and restarted its isolated API on 8421.
 - **WHY** The same evidence and next action remain readable with the provider online or unavailable.
 - **Verification** 86 backend tests, workspace typecheck, dedicated Next.js build, both existing analyst browser regressions and the Panama live and fallback browser checks passed. Axe reported no violations in the analyst at 390 and 1360 px. [Observed results](TEST_RESULTS.md)
+
+### 2026-11-29T04:54:39-05:00 — Codex — Market analyst skill and provider usage
+
+- Status IN PROGRESS on `main` at `7aeec09`. Preserve existing ignore and editor settings changes.
+- **WHAT** Replace selection-only AI assistance with a model-written business answer, add a reusable analyst skill, and verify a real provider request and its reported usage.
+- **HOW** Load `SKILL.md` in FastAPI, send selected question intent and released evidence through the existing provider adapter, validate the returned draft, and display provider-reported usage in the existing market UI. Exercise API tests, typecheck, build and test the running demo.
+- **WHY** The prior implementation selected a reviewed observation. The user wants the provider to write the answer and wants evidence that the endpoint received a completion.
+- Specification deviation DEV-021.
+
+#### 2026-11-29T04:59:24-05:00 — Live API milestone
+
+- **WHAT** Replaced the secondary evidence selector with a model-written explanation and next action. The initial Panama completion returned HTTP 200 and `assisted` in 6.22 seconds. The provider reported `gpt-6.1-sol`, 492 input tokens and 158 output tokens, for 650 total. FastAPI request ID `17beb4f4-9dbc-485e-949d-25d3f0fbf3b3`.
+- **HOW** FastAPI loads the repo's analyst skill, sends classified intent and preapproved facts, expands valid fact keys, and reports upstream usage. The first direct application request used the configured provider from the isolated fictional API on 8421. Focused market tests passed 9 of 9.
+- **WHY** The model can communicate the evidence in its own words. FastAPI continues to own the published figures, scope and reviewed fallback. Tightened the prompt to favor a concise takeaway after the first completion repeated more evidence than the question needed.
+
+#### 2026-11-29T05:01:23-05:00 — Skill and fictional browser handoff
+
+- Status DONE for the isolated demo. Specification deviation DEV-021.
+- **WHAT** The application loads `backend/app/market/skills/ciclolocal-market-analyst/SKILL.md`. On the rebuilt fictional web workspace 3202 and restarted API 8421, Chromium verified a different model-written answer after the reviewed preview, with provider usage and the threshold-qualified category table visible.
+- **HOW** The final browser request completed in 8.28 seconds. Upstream reported `gpt-6.1-sol` and 725 total tokens. Skill validation, Ruff, 86 backend tests, API schema generation, workspace typecheck, Next.js build and both targeted browser regressions passed. [Commands, counts and correlation IDs](TEST_RESULTS.md)
+- **WHY** The skill makes the analyst's evidence and writing instructions editable. The usage line gives the demo a provider-reported signal for each completion. A reviewed preview remains available before or without an accepted draft.
+- Refresh `http://localhost:3202/en/business/`, choose Panama, and ask “Which products are most requested?” in **AI analyst**. The separate research server on 3000 and provider billing dashboard were outside this run. No database migration was required.

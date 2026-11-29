@@ -55,6 +55,8 @@ The API opens the database at runtime and checks schema and seed availability at
 
 For the current local rehearsal, use the [tested demo script](docs/DEMO_SCRIPT.md) and [readiness report](docs/DEMO_READINESS.md). They distinguish catalogue, published research, fictional demand and provider verification.
 
+The business AI analyst loads a [reusable skill](backend/app/market/skills/ciclolocal-market-analyst/SKILL.md) and displays token usage reported by the configured provider. [Market intelligence architecture](docs/MARKET_INTELLIGENCE.md)
+
 The [regional fictional presentation](http://localhost:3202/en/business/) adds comparable retail prices and history, demand, economic indicators, trade, community pickup, procurement and sourcing examples for all seven countries. Follow the [isolated build and API settings](docs/HANDOFF.md#market-intelligence-previews) to reproduce it.
 
 1. In the phone app, type Santa Cruz and choose the Guanacaste suggestion. Pick Disposable pads, with any other types you want to compare. Enter ₡300 and review the fictional community option, then try ₡2,000 for an in-budget pack. The budget applies to one retail pack, including known required charges.

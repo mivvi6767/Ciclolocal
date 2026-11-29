@@ -68,6 +68,13 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
   const [question, setQuestion] = useState("");
   const text = marketCopy(model.language);
   const { working, answer, enhancing } = model;
+  const usage = answer?.ai_usage;
+  const formatCount = new Intl.NumberFormat(model.language);
+  const tokenUsage = usage && [
+    [usage.total_tokens, text.aiTotalTokens],
+    [usage.input_tokens, text.aiInputTokens],
+    [usage.output_tokens, text.aiOutputTokens],
+  ].flatMap(([count, label]) => typeof count === "number" ? [`${formatCount.format(count)} ${label}`] : []);
   return <details open={standalone || undefined} className="panel market-assistant">
     <summary>{text.ask}</summary>
     <form className="form" onSubmit={(event) => { event.preventDefault(); void model.ask(question.trim()); }}>
@@ -89,12 +96,15 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
         {answer.related_text && <p><strong>{text.relatedObservation}</strong> · {answer.related_text}</p>}
         {enhancing && <p className="meta">{text.enhancing}</p>}
         {answer.ai_status === "unavailable" && <p className="meta">{text.aiUnavailable}</p>}
+        {usage && <p className="meta">{[
+          usage.model && `${text.aiModel} · ${usage.model}`, tokenUsage?.join(" · ") || text.aiTokenUsageUnavailable,
+        ].filter(Boolean).join(" · ")}</p>}
         {answer.ai_status === "no_evidence" && <p className="meta">{text.noAnswerEvidence}</p>}
       </div>
       {!!answer.demand_sources?.length && <Table label={text.demandEvidence} headers={[text.category, text.requests]}>
         {answer.demand_sources.map((row) => <tr key={row.category}>
           <th scope="row">{dashboardTerm(model.language, row.category)}</th>
-          <td>{new Intl.NumberFormat(model.language).format(row.requests)}</td>
+          <td>{formatCount.format(row.requests)}</td>
         </tr>)}
       </Table>}
       {!!answer.sources.length && <details className="market-details">

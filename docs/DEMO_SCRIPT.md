@@ -12,7 +12,7 @@ Allow about two and a half minutes. Open the three local tabs before presenting.
 
 1. Open the [business research preview](http://localhost:3000/en/business/). Choose **Honduras**. On November 29 the default runs from January through November 2026. Show the published statistics and source links, alongside the message about business-approved supply. The map shows recorded locations with unknown product inventory.
 2. Change to **Belize** and open **Economic indicators**. Show the World Bank reference year and the district chart in this noncommercial preview.
-3. Open **AI analyst** and ask “What published population and poverty evidence does Belize have?” Show the cited reviewed answer as soon as it appears. **AI-assisted evidence selection** confirms a model response was accepted. If the provider is slow or unavailable, continue with the reviewed answer and show its source links.
+3. Open **AI analyst** and ask “What published population and poverty evidence does Belize have?” Show the cited reviewed answer and its source links. Use the isolated fictional workspace in the next step to show model-written analysis and provider usage.
 
 ## 1:50–2:30 · Switch to the fictional scenario
 
@@ -20,7 +20,7 @@ Open the [separate fictional business dashboard](http://localhost:3202/en/busine
 
 The synthetic baseline illustrates the dashboard. Separately, the closed-month privacy fixture verifies nine requests withheld beside a qualifying group of ten.
 
-For a demand-focused example, pick **Panama** and ask **Which products are most requested?** The analyst leads with menstrual cups, explains the above-budget count and suggests checking pack prices and delivery costs in David. The supporting table shows requests by category.
+For a demand-focused example, pick **Panama** and ask **Which products are most requested?** The evidence table places menstrual cups first with 522 sample requests. **AI-written answer** confirms FastAPI accepted the completion. The metadata line displays the model and the provider's token counts. If the provider is unavailable, the reviewed answer and evidence table remain visible.
 
 ## Recovery during the demo
 

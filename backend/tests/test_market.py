@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai.mock import MockProvider
+from app.ai.provider import Completion
 from app.catalogue.models import PackVariant, PriceObservation, Retailer, RetailListing
 from app.main import create_app
 from app.market.import_research import import_snapshot
@@ -93,7 +94,7 @@ def test_market_counts_and_filters_use_released_rows_and_supply_evidence(api):
 
 
 def test_regional_demo_fills_all_views_without_live_records(settings, engine):
-    provider = MockProvider("research")
+    provider = MockProvider('{"answer":"In this sample: [research_1]","next_action":"Check the reference period."}')
     settings = settings.model_copy(update={"market_regional_demo": True})
     with TestClient(create_app(settings, provider)) as api:
         operator = role(api)
@@ -118,7 +119,13 @@ def test_regional_demo_fills_all_views_without_live_records(settings, engine):
 
 
 def test_panama_demand_answer_uses_released_counts_instead_of_stock_citations(settings, engine):
-    provider = MockProvider("unsupported selection", "opportunity")
+    provider = MockProvider(
+        Completion('{"answer":"There were 999 requests. [requests]","next_action":"Review coverage."}',
+                   "test-model", 30, 8, 38),
+        Completion('{"answer":"For this sample, start with cups. [menstrual_cup] [requests]",'
+                   '"next_action":"Check cup coverage before testing a small order."}', "test-model", 33, 12, 45,
+                   "chatcmpl-test"),
+    )
     with TestClient(create_app(settings.model_copy(update={"market_regional_demo": True}), provider)) as api:
         operator = role(api)
         payload = {"filters": {"mode": "demo", "country": "PA"}, "question": "Which products are most requested?"}
@@ -126,6 +133,7 @@ def test_panama_demand_answer_uses_released_counts_instead_of_stock_citations(se
         path = PREFIX + "/analytics/assistant"
         reviewed = api.post(path, headers=operator, json=payload).json()
         assert reviewed["ai_status"] == "unavailable" and reviewed["mode"] == "reviewed"
+        assert reviewed["ai_usage"]["total_tokens"] == 38 and "999" not in reviewed["text"]
         assert "Menstrual cups" in reviewed["text"] and f'{overview["metrics"]["requests"]:,}' in reviewed["text"]
         assert f'{overview["outcomes"]["outside_budget"]:,}' in reviewed["text"]
         assert "delivery costs" in reviewed["next_action"]
@@ -136,7 +144,14 @@ def test_panama_demand_answer_uses_released_counts_instead_of_stock_citations(se
         assert reviewed["sources"] == reviewed["source_ids"] == []
         assisted = api.post(path, headers=operator, json=payload).json()
         assert assisted["ai_status"] == "assisted"
-        assert assisted["text"] == reviewed["text"] and assisted["related_text"]
+        assert assisted["text"].startswith("For this sample, start with cups.")
+        assert "522 requests" in assisted["text"] and "[menstrual_cup]" not in assisted["text"]
+        assert assisted["next_action"].startswith("Check cup coverage")
+        assert assisted["ai_usage"] == {"model": "test-model", "input_tokens": 33, "output_tokens": 12, "total_tokens": 45,
+                                        "completion_id": "chatcmpl-test"}
+        messages, _ = provider.calls[-1]
+        assert messages[0]["role"] == "system" and "[fact_key]" in messages[0]["content"]
+        assert json.loads(messages[1]["content"])["intent"] == "demand"
         assert assisted["demand_sources"] == reviewed["demand_sources"] and not assisted["sources"]
         spanish = api.post(path, headers={**operator, "Accept-Language": "es"}, json={
             **payload, "question": "¿Qué productos se solicitan más?", "assist": False,
@@ -269,7 +284,10 @@ def test_sealing_hides_small_cells_and_incomplete_partitions(api, engine):
 
 
 def test_report_persistence_ownership_and_assistant_bounds(settings, engine):
-    mock = MockProvider('{"id":"supply"}', '{"id":"invented"}')
+    mock = MockProvider(
+        '{"answer":"[gap_1]","next_action":"Check eligible distribution options."}',
+        '{"answer":"[invented]","next_action":"Check coverage."}',
+    )
     with TestClient(create_app(settings, mock)) as api:
         owner, other = role(api), role(api)
         evidence = market(api, owner)
@@ -377,7 +395,7 @@ def test_live_research_independent_of_supply_and_demand(settings, engine):
         assert import_snapshot(db, rows, observed)["unchanged"] == len(rows)
         db.commit()
 
-    mock = MockProvider("programme")
+    mock = MockProvider('{"answer":"[research_1]","next_action":"Compare the source scope."}')
     live_settings = settings.model_copy(update={"dataset_scope": "live", "demo_mode": False})
     with TestClient(create_app(live_settings, mock)) as api:
         operator = auth(api.post(PREFIX + "/sessions", json={"role": "business"}).json()["token"])

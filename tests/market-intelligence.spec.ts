@@ -27,9 +27,9 @@ test("reviewed market answer appears while optional AI is still pending", async 
     await page.getByLabel("Question about this market").fill("Which retailer had the lowest price?");
     await page.getByRole("button", { name: "Ask", exact: true }).click();
     await expect(page.getByText("Reviewed pricing evidence.")).toBeVisible();
-    await expect(page.getByText("Checking for additional AI context…")).toBeVisible();
+    await expect(page.getByText("Writing an answer from the evidence…")).toBeVisible();
     release();
-    await expect(page.getByText("AI context is unavailable.", { exact: false })).toBeVisible();
+    await expect(page.getByText("AI answer unavailable.", { exact: false })).toBeVisible();
   } finally {
     release();
   }

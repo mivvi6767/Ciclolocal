@@ -1,13 +1,15 @@
 import asyncio
+import json
 import re
+from pathlib import Path
 
 from pydantic import Field, ValidationError
 
-from app.ai.provider import EVIDENCE_CHOICE_SECONDS, EVIDENCE_CHOICE_TOKENS, ProviderError
+from app.ai.provider import ProviderError
 from app.catalogue.normalize import normalized
 from app.schemas import Contract
 
-from .contracts import MarketAnswer
+from .contracts import MarketAIUsage, MarketAnswer
 
 COUNTRIES = {
     "BZ": ("belize", "belice"),
@@ -65,10 +67,16 @@ RESEARCH_KINDS = {
     "sourcing": {"supplier", "material"},
 }
 CONTEXT_INDICATORS = ("SP.POP.TOTL", "SI.POV.NAHC", "FP.CPI.TOTL.ZG", "NE.CON.PRVT.PC.KD")
+SKILL_PATH = Path(__file__).parent / "skills" / "ciclolocal-market-analyst" / "SKILL.md"
+SKILL = SKILL_PATH.read_text(encoding="utf-8").split("---", 2)[2].strip()
+FACT_REFERENCE = re.compile(r"\[([a-z0-9_]+)\]")
+ANALYST_TIMEOUT_SECONDS = 18
+ANALYST_OUTPUT_TOKENS = 700
 
 
-class Choice(Contract):
-    id: str = Field(max_length=24)
+class Draft(Contract):
+    answer: str = Field(min_length=1, max_length=720)
+    next_action: str = Field(min_length=1, max_length=320)
 
 
 def contains(terms, text):
@@ -319,21 +327,89 @@ def has_evidence(data, topic):
     return not data.supply_limited
 
 
+def released_facts(data, topic, locale, research):
+    es = locale == "es"
+    metrics = data.metrics
+    if research:
+        return {f"research_{index}": summarize_research([row], locale)
+                for index, row in enumerate(research, 1)}
+    if topic.startswith("pricing"):
+        group = comparable_group(data)
+        product = getattr(group.product, locale)
+        facts = {}
+        for key, offer in (("low_price", group.current_offers[0]), ("high_price", group.current_offers[-1])):
+            price = f"{group.currency} {offer.price:g}"
+            facts[key] = (
+                f"{offer.retailer} publicó {product} a {price} por paquete de {group.pack_quantity} el {offer.date}."
+                if es else
+                f"{offer.retailer} listed {product} at {price} per pack of {group.pack_quantity} on {offer.date}."
+            )
+        return facts
+    if topic in {"demand", "affordability", "opportunity"}:
+        facts = {}
+        if metrics.requests is not None:
+            total = count_label(metrics.requests, locale)
+            facts["requests"] = (f"El período registró {total} solicitudes publicadas." if es else
+                                 f"The reporting period had {total} released requests.")
+        for row in demand_evidence(data):
+            name = category_name(row.id, locale).capitalize()
+            count = count_label(row.requests, locale)
+            facts[row.id] = f"{name} registraron {count} solicitudes." if es else f"{name} drew {count} requests."
+        budget = (data.outcomes or {}).get("outside_budget")
+        if budget is not None:
+            count = count_label(budget, locale)
+            facts["above_budget"] = (f"En {count} solicitudes, el precio superó el presupuesto." if es else
+                                     f"The available option exceeded the budget in {count} requests.")
+        for index, row in enumerate(data.opportunities[:3], 1):
+            name = category_name(row.category, locale)
+            place = row.region.name
+            if row.without_suitable is not None:
+                count = count_label(row.without_suitable, locale)
+                facts[f"gap_{index}"] = (
+                    f"En {place}, {count} solicitudes de {name} registraron barreras." if es else
+                    f"In {place}, {count} requests for {name} had an observed barrier."
+                )
+            if row.outside_budget is not None:
+                count = count_label(row.outside_budget, locale)
+                facts[f"local_budget_{index}"] = (
+                    f"En {place}, el precio de {name} superó el presupuesto de {count} solicitudes." if es else
+                    f"In {place}, the price of {name} exceeded the budget in {count} requests."
+                )
+        return facts
+    if topic == "supply":
+        labels = {
+            "listings": ("observed listings", "listados observados"),
+            "retailers": ("retailers in the catalogue", "comercios en el catálogo"),
+            "verified_stock_listings": ("listings with verified stock", "listados con inventario verificado"),
+        }
+        facts = {}
+        for key, names in labels.items():
+            value = getattr(metrics, key)
+            if value is not None:
+                count = count_label(value, locale)
+                facts[key] = f"Se registraron {count} {names[1]}." if es else f"The dashboard shows {count} {names[0]}."
+        return facts
+    return {}
+
+
+def render_draft(response, facts):
+    candidate = response.strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", candidate, re.IGNORECASE | re.DOTALL)
+    draft = Draft.model_validate_json(fenced[1] if fenced else candidate)
+    if not FACT_REFERENCE.search(draft.answer):
+        return None
+    for value in (draft.answer, draft.next_action):
+        prose = FACT_REFERENCE.sub("", value)
+        if not value.strip() or re.search(r"[\d\[\]<>]", prose):
+            return None
+        if any(key not in facts for key in FACT_REFERENCE.findall(value)):
+            return None
+    return tuple(FACT_REFERENCE.sub(lambda match: facts[match[1]], value.strip())
+                 for value in (draft.answer, draft.next_action))
+
+
 async def answer(data, topic, locale, state, *, assist=True):
     answers, basis = reviewed_answers(data, locale)
-    related = {
-        "opportunity": "supply",
-        "affordability": "supply",
-        "pricing": "supply",
-        "pricing_high": "supply",
-        "demand": "opportunity",
-        "supply": "opportunity",
-        "sourcing": "supply",
-        "research": "programme",
-        "trade": "research",
-        "programme": "research",
-        "wholesale": "sourcing",
-    }
     for research_topic in RESEARCH_KINDS:
         if research_topic == "sourcing" and data.filters.mode == "demo" and not data.research:
             continue
@@ -348,53 +424,39 @@ async def answer(data, topic, locale, state, *, assist=True):
         topic = fallback
     if topic in RESEARCH_KINDS and data.filters.mode == "live":
         basis = ("Investigación publicada" if locale == "es" else "Published research") + f" · {data.filters.country}"
-    chosen = topic
-    extra = None
+    body, next_action = answers[topic]
+    usage = None
     evidence_available = has_evidence(data, topic)
-    restricted = any(row.noncommercial_only for row in citations_for(data, topic))
-    ready = evidence_available and not restricted and state.provider is not None
+    citations = citations_for(data, topic)
+    research = citations[:3]
+    restricted = any(row.noncommercial_only for row in citations)
+    facts = released_facts(data, topic, locale, research) if evidence_available and not restricted else {}
+    ready = bool(facts) and state.provider is not None
     status = "ready" if ready and not assist else "unavailable" if evidence_available else "no_evidence"
     if ready and assist and state.ai_limit.allow():
         try:
-            alternate = related[topic]
-            options = {}
-            for item in (topic, alternate):
-                rows = citations_for(data, item)
-                if not has_evidence(data, item) or any(row.noncommercial_only for row in rows):
-                    continue
-                fact = next((row for row in rows if row.amount is not None), rows[0] if rows else None)
-                options[item] = (summarize_research([fact], locale) if fact else answers[item][0])[:180]
             mode = "json_object" if state.settings.ai_structured_output == "json_object" else "prompt_json"
-            allowed = " or ".join(options)
-            reply = f'Return JSON {{"id":"..."}} only, with {allowed} as the ID.' if mode == "json_object" else (
-                f"Reply with only {allowed}."
-            )
-            prompt = "\n".join([f"Choose a useful observation for {basis}. {reply}", *(
-                f"{item}: {fact}" for item, fact in options.items()
-            )])
-            async with asyncio.timeout(min(state.settings.ai_timeout_seconds, EVIDENCE_CHOICE_SECONDS)):
-                response = await state.provider.complete(
-                    [{"role": "user", "content": prompt}],
+            prompt = json.dumps({"intent": topic, "language": locale, "scope": basis, "facts": facts}, ensure_ascii=False)
+            async with asyncio.timeout(min(state.settings.ai_timeout_seconds, ANALYST_TIMEOUT_SECONDS)):
+                response = await state.provider.complete_with_usage(
+                    [{"role": "system", "content": SKILL}, {"role": "user", "content": prompt}],
                     mode,
-                    max_output_tokens=EVIDENCE_CHOICE_TOKENS,
+                    max_output_tokens=ANALYST_OUTPUT_TOKENS,
                     interactive=True,
                 )
-            candidate = response.strip()
-            fenced = re.fullmatch(r"```(?:json|text)?\s*(.*?)\s*```", candidate, re.IGNORECASE | re.DOTALL)
-            if fenced:
-                candidate = fenced[1]
-            if mode == "json_object" or candidate.startswith("{"):
-                candidate = Choice.model_validate_json(candidate).id
-            else:
-                candidate = candidate.removesuffix(".").strip("`'\"").strip()
-            candidate = candidate.casefold()
-            if candidate in options:
-                extra = candidate
+            usage = MarketAIUsage(
+                model=response.model,
+                input_tokens=response.input_tokens,
+                output_tokens=response.output_tokens,
+                total_tokens=response.total_tokens,
+                completion_id=response.completion_id,
+            )
+            draft = render_draft(response.text, facts)
+            if draft:
+                body, next_action = draft
                 status = "assisted"
         except (TimeoutError, ValidationError, ProviderError):
             pass
-    body, next_action = answers[chosen]
-    related_text = answers[extra][0] if extra and extra != chosen else None
     sources = []
     if topic == "opportunity" and data.opportunities:
         sources = data.opportunities[0].sources
@@ -404,24 +466,21 @@ async def answer(data, topic, locale, state, *, assist=True):
         group = comparable_group(data)
         ids = {offer.listing_id for offer in group.current_offers} if group else set()
         sources = [row for row in data.supply if row.id in ids]
-    research = citations_for(data, topic)[:3]
     if topic in RESEARCH_KINDS:
         sources = []
-    if extra and extra != topic:
-        research.extend(row for row in citations_for(data, extra)[:3] if row not in research)
     return MarketAnswer(
         text=body,
         next_action=next_action,
         basis=basis,
         source_ids=[row.id for row in sources[:5]],
         sources=sources[:5],
-        mode="assisted" if extra else "reviewed",
+        mode="assisted" if status == "assisted" else "reviewed",
         ai_status=status,
         research_sources=research,
         demand_sources=[
             {"category": row.id, "requests": row.requests} for row in demand_evidence(data)
         ] if topic == "demand" else [],
-        related_text=related_text,
+        ai_usage=usage,
     )
 
 
