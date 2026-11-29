@@ -744,3 +744,22 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Edit the Expo catalogue and dock copy, update the existing browser checks and UI guide, rebuild the local Expo preview, and exercise the catalogue and its handoff to recommendations.
 - **WHY** The two screens serve different jobs. The catalogue supports browsing and comparing offers. Home provides recommendations based on the consumer's preferences. Deviations from the application specification: None.
 - Status DONE. The English dock now says **Browse** and the Spanish dock says **Catálogo**. `CatalogueView` uses browse and comparison copy with catalogue-specific filter labels. The local consumer export at port 3213 includes the update. The mobile typecheck, export, two workflow tests, and narrow bilingual keyboard and accessibility checks passed. [Verification](TEST_RESULTS.md)
+
+### 2026-11-29T13:40:34-05:00 — Codex — Publish the approved pink frontend
+
+- Status IN PROGRESS on `redesign/soft-pink` at `df32b7f`. The user approved the design visually and explicitly requested redeployment and a GitHub push. The working tree was clean.
+- **WHAT** Publish the approved source to GitHub and update the existing Railway fictional `website` and `consumer` services.
+- **HOW** Check Git ancestry, the outgoing commits and the current Railway targets. Fast-forward the default branch, upload a clean archive of the approved commit, then verify the public bilingual preview, catalogue browsing, a saved plan and the service health endpoints. Keep the frontend restore point available.
+- **WHY** The user's approval lifts the frontend release gate. Separate demo services support a frontend-only rollout. Deviations from the application specification: None.
+
+#### Push and source upload
+
+- GitHub accepted the fast-forward `git push --porcelain origin df32b7f:refs/heads/main`. Checked the outgoing history for credential and generated-file patterns before pushing.
+- Used `git archive` of release commit `df32b7f` for both `railway up . --path-as-root --project PROJECT_ID --environment production --service SERVICE --detach --json` uploads. The consumer deployment is `9f2593d3-89d1-4b0b-843b-d963918818d4` and the website deployment is `5cb88238-9955-46db-9c0a-ecd80f092d31`. The custom domain and both original static health endpoints returned 200 before upload.
+
+#### 2026-11-29T13:43:37-05:00 — Public release verified
+
+- Status DONE. Both Railway frontend deployments reported `SUCCESS`. The custom site and both Railway frontend health routes returned HTTP 200. The existing API deployment returned 200 at `/ready`.
+- **WHAT** GitHub `main` contains the approved redesign. `https://ciclolocal.xyz` serves the pink interfaces and updated Browse tab in the fictional demo.
+- **HOW** Hosted Chromium checked the new theme, embedded English and Spanish browsing, fictional market data, search, save and reload, and recovery in a fresh phone-size browser session. Updated the demo script and public handoff links to use the working custom domain. [Observed checks](TEST_RESULTS.md)
+- **WHY** A successful deployment record alone does not verify the cross-origin consumer iframe or saved-plan workflow. The existing backend and tagged rollback point support safe frontend recovery. [Restore point](FRONTEND_RESTORE_POINT.md)

@@ -347,3 +347,9 @@ The final Playwright runs passed 18 checks across the demo, isolated live fixtur
 - `npm run typecheck -w @ciclolocal/mobile` and `npm run build -w @ciclolocal/mobile -- --output-dir build/public-demo-mobile` passed using the existing same-origin demo settings.
 - `npm run test:e2e -- --workers=1 --output build/playwright-browse-copy tests/browser.spec.ts --grep 'phone catalogue|phone preview searches'` passed both tests against port 3213. The catalogue test compared pack variants and started a personalized search from an offer. The framed app test saved and reopened a plan after reload.
 - Chromium verified the localized dock label, keyboard activation, selected state and heading at 320 px in English and 390 px in Spanish. Neither view overflowed horizontally and both WCAG-tagged axe checks returned zero violations. Impeccable detector returned `[]`.
+
+### 2026-11-29 — Published pink frontend
+
+- GitHub accepted `git push --porcelain origin df32b7f:refs/heads/main`. Railway uploaded the same committed snapshot for the consumer and website. Deployments `9f2593d3-89d1-4b0b-843b-d963918818d4` and `5cb88238-9955-46db-9c0a-ecd80f092d31` both reported `SUCCESS`. The API remained on `f585260f-6ba8-4d66-954d-443f40f20641`.
+- HTTPS checks returned 200 for `https://ciclolocal.xyz/health`, both Railway frontend health routes, and the existing API readiness route.
+- Public Chromium verified the pink theme, working homepage iframe, **Browse** and **Catálogo** in the two locales, and fictional competitive pricing in the business dashboard. In an iPhone 13-sized context at `/en/app/`, the Santa Cruz search for disposable pads under CRC 5,000 returned in-budget results. The browser saved and reloaded the plan, then opened it with its access key in a fresh context. A physical phone and fresh provider inference were outside this rollout check.
