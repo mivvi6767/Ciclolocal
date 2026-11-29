@@ -422,3 +422,18 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** The final dry run rolled back. The two following apply commands used the same archive checksum. The second insert pass added zero duplicate offers, observations, programmes or audit batches. Verified all seven country-filtered responses and one grouped offer in the browser. Commands, source decisions and per-country coverage are in the [research import notes](RESEARCH_IMPORT.md).
 - **WHY** All price dates and physical stock remain unknown where the research supplied no observation. Prototype source controls exclude the held data. The configured Supabase database was already at revision 0009 and Alembic detected no pending changes. This task consumed zero Firecrawl credits and made zero Spur calls.
 - **Tests** Ruff passed. Pytest passed 80 tests including the new replay regression and migration rehearsal. FastAPI and Chromium checks passed. See [test evidence](TEST_RESULTS.md).
+
+### 2026-11-28T22:28:02-05:00 — Codex — Local English dashboard connection
+
+- Status IN PROGRESS on main at 1aa0ba6. Existing edits to .gitignore and .vscode/settings.json are unrelated.
+- **WHAT** Diagnose and restore the dashboard at localhost:3000. Chromium traced the error to a blocked session POST to port 8201, the isolated API configured for the site on port 3201.
+- **HOW** Keep the existing session and commercial qualification rules. Rebuild the local site with the configured Supabase-backed API on port 8303 and add the dashboard origin to that API's local CORS allowlist. Verify business session, overview and consumer prototype connectivity.
+- **WHY** The public API URL is embedded at build time and the backend requires exact allowed origins.
+
+#### 2026-11-28 — Dashboard restored
+
+- Status DONE. Spec deviations for this fix: None.
+- **WHAT** Rebuilt the local static dashboard for a separate Supabase-backed business API on port 8304. That process permits the exact port 3000 browser origins.
+- **HOW** The separate local process keeps port 8303 available to the consumer preview. Configured public URLs in the ignored web environment file and ran `npm run build -w @ciclolocal/web`. Chromium verified a 201 session and 200 overview, then switched from Costa Rica to Guatemala with no failed API requests. The consumer API still returned the imported Merula offer.
+- **WHY** The isolated fixture has its own origin. The live analytics endpoint counts commercially reviewed data and returned limited supply coverage for both country checks. Consumer research offers remain in the prototype catalogue.
+- Restart instructions are in the [handoff](HANDOFF.md). Application code and schema did not change.

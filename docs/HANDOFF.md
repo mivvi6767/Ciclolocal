@@ -27,6 +27,19 @@ The [browser app on port 8081](http://localhost:8081/?lang=en) also reads OpenSt
 
 Check the API URL used by the Expo build. The live fixture preview points to port 8201 and the prototype browser app points to port 8303. Include `http://localhost:8081` alongside the other origins in `ALLOWED_ORIGINS` for the API selected by the build. Restart the API and refresh the web app. The origin includes the scheme, hostname and port.
 
+The [business dashboard on port 3000](http://localhost:3000/en/business/) has a separate local live API on port 8304. Its ignored `apps/web/.env.local` sets `NEXT_PUBLIC_API_URL=http://127.0.0.1:8304`, `NEXT_PUBLIC_MARKET_MODE=live` and `NEXT_PUBLIC_MOBILE_URL=http://localhost:8081`. Run `npm run build -w @ciclolocal/web` from the root after changing a public URL. The port 8201 fixture API is configured for the isolated site on port 3201.
+
+Restart the dashboard API from the repository root in PowerShell when needed. Use the existing root `.env` database settings.
+
+```powershell
+cd backend
+$env:DATASET_SCOPE='live'
+$env:DEMO_MODE='false'
+$env:AI_ENABLED='false'
+$env:ALLOWED_ORIGINS='http://localhost:3000,http://127.0.0.1:3000'
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8304 --no-access-log
+```
+
 ## Hosted work in order
 
 1. The configured Supabase database is at revision 0009 with PostGIS, an OpenStreetMap geography layer and a separate prototype catalogue. Use the project DSN from ignored environment or hosting secrets and verify it with the PowerShell command in the [database runbook](DATABASE_SCHEMA.md). That runbook also covers a first upgrade of a separately authorized target.
