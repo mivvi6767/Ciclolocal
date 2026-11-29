@@ -6,6 +6,7 @@ import { dashboardTerm, siteCopyFor } from "../i18n/copy";
 import { countryNames, marketCopy, marketTabs, type MarketTab } from "../i18n/market";
 import { Affordability, BudgetMedian, DemandCharts, GeographyCoverage, Metrics, monthLabel, Provenance, SupplyPanel, SupplyTable } from "./MarketEvidence";
 import { CompetitivePricing, GeographicIntelligence } from "./MarketResearch";
+import { EvidenceList, RegionalEvidence } from "./RegionalEvidence";
 import { Badge, Button, Input, Notice, Select } from "./primitives";
 
 const categories: NonNullable<API["MarketFilter"]["category"]>[] = [
@@ -83,6 +84,9 @@ function Assistant({ model, standalone }: { model: Market; standalone?: boolean 
       {answer.ai_status === "no_evidence" && <p className="meta">{text.noAnswerEvidence}</p>}
       {!!answer.sources.length && <details className="market-details">
         <summary>{text.sources}</summary><SupplyTable rows={answer.sources} language={model.language} />
+      </details>}
+      {!!answer.research_sources?.length && <details className="market-details">
+        <summary>{text.sources}</summary><EvidenceList rows={answer.research_sources} language={model.language} />
       </details>}
     </section>}
   </details>;
@@ -196,13 +200,14 @@ export function MarketView({ model, tab, go, sourcing }: {
 }) {
   const { language, data, loading, loadError, working, filters } = model;
   const text = marketCopy(language);
-  const analytical = tab !== "sourcing" && tab !== "reports";
+  const analytical = tab !== "reports" && (tab !== "sourcing" || filters.mode === "live");
+  const canExport = ["overview", "demand", "supply", "pricing", "geographic", "opportunities"].includes(tab);
   const reportPurpose = tab === "pricing" ? "pricing" : tab === "demand" && filters.category ? "category"
     : tab === "demand" ? "affordability" : tab === "overview" || tab === "geographic" ? "overview" : null;
   return <main className="shell market-workspace" id="contenido">
     <header className="market-heading">
       <h1>{text.title}</h1>
-      <Badge>{filters.mode === "live" && (tab !== "sourcing" || marketMode === "live") ? text.live : text.demo}</Badge>
+      <Badge>{filters.mode === "live" ? text.live : text.demo}</Badge>
     </header>
     <div className="market-layout">
       <nav className="market-nav" aria-label={text.navigation}>
@@ -212,7 +217,7 @@ export function MarketView({ model, tab, go, sourcing }: {
       <div className="market-content">
         <div className="market-section-head">
           <h2>{text[tab]}</h2>
-          {data && analytical && <div className="actions">
+          {data && canExport && <div className="actions">
             <Button secondary disabled={!!working} onClick={() => void model.download()}>{text.exportCsv}</Button>
             {reportPurpose && <Button secondary disabled={!!working}
               onClick={() => void model.save(reportPurpose)}>{tab === "overview" ? text.saveOverview : text.saveReport}</Button>}
@@ -235,7 +240,9 @@ export function MarketView({ model, tab, go, sourcing }: {
               <p className="meta">{text.period} · {countryNames[data.filters.country][language]} · {monthLabel(data.filters.start, language)} – {monthLabel(data.filters.end, language)}</p>
               <Provenance data={data} language={language} />
             </div>
-            <LiveCoverageNote data={data} model={model} />
+            {["overview", "demand", "supply", "pricing"].includes(tab) && <LiveCoverageNote data={data} model={model} />}
+            {(tab === "overview" || tab === "economics" || tab === "wholesale" || tab === "sourcing" || tab === "opportunities") &&
+              <RegionalEvidence data={data} language={language} view={tab} />}
             {(tab === "overview" || tab === "demand") && <>
               {data.metrics.requests == null && <Notice>{text.insufficient}</Notice>}
               {tab === "overview" && <>
@@ -255,10 +262,7 @@ export function MarketView({ model, tab, go, sourcing }: {
             <Assistant model={model} standalone={tab === "analyst"} />
           </>}
         </>}
-        {tab === "sourcing" && (marketMode === "demo" ? sourcing("sourcing") : <Notice>
-          {language === "en" ? "Reviewed material sourcing records are currently available in the fictional demo."
-            : "Los registros de abastecimiento de materiales están disponibles en la demostración ficticia."}
-        </Notice>)}
+        {tab === "sourcing" && filters.mode === "demo" && sourcing("sourcing")}
         {tab === "reports" && <><SavedReports model={model} />{marketMode === "demo" && sourcing("reports")}</>}
         <p className="market-impact meta">{siteCopyFor(language).sourcingImpact}</p>
       </div>

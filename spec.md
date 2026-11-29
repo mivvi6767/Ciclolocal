@@ -332,6 +332,12 @@ Return structured errors with a machine-readable code and localized message. Enf
 
 ## 11. Data model and dictionary
 
+### Published market evidence
+
+The business dashboard presents published research, eligible retail observations and released consenting consumer demand independently. Published research stores a documented geography, reference period, source and link, verification date, units and currency where applicable, a verification state and relevant limitations. Unknown fields remain nullable. Supplier and programme leads carry confirmation requirements. Population, sanitation and trade statistics are contextual indicators. Individual demand data remains private.
+
+The live workspace loads all eligible source-attributed evidence for the selected country. Retail and demand filters continue to apply to their respective streams. The economics and trade, procurement, material sourcing and opportunities views expose source-level coverage gaps. A configured AI assistant may select reviewed evidence and must provide a deterministic answer and citations when assistance is unavailable. Noncommercial source material is available only in an explicitly configured prototype. [Regional coverage, evidence and importer](docs/REGIONAL_MARKET_RESEARCH.md)
+
 All records are fictional. IDs remain strings; timestamps ISO 8601; local timezone America/Costa_Rica; currency CRC; prices nonnegative. `null` means unknown, never zero or false. Records include `is_sample=true` and source/verification date where applicable.
 
 | Entity.field | Type / unit | Required | Meaning / missing behavior |

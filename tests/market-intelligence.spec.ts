@@ -22,6 +22,7 @@ test("reviewed market answer appears while optional AI is still pending", async 
   });
   try {
     await page.goto(new URL("en/business/", preview).href);
+    await expect(page.getByText("Fictional baseline", { exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: "AI analyst", exact: true }).click();
     await page.getByLabel("Question about this market").fill("Which retailer had the lowest price?");
     await page.getByRole("button", { name: "Ask", exact: true }).click();
@@ -36,6 +37,7 @@ test("reviewed market answer appears while optional AI is still pending", async 
 
 test("business users compare prices, change map measures and export a saved report", async ({ page }) => {
   await page.goto(new URL("en/business/", preview).href);
+  await expect(page.getByText("Fictional baseline", { exact: true }).first()).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Business workspace" });
   await navigation.getByRole("button", { name: "Competitive pricing" }).click();
   const offers = page.getByRole("table", { name: "Current offers" });

@@ -1,14 +1,18 @@
 import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
+from pydantic import TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai.mock import MockProvider
 from app.catalogue.models import PackVariant, PriceObservation, Retailer, RetailListing
 from app.main import create_app
+from app.market.import_research import import_snapshot
+from app.market.research import MarketResearch
 from app.models import DemandSignal, utcnow
 from app.services.demand import prune, publish
 
@@ -143,6 +147,10 @@ def test_live_read_uses_only_approved_snapshot_and_masks_stale_stock(settings, e
         assert live["supply"][1]["stock"] == "outdated" and live["supply"][1]["stock_units"] is None
         assert all(not row["is_sample"] for row in live["supply"])
         assert all(row["is_sample"] for row in market(api, business)["supply"])
+        content["cohorts"] = []
+        filename.write_text(json.dumps(content), encoding="utf-8")
+        supply_only = market(api, business, mode="live")
+        assert supply_only["metrics"]["requests"] is None and supply_only["metrics"]["listings"] == 1
         content["supply"][0]["is_sample"] = True
         filename.write_text(json.dumps(content), encoding="utf-8")
         result = api.get(PREFIX + "/analytics/overview", headers=business, params={"mode": "live"})
@@ -300,3 +308,48 @@ def test_exact_variant_prices_history_and_report_export(api, engine):
     exported = api.get(path, headers=auth(saved["token"]))
     assert exported.status_code == 200
     assert f",price,{group['id']},median,2500,CRC" in exported.text
+
+
+def test_live_research_independent_of_supply_and_demand(settings, engine):
+    dataset = Path(__file__).resolve().parents[2] / "data" / "market"
+    adapter = TypeAdapter(list[MarketResearch])
+    rows = [row for file in dataset.glob("2026-11-29-*.json")
+            for row in adapter.validate_json(file.read_text(encoding="utf-8-sig"))]
+    assert rows
+    observed = max(row.observed_on for row in rows)
+    with Session(engine) as db:
+        assert import_snapshot(db, rows, observed)["inserted"] == len(rows)
+        assert import_snapshot(db, rows, observed)["unchanged"] == len(rows)
+        db.commit()
+
+    mock = MockProvider("programme")
+    live_settings = settings.model_copy(update={"dataset_scope": "live", "demo_mode": False})
+    with TestClient(create_app(live_settings, mock)) as api:
+        operator = auth(api.post(PREFIX + "/sessions", json={"role": "business"}).json()["token"])
+        for country in ("BZ", "CR", "GT", "HN", "SV", "NI", "PA"):
+            result = market(api, operator, country=country, mode="live", start="2026-11", end="2026-11")
+            assert result["metrics"]["requests"] is None and not result["supply"]
+            assert {row["country"] for row in result["research"]} == {country}
+            assert len({row["code"] for row in result["research"] if row["kind"] == "indicator"}) >= 5
+            assert not any(row["noncommercial_only"] for row in result["research"])
+        question = {"filters": {"mode": "live", "country": "CR"},
+                    "question": "What published population evidence does Belize have? Private marker X49."}
+        reviewed = api.post(PREFIX + "/analytics/assistant", headers=operator, json={**question, "assist": False}).json()
+        assert reviewed["mode"] == "reviewed" and not mock.calls
+        assert "Published research" in reviewed["basis"] and "Population" in reviewed["text"]
+        assert reviewed["research_sources"] and {row["country"] for row in reviewed["research_sources"]} == {"BZ"}
+        assisted = api.post(PREFIX + "/analytics/assistant", headers=operator, json=question).json()
+        assert assisted["ai_status"] == "assisted"
+        assert "X49" not in json.dumps(mock.calls)
+
+    with TestClient(create_app(live_settings.model_copy(update={"market_noncommercial_research": True}))) as api:
+        operator = auth(api.post(PREFIX + "/sessions", json={"role": "business"}).json()["token"])
+        overview = market(api, operator, country="CR", mode="live")
+        assert any(row["kind"] == "trade" and row["noncommercial_only"] for row in overview["research"])
+        snapshot = api.post(PREFIX + "/reports", headers=operator, json={
+            "filters": overview["filters"], "client_request_id": str(uuid4()), "purpose": "overview",
+        })
+        assert snapshot.status_code == 201
+        assert not any(row["noncommercial_only"] for row in snapshot.json()["snapshot"]["research"])
+    with TestClient(create_app(settings)) as api:
+        assert not market(api, role(api), mode="demo", country="BZ")["research"]

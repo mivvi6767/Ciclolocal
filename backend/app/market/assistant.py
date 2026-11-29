@@ -33,7 +33,13 @@ PRODUCTS = {
     "pantyliner": ("pantyliner", "pantyliners", "protectores diarios"),
 }
 TOPICS = {
-    "sourcing": ("sourcing", "material", "cost of production", "produccion", "abastecimiento"),
+    "trade": ("trade", "imports", "importaciones", "exports", "exportaciones", "comercio bilateral"),
+    "sourcing": ("sourcing", "material", "materials", "textile", "textiles", "cost of production", "produccion", "abastecimiento"),
+    "wholesale": ("wholesale", "supplier", "suppliers", "procurement", "tender", "mayorista", "proveedor",
+                  "proveedores", "licitacion", "compras institucionales"),
+    "programme": ("sponsored distribution", "ngo programmes", "ngo programs", "programas ong", "distribucion patrocinada"),
+    "research": ("published", "population", "poverty", "indicator", "indicators",
+                 "economic", "poblacion", "pobreza", "indicadores", "accesibilidad", "estudio"),
     "affordability": (
         "budget",
         "budgets",
@@ -43,10 +49,21 @@ TOPICS = {
         "price",
         "prices",
         "afford",
+        "affordability",
+        "asequibilidad",
     ),
     "opportunity": ("unmet", "gap", "ngo", "distribution", "distribucion", "sin opcion", "brecha", "brechas"),
     "supply": ("retailer", "retailers", "stock", "inventory", "tienda", "tiendas", "inventario"),
 }
+
+RESEARCH_KINDS = {
+    "research": {"indicator", "finding"},
+    "trade": {"trade"},
+    "wholesale": {"wholesale", "supplier", "procurement"},
+    "programme": {"programme", "finding"},
+    "sourcing": {"supplier", "material"},
+}
+CONTEXT_INDICATORS = ("SP.POP.TOTL", "SI.POV.NAHC", "FP.CPI.TOTL.ZG", "NE.CON.PRVT.PC.KD")
 
 
 class Choice(Contract):
@@ -77,6 +94,43 @@ def question_scope(filters, question):
 def comparable_group(data):
     return next((group for group in data.comparable_prices
                  if len({offer.retailer for offer in group.current_offers}) > 1), None)
+
+
+def citations_for(data, topic):
+    kinds = RESEARCH_KINDS.get(topic, set())
+    latest = {}
+    for row in data.research:
+        if row.kind not in kinds:
+            continue
+        if topic == "sourcing" and row.kind == "supplier" and row.supplier_focus != "textile":
+            continue
+        ident = (row.kind, row.code)
+        if ident not in latest or (row.reference_period or "") > (latest[ident].reference_period or ""):
+            latest[ident] = row
+    priority = {code: rank for rank, code in enumerate(CONTEXT_INDICATORS, 1)}
+    return sorted(latest.values(), key=lambda row: (
+        row.kind == "supplier", priority.get(row.code, 0 if row.kind == "finding" else 5), row.code
+    ))[:4]
+
+
+def summarize_research(rows, locale):
+    def localized(field):
+        return getattr(field, locale)
+
+    items = []
+    for row in rows[:3]:
+        period = f" ({row.reference_period})" if row.reference_period else ""
+        title = localized(row.label) + period
+        if row.amount is not None:
+            digits = 0 if row.unit == "people" else 2
+            amount = f"{row.amount:,.{digits}f}"
+            if locale == "es":
+                amount = amount.translate(str.maketrans(",.", ".,"))
+            units = {"percent": "%", "people": "personas" if locale == "es" else "people",
+                     "USD_2015": "USD (2015)"}
+            title += f" · {amount} {units.get(row.unit, row.unit)}"
+        items.append(f"{title}. {localized(row.limitation if row.amount is not None else row.note)}")
+    return " ".join(items)
 
 
 def reviewed_answers(data, locale):
@@ -202,6 +256,8 @@ def reviewed_answers(data, locale):
 
 
 def has_evidence(data, topic):
+    if topic in RESEARCH_KINDS and (topic != "sourcing" or data.filters.mode == "live"):
+        return bool(citations_for(data, topic))
     if topic.startswith("pricing"):
         return comparable_group(data) is not None
     if topic == "opportunity":
@@ -223,42 +279,65 @@ async def answer(data, topic, locale, state, *, assist=True):
         "demand": "opportunity",
         "supply": "opportunity",
         "sourcing": "supply",
+        "research": "programme",
+        "trade": "research",
+        "programme": "research",
+        "wholesale": "sourcing",
     }
+    for research_topic in RESEARCH_KINDS:
+        if research_topic == "sourcing" and data.filters.mode == "demo":
+            continue
+        facts = summarize_research(citations_for(data, research_topic), locale)
+        answers[research_topic] = (
+            facts or ("No hay evidencia externa publicada para este tema." if locale == "es"
+                      else "No published external evidence is available for this topic."),
+            research_action(research_topic, locale),
+        )
+    fallback = {"affordability": "research", "opportunity": "programme"}.get(topic)
+    if fallback and data.filters.mode == "live" and not has_evidence(data, topic) and citations_for(data, fallback):
+        topic = fallback
+    if topic in RESEARCH_KINDS and data.filters.mode == "live":
+        basis = ("Investigación publicada" if locale == "es" else "Published research") + f" · {data.filters.country}"
     chosen = topic
     extra = None
     evidence_available = has_evidence(data, topic)
-    ready = evidence_available and state.provider is not None
+    restricted = any(row.noncommercial_only for row in citations_for(data, topic))
+    ready = evidence_available and not restricted and state.provider is not None
     status = "ready" if ready and not assist else "unavailable" if evidence_available else "no_evidence"
     if ready and assist and state.ai_limit.allow():
         try:
             alternate = related[topic]
             mode = "json_object" if state.settings.ai_structured_output == "json_object" else "prompt_json"
-            reply = 'Return JSON {"id":"..."} only.' if mode == "json_object" else "Return only the chosen ID."
+            reply = 'Return JSON {"id":"..."} only.' if mode == "json_object" else "Return exactly the ID. No explanation."
             async with asyncio.timeout(state.settings.ai_timeout_seconds):
                 response = await state.provider.complete(
                     [
                         {
                             "role": "system",
                             "content": (
-                                "Choose one supplied ID. Add the related observation only if it helps. " + reply
+                                "Select one supplied ID. Choose the related observation only if it adds useful context. "
+                                + reply
                             ),
                         },
                         {
                             "role": "user",
                             "content": json.dumps(
                                 {
-                                    "choices": {alternate: answers[alternate][0], topic: answers[topic][0]},
+                                    "choices": {candidate: answers[candidate][0][:240] for candidate in (alternate, topic)
+                                                if has_evidence(data, candidate)},
                                     "basis": basis,
                                 }
                             ),
                         },
                     ],
                     mode,
+                    max_output_tokens=120,
                 )
             candidate = response.strip()
             if mode == "json_object" or candidate.startswith("{"):
                 candidate = Choice.model_validate_json(candidate).id
-            if candidate in {topic, alternate}:
+            candidate = candidate.casefold()
+            if candidate in {topic, alternate} and has_evidence(data, candidate):
                 extra = candidate
                 status = "assisted"
         except (TimeoutError, ValidationError, ProviderError):
@@ -271,6 +350,11 @@ async def answer(data, topic, locale, state, *, assist=True):
         group = comparable_group(data)
         ids = {offer.listing_id for offer in group.current_offers} if group else set()
         sources = [row for row in data.supply if row.id in ids]
+    research = citations_for(data, topic)[:3]
+    if topic in RESEARCH_KINDS:
+        sources = []
+    if extra and extra != topic:
+        research.extend(row for row in citations_for(data, extra)[:3] if row not in research)
     return MarketAnswer(
         text=body,
         next_action=next_action,
@@ -279,4 +363,21 @@ async def answer(data, topic, locale, state, *, assist=True):
         sources=sources[:5],
         mode="assisted" if extra else "reviewed",
         ai_status=status,
+        research_sources=research,
     )
+
+
+def research_action(topic, locale):
+    actions = {
+        "research": ("Compare local prices with independently measured income and access barriers.",
+                     "Compara precios locales con ingresos medidos de forma independiente y barreras de acceso."),
+        "programme": ("Ask the documented organizations to confirm current coverage and eligibility.",
+                      "Pide a las organizaciones documentadas que confirmen la cobertura y los requisitos actuales."),
+        "wholesale": ("Ask for a dated bulk quote, minimum order and delivery terms.",
+                      "Solicita una cotización mayorista con fecha, pedido mínimo y condiciones de entrega."),
+        "sourcing": ("Request material specifications, test samples and a dated quote.",
+                     "Solicita especificaciones, muestras de prueba y una cotización con fecha."),
+        "trade": ("Check the product code and reporting partner before comparing trade observations.",
+                  "Comprueba el código de producto y el socio declarante antes de comparar las observaciones."),
+    }
+    return actions[topic][1 if locale == "es" else 0]

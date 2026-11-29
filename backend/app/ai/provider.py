@@ -16,6 +16,8 @@ class StructuredModeUnsupported(ProviderError):
 
 
 class AIProvider(Protocol):
-    async def complete(self, messages: Sequence[Message], mode: str) -> str: ...
+    async def complete(
+        self, messages: Sequence[Message], mode: str, *, max_output_tokens: int | None = None,
+    ) -> str: ...
 
     async def close(self) -> None: ...

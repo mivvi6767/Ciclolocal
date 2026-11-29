@@ -88,11 +88,14 @@ def save_report(payload: MarketReportRequest, request: Request, db: DB, token: T
             row.id == payload.opportunity_id for row in evidence.opportunities
         ):
             raise ApiError("opportunity_unavailable", 422)
+        report_evidence = evidence.model_copy(update={
+            "research": [row for row in evidence.research if not row.noncommercial_only],
+        })
         return {
             "filters": evidence.filters.model_dump(mode="json"),
             "purpose": payload.purpose,
             "opportunity_id": payload.opportunity_id,
-            "snapshot": evidence.model_dump(mode="json"),
+            "snapshot": report_evidence.model_dump(mode="json"),
         }
 
     row, key = plans.save_plan(db, actor, token, KIND, payload.client_request_id, payload, snapshot)

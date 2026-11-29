@@ -1,6 +1,6 @@
 import type { API, Language } from "@ciclolocal/api-client";
 
-export const marketTabs = ["overview", "demand", "supply", "pricing", "geographic", "opportunities", "sourcing", "analyst", "reports"] as const;
+export const marketTabs = ["overview", "economics", "supply", "pricing", "demand", "geographic", "wholesale", "sourcing", "opportunities", "analyst", "reports"] as const;
 export type MarketTab = typeof marketTabs[number];
 export const countryNames = {
   BZ: { en: "Belize", es: "Belice" }, GT: { en: "Guatemala", es: "Guatemala" },
@@ -13,6 +13,7 @@ const en = {
   title: "Market intelligence", navigation: "Business workspace", filters: "Report filters",
   overview: "Overview", demand: "Demand intelligence", supply: "Supply and retailers",
   pricing: "Competitive pricing", geographic: "Geographic intelligence", analyst: "AI analyst",
+  economics: "Economic indicators", wholesale: "Wholesale and procurement",
   distinct_products: "Distinct products", retailers: "Retailers", current_prices: "Current prices", dated_prices: "Dated prices",
   medianBudget: "Median reported budget band", medianPrice: "Median pack price", medianUnit: "Median price per unit",
   unitPrice: "Price per unit",
@@ -66,7 +67,7 @@ const en = {
   liveDemandEmpty: "No released live demand for this selection. The dashboard uses published aggregate reports.",
   liveSupplyEmpty: "No approved product listings for this selection. Consumer prototype listings require review before business use.",
   liveMapOnly: "Mapped locations show where retailers are. Listings and stock require separate evidence.",
-  askHint: "Which localities have the most recorded unmet requests for disposable pads?",
+  askHint: "What published evidence describes menstrual access in Belize?",
   answerBasis: "Evidence", nextAction: "Next action", reviewed: "Reviewed answer", assisted: "AI-assisted evidence selection",
   saveAnalysis: "Save analysis", saveDistribution: "Save distribution plan", saveOverview: "Save overview",
   saved: "Report saved", reportList: "Saved market reports", selectedReport: "Saved snapshot", noReports: "No saved market reports yet.",
@@ -81,6 +82,7 @@ const en = {
 const es: typeof en = {
   title: "Inteligencia de mercado", navigation: "Espacio de negocios", filters: "Filtros del informe",
   overview: "Resumen", demand: "Inteligencia de demanda", supply: "Oferta y comercios",
+  economics: "Indicadores económicos", wholesale: "Mayoreo y compras institucionales",
   pricing: "Precios competitivos", geographic: "Inteligencia geográfica", analyst: "Analista con IA",
   distinct_products: "Productos distintos", retailers: "Comercios", current_prices: "Precios vigentes", dated_prices: "Precios con fecha",
   medianBudget: "Rango mediano de presupuesto informado", medianPrice: "Precio mediano por paquete", medianUnit: "Precio mediano por unidad",
@@ -135,7 +137,7 @@ const es: typeof en = {
   liveDemandEmpty: "No hay demanda real publicada para esta selección. El panel usa informes agregados publicados.",
   liveSupplyEmpty: "No hay listados de productos aprobados para esta selección. Los listados del prototipo requieren revisión para su uso comercial.",
   liveMapOnly: "El mapa muestra dónde están los comercios. Los listados y el inventario requieren evidencia independiente.",
-  askHint: "¿Qué localidades registran más solicitudes sin opción de toallas desechables?",
+  askHint: "¿Qué evidencia publicada describe el acceso menstrual en Belice?",
   answerBasis: "Evidencia", nextAction: "Próxima acción", reviewed: "Respuesta revisada", assisted: "Selección de evidencia con IA",
   saveAnalysis: "Guardar análisis", saveDistribution: "Guardar plan de distribución", saveOverview: "Guardar resumen",
   saved: "Informe guardado", reportList: "Informes de mercado guardados", selectedReport: "Datos al guardar", noReports: "Todavía no tienes informes de mercado.",

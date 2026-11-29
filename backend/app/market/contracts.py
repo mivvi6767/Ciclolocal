@@ -16,6 +16,8 @@ from app.schemas import (
     Period,
 )
 
+from .research import MarketResearch
+
 Mode = Literal["demo", "live"]
 RegionCode = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
 BudgetBand = Literal["free", "low", "medium", "high"]
@@ -272,6 +274,7 @@ class MarketOverview(Contract):
     assortment: list[RetailerAssortment] = Field(default_factory=list)
     mapped_retailers: Count | None = None
     affordability_gaps: list[AffordabilityGap] = Field(default_factory=list)
+    research: list[MarketResearch] = Field(default_factory=list)
 
 
 class MarketQuestion(Contract):
@@ -288,6 +291,7 @@ class MarketAnswer(Contract):
     sources: list[SupplyEvidence]
     mode: Literal["reviewed", "assisted"]
     ai_status: Literal["ready", "assisted", "unavailable", "no_evidence"] = "unavailable"
+    research_sources: list[MarketResearch] = Field(default_factory=list)
 
 
 ReportPurpose = Literal["opportunity", "distribution", "overview", "category", "affordability", "pricing"]

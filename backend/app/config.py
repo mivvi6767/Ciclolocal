@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     stale_days: int = Field(30, ge=1, le=180)
     location_provider: Literal["local", "osm", "google"] = "osm"
     market_live_snapshot: Path | None = None
+    market_noncommercial_research: bool = False
 
     ai_enabled: bool = False
     ai_base_url: str = ""

@@ -1,0 +1,258 @@
+[
+  {
+    "country": "HN",
+    "kind": "finding",
+    "code": "potrerillos-pilot",
+    "label": {
+      "en": "Menstrual product access in Potrerillos",
+      "es": "Acceso a productos menstruales en Potrerillos"
+    },
+    "source": "International Journal of Environmental Research and Public Health",
+    "source_url": "https://doi.org/10.3390/ijerph22030374",
+    "reference_period": "2025",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "note": {
+      "en": "A rural clinic pilot identified barriers to accessing menstrual products and information.",
+      "es": "Un estudio piloto en una clínica rural identificó barreras de acceso a productos menstruales e información."
+    },
+    "limitation": {
+      "en": "Clinic-based pilot. No national estimate or current price.",
+      "es": "Estudio piloto en una clínica. Sin estimación nacional ni precios vigentes."
+    },
+    "geography": {
+      "en": "Potrerillos",
+      "es": "Potrerillos"
+    },
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "country": "NI",
+    "kind": "finding",
+    "code": "ongawa-hygiene",
+    "label": {
+      "en": "Affordability and rural menstrual hygiene",
+      "es": "Asequibilidad e higiene menstrual rural"
+    },
+    "source": "ONGAWA",
+    "source_url": "https://ongawa.org/wp-content/uploads/2023/05/GHM_Informe.pdf",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "note": {
+      "en": "The field assessment describes cost and limited access to sanitary pads among locally reported barriers.",
+      "es": "El diagnóstico de campo describe el costo y el acceso limitado a toallas sanitarias entre las barreras reportadas."
+    },
+    "limitation": {
+      "en": "Local qualitative evidence. No national price estimate.",
+      "es": "Evidencia cualitativa local. Sin estimación nacional de precios."
+    },
+    "geography": {
+      "en": "Rural study locations in Nicaragua",
+      "es": "Sitios rurales del estudio en Nicaragua"
+    }
+  },
+  {
+    "country": "PA",
+    "kind": "finding",
+    "code": "unfpa-emergency",
+    "label": {
+      "en": "Menstrual products in emergency response",
+      "es": "Productos menstruales en la respuesta a emergencias"
+    },
+    "source": "UNFPA Panamá",
+    "source_url": "https://panama.unfpa.org/es/news/la-higiene-y-salud-menstrual-importa",
+    "reference_period": "2021-05-28",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "note": {
+      "en": "UNFPA’s Panama office flagged gaps in how menstrual hygiene needs were addressed during the pandemic.",
+      "es": "La oficina de UNFPA en Panamá señaló carencias en la atención a las necesidades de higiene menstrual durante la pandemia."
+    },
+    "limitation": {
+      "en": "Policy commentary. No estimate of current local prevalence or prices.",
+      "es": "Comentario de política pública. Sin estimación de prevalencia local ni precios vigentes."
+    },
+    "geography": {
+      "en": "Panama office · broader emergency context",
+      "es": "Oficina de Panamá · contexto general de emergencias"
+    }
+  },
+  {
+    "country": "BZ",
+    "kind": "indicator",
+    "code": "BZ.CENSUS.POP.corozal",
+    "label": {
+      "en": "Corozal population",
+      "es": "Población de Corozal"
+    },
+    "source": "Statistical Institute of Belize · Population and Housing Census 2022",
+    "source_url": "https://sib.org.bz/wp-content/uploads/Census2022_Population.pdf",
+    "reference_period": "2022",
+    "observed_on": "2026-11-29",
+    "unit": "people",
+    "amount": "45310",
+    "verification": "published",
+    "note": {
+      "en": "District figure in the 2022 census preliminary results release.",
+      "es": "Cifra distrital de los resultados preliminares del censo de 2022."
+    },
+    "limitation": {
+      "en": "Historical census count; no estimate of menstrual demand.",
+      "es": "Recuento censal histórico; no estima la demanda menstrual."
+    },
+    "geography": {
+      "en": "Corozal",
+      "es": "Corozal"
+    },
+    "noncommercial_only": true
+  },
+  {
+    "country": "BZ",
+    "kind": "indicator",
+    "code": "BZ.CENSUS.POP.orange-walk",
+    "label": {
+      "en": "Orange Walk population",
+      "es": "Población de Orange Walk"
+    },
+    "source": "Statistical Institute of Belize · Population and Housing Census 2022",
+    "source_url": "https://sib.org.bz/wp-content/uploads/Census2022_Population.pdf",
+    "reference_period": "2022",
+    "observed_on": "2026-11-29",
+    "unit": "people",
+    "amount": "54152",
+    "verification": "published",
+    "note": {
+      "en": "District figure in the 2022 census preliminary results release.",
+      "es": "Cifra distrital de los resultados preliminares del censo de 2022."
+    },
+    "limitation": {
+      "en": "Historical census count; no estimate of menstrual demand.",
+      "es": "Recuento censal histórico; no estima la demanda menstrual."
+    },
+    "geography": {
+      "en": "Orange Walk",
+      "es": "Orange Walk"
+    },
+    "noncommercial_only": true
+  },
+  {
+    "country": "BZ",
+    "kind": "indicator",
+    "code": "BZ.CENSUS.POP.belize",
+    "label": {
+      "en": "Belize District population",
+      "es": "Población de Distrito de Belice"
+    },
+    "source": "Statistical Institute of Belize · Population and Housing Census 2022",
+    "source_url": "https://sib.org.bz/wp-content/uploads/Census2022_Population.pdf",
+    "reference_period": "2022",
+    "observed_on": "2026-11-29",
+    "unit": "people",
+    "amount": "113630",
+    "verification": "published",
+    "note": {
+      "en": "District figure in the 2022 census preliminary results release.",
+      "es": "Cifra distrital de los resultados preliminares del censo de 2022."
+    },
+    "limitation": {
+      "en": "Historical census count; no estimate of menstrual demand.",
+      "es": "Recuento censal histórico; no estima la demanda menstrual."
+    },
+    "geography": {
+      "en": "Belize District",
+      "es": "Distrito de Belice"
+    },
+    "noncommercial_only": true
+  },
+  {
+    "country": "BZ",
+    "kind": "indicator",
+    "code": "BZ.CENSUS.POP.cayo",
+    "label": {
+      "en": "Cayo population",
+      "es": "Población de Cayo"
+    },
+    "source": "Statistical Institute of Belize · Population and Housing Census 2022",
+    "source_url": "https://sib.org.bz/wp-content/uploads/Census2022_Population.pdf",
+    "reference_period": "2022",
+    "observed_on": "2026-11-29",
+    "unit": "people",
+    "amount": "99105",
+    "verification": "published",
+    "note": {
+      "en": "District figure in the 2022 census preliminary results release.",
+      "es": "Cifra distrital de los resultados preliminares del censo de 2022."
+    },
+    "limitation": {
+      "en": "Historical census count; no estimate of menstrual demand.",
+      "es": "Recuento censal histórico; no estima la demanda menstrual."
+    },
+    "geography": {
+      "en": "Cayo",
+      "es": "Cayo"
+    },
+    "noncommercial_only": true
+  },
+  {
+    "country": "BZ",
+    "kind": "indicator",
+    "code": "BZ.CENSUS.POP.stann-creek",
+    "label": {
+      "en": "Stann Creek population",
+      "es": "Población de Stann Creek"
+    },
+    "source": "Statistical Institute of Belize · Population and Housing Census 2022",
+    "source_url": "https://sib.org.bz/wp-content/uploads/Census2022_Population.pdf",
+    "reference_period": "2022",
+    "observed_on": "2026-11-29",
+    "unit": "people",
+    "amount": "48162",
+    "verification": "published",
+    "note": {
+      "en": "District figure in the 2022 census preliminary results release.",
+      "es": "Cifra distrital de los resultados preliminares del censo de 2022."
+    },
+    "limitation": {
+      "en": "Historical census count; no estimate of menstrual demand.",
+      "es": "Recuento censal histórico; no estima la demanda menstrual."
+    },
+    "geography": {
+      "en": "Stann Creek",
+      "es": "Stann Creek"
+    },
+    "noncommercial_only": true
+  },
+  {
+    "country": "BZ",
+    "kind": "indicator",
+    "code": "BZ.CENSUS.POP.toledo",
+    "label": {
+      "en": "Toledo population",
+      "es": "Población de Toledo"
+    },
+    "source": "Statistical Institute of Belize · Population and Housing Census 2022",
+    "source_url": "https://sib.org.bz/wp-content/uploads/Census2022_Population.pdf",
+    "reference_period": "2022",
+    "observed_on": "2026-11-29",
+    "unit": "people",
+    "amount": "37124",
+    "verification": "published",
+    "note": {
+      "en": "District figure in the 2022 census preliminary results release.",
+      "es": "Cifra distrital de los resultados preliminares del censo de 2022."
+    },
+    "limitation": {
+      "en": "Historical census count; no estimate of menstrual demand.",
+      "es": "Recuento censal histórico; no estima la demanda menstrual."
+    },
+    "geography": {
+      "en": "Toledo",
+      "es": "Toledo"
+    },
+    "noncommercial_only": true
+  }
+]

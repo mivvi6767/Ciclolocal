@@ -18,7 +18,9 @@ class OpenAICompatible:
             max_retries=settings.ai_max_retries,
         )
 
-    async def complete(self, messages: Sequence[Message], mode: str) -> str:
+    async def complete(
+        self, messages: Sequence[Message], mode: str, *, max_output_tokens: int | None = None,
+    ) -> str:
         options = {}
         if mode == "json_object":
             options["response_format"] = {"type": "json_object"}
@@ -36,7 +38,7 @@ class OpenAICompatible:
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=list(messages),
-                max_tokens=self.max_output_tokens,
+                max_tokens=min(max_output_tokens or self.max_output_tokens, self.max_output_tokens),
                 **options,
             )
         except BadRequestError:

@@ -1,0 +1,745 @@
+[
+  {
+    "country": "BZ",
+    "kind": "programme",
+    "code": "dfc-ywca",
+    "label": {
+      "en": "YWCA hygiene products drive",
+      "es": "Campaña de productos de higiene de la YWCA"
+    },
+    "source": "Development Finance Corporation Belize",
+    "source_url": "https://www.dfcbelize.org/dfc-donates-to-ywca-hygienic-products-drive/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "DFC documented a donation of hygiene supplies for the YWCA to distribute.",
+      "es": "DFC documentó una donación de artículos de higiene para su distribución por la YWCA."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "BZ",
+    "kind": "finding",
+    "code": "wash-school",
+    "label": {
+      "en": "School sanitation and menstrual hygiene",
+      "es": "Saneamiento escolar e higiene menstrual"
+    },
+    "source": "UNICEF Belize",
+    "source_url": "https://www.unicef.org/belize/water-sanitation-and-hygiene-wash",
+    "reference_period": "2018",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "UNICEF’s assessment identified the need for more private toilets, product availability and disposal bins in schools.",
+      "es": "La evaluación de UNICEF identificó la necesidad de mayor privacidad en los baños, más insumos y recipientes para residuos."
+    },
+    "limitation": {
+      "en": "Historical school assessment; no current prices or coverage estimate.",
+      "es": "Evaluación escolar histórica; sin precios actuales ni estimación de cobertura."
+    }
+  },
+  {
+    "country": "CR",
+    "kind": "programme",
+    "code": "cambiemos-regla",
+    "label": {
+      "en": "Cambiemos la Regla donation campaign",
+      "es": "Campaña de donación Cambiemos la Regla"
+    },
+    "source": "Grupo Mutual",
+    "source_url": "https://www.sostenible.gm.cr/2024/06/17/grupo-mutual-contribuye-en-la-campana-cambiemos-la-regla/",
+    "reference_period": "2024-06-17",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "Grupo Mutual reported its participation in a campaign for equitable access to menstrual products.",
+      "es": "Grupo Mutual informó de su participación en una campaña para el acceso equitativo a productos menstruales."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "CR",
+    "kind": "finding",
+    "code": "menstruacion-justicia",
+    "label": {
+      "en": "Menstruation and Justice law",
+      "es": "Ley de Menstruación y Justicia"
+    },
+    "source": "Imprenta Nacional de Costa Rica",
+    "source_url": "https://www.imprentanacional.go.cr/pub/2023/12/20/COMP_20_12_2023.html",
+    "reference_period": "2023-12-20",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The published law sets state responsibilities on menstrual health and access to menstrual products.",
+      "es": "La ley publicada establece responsabilidades del Estado en salud menstrual y acceso a productos menstruales."
+    },
+    "limitation": {
+      "en": "The legal text does not measure implementation or local stock.",
+      "es": "El texto legal no mide la ejecución ni las existencias locales."
+    }
+  },
+  {
+    "country": "GT",
+    "kind": "programme",
+    "code": "rural-school-kits",
+    "label": {
+      "en": "Rural school menstrual hygiene kits",
+      "es": "Kits de higiene menstrual en escuelas rurales"
+    },
+    "source": "UNICEF Guatemala",
+    "source_url": "https://www.unicef.org/guatemala/en/stories/menstrual-hygiene-key-keeping-more-girls-school",
+    "reference_period": "2026-05-21",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "Alta Verapaz",
+      "es": "Alta Verapaz"
+    },
+    "note": {
+      "en": "UNICEF and the Ministry of Education reported distributing reusable menstrual supplies and delivering education in rural schools.",
+      "es": "UNICEF y el Ministerio de Educación informaron de la distribución de insumos reutilizables y actividades educativas en escuelas rurales."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "GT",
+    "kind": "finding",
+    "code": "school-wash-2024",
+    "label": {
+      "en": "School water and sanitation gaps",
+      "es": "Brechas de agua y saneamiento escolar"
+    },
+    "source": "UNICEF Guatemala · Ministry of Education",
+    "source_url": "https://www.unicef.org/guatemala/en/stories/menstrual-hygiene-key-keeping-more-girls-school",
+    "reference_period": "2024",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "UNICEF cites the Ministry of Education reporting 5,386 schools without water and 21,651 without adequate sanitation, out of 35,922 nationwide.",
+      "es": "UNICEF cita al Ministerio de Educación: 5.386 escuelas sin agua y 21.651 sin saneamiento adecuado, de 35.922 en total."
+    },
+    "limitation": {
+      "en": "National school infrastructure figures, as cited by UNICEF. They do not count affected menstruating students.",
+      "es": "Cifras nacionales de infraestructura escolar citadas por UNICEF. No cuantifican a estudiantes menstruantes afectadas."
+    }
+  },
+  {
+    "country": "HN",
+    "kind": "programme",
+    "code": "pink-box",
+    "label": {
+      "en": "Pink Box Purpose reusable products and education",
+      "es": "Productos reutilizables y educación de Pink Box Purpose"
+    },
+    "source": "Pink Box Purpose",
+    "source_url": "https://www.pinkboxpurpose.org/period",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "Olanchito",
+      "es": "Olanchito"
+    },
+    "note": {
+      "en": "The organization describes reusable menstrual products and education for schools and communities in Honduras.",
+      "es": "La organización describe productos menstruales reutilizables y educación para escuelas y comunidades de Honduras."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "HN",
+    "kind": "procurement",
+    "code": "litb-2023-212412",
+    "label": {
+      "en": "UNICEF hygiene and dignity kit tender",
+      "es": "Licitación de kits de higiene y dignidad de UNICEF"
+    },
+    "source": "UNICEF · United Nations Global Marketplace",
+    "source_url": "https://www.ungm.org/Public/Notice/212412",
+    "reference_period": "2023",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "UNICEF published a solicitation for delivery of hygiene and dignity kits to multiple municipalities.",
+      "es": "UNICEF publicó una licitación para entregar kits de higiene y dignidad en varios municipios."
+    },
+    "limitation": {
+      "en": "Tender notice only. No verified award, unit price or current ordering.",
+      "es": "Solo aviso de licitación. Sin adjudicación, precio unitario ni pedido vigente verificados."
+    }
+  },
+  {
+    "country": "SV",
+    "kind": "programme",
+    "code": "teocinto-kits",
+    "label": {
+      "en": "Teocinto humanitarian menstrual hygiene kits",
+      "es": "Kits humanitarios de higiene menstrual en Teocinto"
+    },
+    "source": "UNICEF El Salvador",
+    "source_url": "https://www.unicef.org/elsalvador/historias/acceso-dignidad-y-esperanza-la-historia-de-leticia",
+    "reference_period": "2026-10-14",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "Teocinto, Santa Ana",
+      "es": "Teocinto, Santa Ana"
+    },
+    "note": {
+      "en": "UNICEF and World Vision documented providing menstrual supplies through a humanitarian response in Santa Ana.",
+      "es": "UNICEF y Visión Mundial documentaron la entrega de insumos menstruales en una respuesta humanitaria en Santa Ana."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "SV",
+    "kind": "finding",
+    "code": "teocinto-water",
+    "label": {
+      "en": "Water access and menstrual hygiene in Teocinto",
+      "es": "Acceso al agua e higiene menstrual en Teocinto"
+    },
+    "source": "UNICEF El Salvador",
+    "source_url": "https://www.unicef.org/elsalvador/historias/acceso-dignidad-y-esperanza-la-historia-de-leticia",
+    "reference_period": "2026-10-14",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "Teocinto, Santa Ana",
+      "es": "Teocinto, Santa Ana"
+    },
+    "note": {
+      "en": "A local case report describes how water scarcity and the cost of essentials can make menstrual hygiene at school more difficult.",
+      "es": "Un informe de caso describe cómo la escasez de agua y el costo de artículos básicos dificultan la higiene menstrual escolar."
+    },
+    "limitation": {
+      "en": "Individual case; no national prevalence or price estimate.",
+      "es": "Caso individual; sin estimación nacional de prevalencia ni precios."
+    }
+  },
+  {
+    "country": "NI",
+    "kind": "programme",
+    "code": "unfpa-kits",
+    "label": {
+      "en": "UNFPA dignity kit handover",
+      "es": "Entrega de kits de dignidad del UNFPA"
+    },
+    "source": "UNFPA Nicaragua",
+    "source_url": "https://nicaragua.unfpa.org/es/news/unfpa-reafirma-su-compromiso-con-el-bienestar-de-las-adolescentes-y-mujeres-de-nicaragua",
+    "reference_period": "2026-05-11",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "UNFPA reported a targeted handover of dignity kits for women and adolescents.",
+      "es": "El UNFPA informó de una entrega dirigida de kits de dignidad para mujeres y adolescentes."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "NI",
+    "kind": "programme",
+    "code": "good-neighbors",
+    "label": {
+      "en": "Salud menstrual para todas",
+      "es": "Salud menstrual para todas"
+    },
+    "source": "Good Neighbors Nicaragua",
+    "source_url": "https://goodneighbors.org.ni/salud-menstrual-para-todas/",
+    "reference_period": "2024",
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "Good Neighbors documented a menstrual health initiative.",
+      "es": "Good Neighbors documentó una iniciativa de salud menstrual."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "PA",
+    "kind": "programme",
+    "code": "municipal-shelters",
+    "label": {
+      "en": "Menstrual products for shelter residents",
+      "es": "Productos menstruales para residentes de albergues"
+    },
+    "source": "Municipio de Panamá",
+    "source_url": "https://mupa.gob.pa/mas-de-500-ninas-y-adolescentes-que-viven-en-albergues-recibiran-toallas-sanitarias-y-productos-de-higiene-intima/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "published",
+    "geography": {
+      "en": "Ciudad de Panamá",
+      "es": "Ciudad de Panamá"
+    },
+    "note": {
+      "en": "The municipality announced plans to provide menstrual pads and hygiene products to shelter residents.",
+      "es": "El municipio anunció planes para entregar toallas sanitarias y productos de higiene a residentes de albergues."
+    },
+    "limitation": {
+      "en": "Documented activity. Current distribution, eligibility and stock have not been verified.",
+      "es": "Actividad documentada. La distribución actual, los requisitos y las existencias no se han verificado."
+    }
+  },
+  {
+    "country": "BZ",
+    "kind": "supplier",
+    "code": "spiez",
+    "label": {
+      "en": "Spiez Pharmaceuticals",
+      "es": "Spiez Pharmaceuticals"
+    },
+    "source": "Spiez Pharmaceuticals",
+    "source_url": "https://www.spiezpharma.com/products",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "Belize City",
+      "es": "Belize City"
+    },
+    "note": {
+      "en": "Its wholesale distribution catalogue lists sanitary pads and liners.",
+      "es": "Su catálogo de distribución mayorista incluye toallas sanitarias y protectores diarios."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "BZ",
+    "kind": "supplier",
+    "code": "grace",
+    "label": {
+      "en": "GraceKennedy Belize",
+      "es": "GraceKennedy Belize"
+    },
+    "source": "GraceKennedy Belize",
+    "source_url": "https://www.gracekennedybelize.com/products/personal-care-hygiene/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "Personal-care distribution lead. Specific menstrual product lines require confirmation.",
+      "es": "Contacto de distribución de cuidado personal. Se deben confirmar las líneas menstruales."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "CR",
+    "kind": "supplier",
+    "code": "ciclica",
+    "label": {
+      "en": "Cíclica",
+      "es": "Cíclica"
+    },
+    "source": "Cíclica",
+    "source_url": "https://ciclicaoficial.com/pages/ser-distribuidor",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The menstrual products business publishes a distributor enquiry page.",
+      "es": "El negocio de productos menstruales publica un formulario para distribuidores."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "CR",
+    "kind": "supplier",
+    "code": "foemi",
+    "label": {
+      "en": "Foemi",
+      "es": "Foemi"
+    },
+    "source": "Foemi",
+    "source_url": "https://foemicr.com/collections/toallas-de-tela-foemi",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The catalogue includes reusable cloth menstrual pads.",
+      "es": "El catálogo incluye toallas menstruales de tela reutilizables."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "GT",
+    "kind": "supplier",
+    "code": "admark",
+    "label": {
+      "en": "Admark",
+      "es": "Admark"
+    },
+    "source": "Admark",
+    "source_url": "https://admark.com.gt/product-category/cuidado-personal/toallas-sanitarias/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The distribution business publishes a menstrual hygiene category.",
+      "es": "La distribuidora publica una categoría de higiene menstrual."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "GT",
+    "kind": "supplier",
+    "code": "aletse",
+    "label": {
+      "en": "Aletse’s",
+      "es": "Aletse’s"
+    },
+    "source": "Aletse’s",
+    "source_url": "https://copasmenstrualesgt.com/tienda-2/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The specialty shop lists reusable menstrual products.",
+      "es": "La tienda especializada ofrece productos menstruales reutilizables."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "HN",
+    "kind": "supplier",
+    "code": "caracol-knits",
+    "label": {
+      "en": "Caracol Knits",
+      "es": "Caracol Knits"
+    },
+    "source": "Caracol Knits",
+    "source_url": "https://www.caracolknits.com/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "Cortés",
+      "es": "Cortés"
+    },
+    "note": {
+      "en": "Textile manufacturer publishes yarn and knit fabric capabilities. Confirm suitability for menstrual products.",
+      "es": "Fabricante textil con capacidad de producir hilo y tejidos de punto. Confirma la idoneidad para productos menstruales."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "textile"
+  },
+  {
+    "country": "HN",
+    "kind": "supplier",
+    "code": "musa",
+    "label": {
+      "en": "Musa Íntimos",
+      "es": "Musa Íntimos"
+    },
+    "source": "Musa Íntimos",
+    "source_url": "https://www.musaintimoshn.com/products/copa-menstrual",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "Specialty business publishes a menstrual cup page.",
+      "es": "El negocio especializado publica una página de copa menstrual."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "SV",
+    "kind": "supplier",
+    "code": "ecosv",
+    "label": {
+      "en": "The Eco Shop",
+      "es": "The Eco Shop"
+    },
+    "source": "The Eco Shop",
+    "source_url": "https://www.theecoshopsv.com/collections/menstruacion-sostenible",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The specialty retailer carries several reusable menstrual product categories.",
+      "es": "La tienda especializada presenta varias categorías de productos menstruales reutilizables."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "SV",
+    "kind": "supplier",
+    "code": "iusa",
+    "label": {
+      "en": "Industrias Unidas",
+      "es": "Industrias Unidas"
+    },
+    "source": "Industrias Unidas",
+    "source_url": "https://www.iusa.com.sv/faqs",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The textile manufacturer publishes yarn and fabric capabilities. Confirm absorbency, composition and suitability.",
+      "es": "El fabricante textil publica capacidad de producir hilos y telas. Confirma absorción, composición e idoneidad."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "textile"
+  },
+  {
+    "country": "NI",
+    "kind": "supplier",
+    "code": "jiron",
+    "label": {
+      "en": "Distribuidora Jirón",
+      "es": "Distribuidora Jirón"
+    },
+    "source": "Distribuidora Jirón",
+    "source_url": "https://distribuidorajiron.com.ni/es/214-toalla-sanitaria",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The distributor publishes a menstrual pad and liner category.",
+      "es": "La distribuidora publica una categoría de toallas y protectores diarios."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "NI",
+    "kind": "supplier",
+    "code": "texnica",
+    "label": {
+      "en": "Texnica",
+      "es": "Texnica"
+    },
+    "source": "Texnica",
+    "source_url": "https://www.texnica.com/product-catalog.html",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "Managua",
+      "es": "Managua"
+    },
+    "note": {
+      "en": "The textile and garment manufacturer publishes its product catalogue.",
+      "es": "El fabricante de textiles y prendas publica su catálogo."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "textile"
+  },
+  {
+    "country": "PA",
+    "kind": "supplier",
+    "code": "yoni",
+    "label": {
+      "en": "Yoni PTY",
+      "es": "Yoni PTY"
+    },
+    "source": "Yoni PTY",
+    "source_url": "https://yonipty.com/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The specialty shop lists absorbent underwear, menstrual cups and discs.",
+      "es": "La tienda especializada presenta ropa interior absorbente, copas y discos menstruales."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  },
+  {
+    "country": "PA",
+    "kind": "supplier",
+    "code": "amapola",
+    "label": {
+      "en": "Amapola Panamá",
+      "es": "Amapola Panamá"
+    },
+    "source": "Amapola Panamá",
+    "source_url": "https://amapolapanama.com/menstruacion-e-higiene-intima/",
+    "reference_period": null,
+    "observed_on": "2026-11-29",
+    "unit": "records",
+    "verification": "lead",
+    "geography": {
+      "en": "National",
+      "es": "Nacional"
+    },
+    "note": {
+      "en": "The specialty shop lists reusable menstrual products across several categories.",
+      "es": "La tienda especializada presenta productos menstruales reutilizables de varias categorías."
+    },
+    "limitation": {
+      "en": "Directory lead. Confirm pricing, minimum order, coverage and suitability with the supplier.",
+      "es": "Contacto preliminar. Confirma precios, pedido mínimo, cobertura e idoneidad con el proveedor."
+    },
+    "supplier_focus": "product"
+  }
+]

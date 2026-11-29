@@ -1,0 +1,60 @@
+[
+  {
+    "country": "CR",
+    "kind": "procurement",
+    "source": "Universidad de Costa Rica · Orden de Compra 2023-4203",
+    "source_url": "https://geco.ucr.ac.cr/geco/ServletArchivosTramite?dt=315300252342291327315348303183147150168162159135147183315300249303297351303330297315291183147165153162153147183348315336333204333297183336300306183336303342315333300333183150144150153",
+    "reference_period": "2023-08-21",
+    "observed_on": "2026-11-29",
+    "unit": "CRC",
+    "currency": "CRC",
+    "verification": "published",
+    "geography": {
+      "en": "University health and wellbeing office",
+      "es": "Oficina de Bienestar y Salud de la Universidad"
+    },
+    "limitation": {
+      "en": "Historical institutional price per pack before 2% VAT. Current retail and wholesale prices require separate evidence.",
+      "es": "Precio institucional histórico por paquete antes del IVA del 2 %. Los precios minoristas y mayoristas actuales requieren evidencia propia."
+    },
+    "code": "ucr-2023-4203-line11",
+    "label": {
+      "en": "University purchase order · daytime pads per pack",
+      "es": "Orden de compra universitaria · toallas diurnas por paquete"
+    },
+    "amount": "1060",
+    "note": {
+      "en": "The 2023 order lists six packs of daytime pads. Pack quantity is unspecified on this line.",
+      "es": "La orden de 2023 registra seis paquetes de toallas diurnas. No se especifica el contenido de cada paquete."
+    }
+  },
+  {
+    "country": "CR",
+    "kind": "procurement",
+    "source": "Universidad de Costa Rica · Orden de Compra 2023-4203",
+    "source_url": "https://geco.ucr.ac.cr/geco/ServletArchivosTramite?dt=315300252342291327315348303183147150168162159135147183315300249303297351303330297315291183147165153162153147183348315336333204333297183336300306183336303342315333300333183150144150153",
+    "reference_period": "2023-08-21",
+    "observed_on": "2026-11-29",
+    "unit": "CRC",
+    "currency": "CRC",
+    "verification": "published",
+    "geography": {
+      "en": "University health and wellbeing office",
+      "es": "Oficina de Bienestar y Salud de la Universidad"
+    },
+    "limitation": {
+      "en": "Historical institutional price per pack before 2% VAT. Current retail and wholesale prices require separate evidence.",
+      "es": "Precio institucional histórico por paquete antes del IVA del 2 %. Los precios minoristas y mayoristas actuales requieren evidencia propia."
+    },
+    "code": "ucr-2023-4203-line12",
+    "label": {
+      "en": "University purchase order · overnight pads per 10-pack",
+      "es": "Orden de compra universitaria · toallas nocturnas por paquete de 10"
+    },
+    "amount": "2600",
+    "note": {
+      "en": "The 2023 order lists five overnight pad packs of ten units each.",
+      "es": "La orden de 2023 registra cinco paquetes de toallas nocturnas de diez unidades cada uno."
+    }
+  }
+]

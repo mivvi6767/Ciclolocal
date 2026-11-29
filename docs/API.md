@@ -1,4 +1,4 @@
-# CicloLocal API v1 · contract 1.9.0
+# CicloLocal API v1 · contract 1.10.0
 
 ## Canonical grouping and guided search
 
@@ -124,3 +124,11 @@ The research archive uses the existing prototype catalogue contract. `GET /api/v
 `GET /api/v1/analytics/export` accepts overview filters and returns UTF-8 CSV with the same business session requirement, release thresholds and rate limit. `GET /api/v1/reports/{report_id}/export` accepts the saved report's owner session or valid recovery key. Both omit withheld values and individual events. Report creation also accepts `category`, `affordability` and `pricing`.
 
 The market assistant accepts `assist: false` for a reviewed evidence response without a provider call. `ai_status` indicates `ready`, `assisted`, `unavailable` or `no_evidence`. Existing callers that omit the flag may request optional enrichment as before. An empty evidence selection returns immediately.
+
+## Published country research in 1.10.0
+
+`GET /api/v1/analytics/overview` adds the optional `research` array. Each row identifies the country, geography, evidence type, stable source code, bilingual label and notes, verification date, source URL, reference period and limitations. Numeric rows include an exact decimal string, unit and relevant currency. Dated series retain earlier observations. Unknown dates and values are nullable. Entries with `verification: "lead"` need commercial or operational confirmation.
+
+The country selector scopes research. Locality, product category and monthly filters continue to scope observed retail and released consumer evidence. Research uses the published reference periods. The array is empty in the fictional demo and in the absence of eligible live sources. Noncommercial entries require `MARKET_NONCOMMERCIAL_RESEARCH=true` and are excluded from saved snapshots, CSV and AI provider prompts. Existing report snapshots can omit the new array.
+
+`POST /api/v1/analytics/assistant` adds `research_sources` alongside the existing dated supply references. Published figures and programme leads remain distinguishable from recorded consumer demand. The provider can select only eligible server-reviewed evidence. The same deterministic research and links are available when AI assistance is disabled or unavailable. [Regional coverage](REGIONAL_MARKET_RESEARCH.md)

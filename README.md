@@ -108,6 +108,8 @@ The guide also retrieves matching catalogue offers and verified community progra
 
 ## Import reviewed catalogue data
 
+The live business workspace includes separately reviewed [regional market research](docs/REGIONAL_MARKET_RESEARCH.md). Its JSON snapshots and dry-run importer use the configured Supabase database. Start the workspace in live mode to see country indicators, supplier leads and documented distribution. Enable `MARKET_NONCOMMERCIAL_RESEARCH=true` only for noncommercial prototype use to include restricted sources such as bilateral trade.
+
 The [reviewed November 28 manifest](data/catalogue/2026-11-28-preview.json) contains attributed retailer and programme evidence. From `backend` run `python -m app.catalogue.import_preview ../data/catalogue/2026-11-28-preview.json` to validate and roll back. Add `--apply` to persist the reviewed prototype records. [Import runbook](docs/PROTOTYPE_INGESTION.md)
 
 ## Populate the real prototype catalogue

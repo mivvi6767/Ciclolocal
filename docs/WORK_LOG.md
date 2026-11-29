@@ -510,3 +510,24 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **WHY** The local live endpoint returned HTTP 200 with no released demand or approved product listings. Its mapped shops are a separate evidence layer. The assistant was waiting for optional model context before displaying a valid answer.
 
 - Status DONE for diagnosis, remediation and local audit. The reviewed answer now arrives independently of optional AI. The live selection returns its evidence limitation promptly and bypasses Spur. Highest-price queries now use the highest eligible observed offer. No publication changes or database migration. Specification deviations: None. See the [site audit](SITE_AUDIT.md) and [test results](TEST_RESULTS.md).
+
+### 2026-11-29T02:25:27-05:00 — Codex — Populate regional market research
+
+- Status IN PROGRESS on main at 9662256. Preserve existing editor and ignore-file edits.
+- **WHAT** Diagnose the seven country dashboards, collect approved external evidence and expose it independently of the existing supply and demand streams.
+- **HOW** Use official downloadable statistics, review primary-source facts and reuse current publication controls. Stage dated research snapshots with units, links and limitations. Rehearse and verify schema changes, import transactionally, and test all seven countries and the analyst.
+- **WHY** Supabase has 115 visible consumer prototype offers in six countries, zero approved business listings, 18 pending programme leads and zero released live demand rows. The business dashboard needs a separate source-attributed research stream, including when retailer or demand evidence is absent.
+
+#### 2026-11-29T02:39:15-05:00 — Import and publication milestone
+
+- **WHAT** Collected and verified 275 published observations and leads. Applied additive migration 0010 to the configured Supabase project.
+- **HOW** Validated three JSON snapshots, applied them and replayed them with 239, 27 and 9 unchanged records. Checked revision, schema drift, index, row-level security and anon/authenticated grants. Retried an intermittent Supabase DNS resolution failure using the currently resolved pooler address without editing credentials.
+- **WHY** Each country can now display attributed published research independently of the empty live offer and demand streams. Due to source conditions, bilateral trade and Belize district counts use an explicitly enabled noncommercial prototype flag. See DEV-019.
+
+#### 2026-11-29 — Research dashboard and verification
+
+- Status DONE for the researched country dashboard and Supabase import. PARTIAL against the broader evidence targets. See DEV-019 for current prices, business publication, geographic gaps and source limitations.
+- **WHAT** Added the business API 1.10.0 research and citations fields, bilingual research and procurement views, a district chart and topic-aware sourced summaries. Verified and imported two further historical Costa Rican institutional price lines, bringing the total to 277. The reviewer replay added zero duplicates.
+- **HOW** The authenticated overview queries country research separately from approved product observations and released demand. The assistant presents deterministic cited answers promptly and bounds optional provider selection. The live browser was tested on port 3000 with Supabase API 8306, and the isolated fictional browser on port 3202 with API 8421.
+- **WHY** Published economic and procurement facts and unconfirmed distribution and supplier leads remain separate from claims about current prices, retail stock and consumer demand.
+- **Tests** Ruff, 83 backend tests including PostgreSQL and SQLite migration coverage, typechecking, Next.js build, and four Playwright checks passed. Direct Spur responded in 14.1 seconds with a valid short research selection. The FastAPI path used the reviewed fallback, with the last deterministic response in 0.74 seconds. See [observed results](TEST_RESULTS.md) and [coverage](REGIONAL_MARKET_RESEARCH.md).

@@ -2,6 +2,10 @@
 
 The application uses the existing PostgreSQL database through SQLAlchemy. Alembic owns the schema. An HTTPS Supabase project URL and Data API key cannot authenticate a PostgreSQL migration. The configured project is recorded as `https://[redacted].supabase.co`. On November 28, 2026, the configured Supabase PostgreSQL 17 database was confirmed through its session pooler. Its public schema had no existing tables. Alembic applied revisions 0001 through 0004 and verified the head, schema and access controls. Revision 0005 subsequently added retailer branches, distribution locations and PostGIS. All existing records and counts were retained. The hosted listing, retailer, program, plan and demand tables were empty at verification.
 
+## Revision 0010
+
+Adds `market_research` with country and evidence-kind constraints, a stable observation key and a country-kind index. Row-level security is enabled and direct `anon` and `authenticated` table reads are denied. The migration leaves existing retail, geography, programme and demand records intact. Downgrade requires exporting and moving the populated research first. The configured Supabase database was verified at 0010 with no new upgrade operations. [Regional data and importer](REGIONAL_MARKET_RESEARCH.md)
+
 ## Revision 0008
 
 Adds the private semantic decision queue and scope-bound product and variant membership. Composite foreign keys point at existing records and the audit decision. Indexes support pending work and canonical membership lookups. RLS is enabled and standard Data API roles lack access. The migration adds tables without rewriting catalogue rows. The configured project is at 0008 and Alembic reported no schema drift. [Foemi reconciliation](FOEMI_RECONCILIATION.md)

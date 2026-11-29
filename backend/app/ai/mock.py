@@ -8,7 +8,9 @@ class MockProvider:
         self.replies = iter(replies)
         self.calls: list[tuple[list[Message], str]] = []
 
-    async def complete(self, messages: Sequence[Message], mode: str) -> str:
+    async def complete(
+        self, messages: Sequence[Message], mode: str, *, max_output_tokens: int | None = None,
+    ) -> str:
         self.calls.append((list(messages), mode))
         reply = next(self.replies, ProviderError())
         if isinstance(reply, Exception):

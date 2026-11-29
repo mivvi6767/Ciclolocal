@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CicloLocal API",
-    "version": "1.9.0"
+    "version": "1.10.0"
   },
   "paths": {
     "/health": {
@@ -5557,6 +5557,13 @@
             ],
             "title": "Ai Status",
             "default": "unavailable"
+          },
+          "research_sources": {
+            "items": {
+              "$ref": "#/components/schemas/MarketResearch"
+            },
+            "type": "array",
+            "title": "Research Sources"
           }
         },
         "additionalProperties": false,
@@ -6167,6 +6174,13 @@
             },
             "type": "array",
             "title": "Affordability Gaps"
+          },
+          "research": {
+            "items": {
+              "$ref": "#/components/schemas/MarketResearch"
+            },
+            "type": "array",
+            "title": "Research"
           }
         },
         "additionalProperties": false,
@@ -6465,6 +6479,203 @@
           "filters"
         ],
         "title": "MarketReportSummary"
+      },
+      "MarketResearch": {
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "BZ",
+              "GT",
+              "HN",
+              "SV",
+              "NI",
+              "CR",
+              "PA"
+            ],
+            "title": "Country"
+          },
+          "geography": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "indicator",
+              "trade",
+              "finding",
+              "supplier",
+              "programme",
+              "procurement",
+              "wholesale",
+              "material"
+            ],
+            "title": "Kind"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+            "title": "Code"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1,
+            "title": "Source"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Source Url"
+          },
+          "reference_period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Period"
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Observed On"
+          },
+          "source_updated_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Updated On"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "people",
+              "percent",
+              "USD",
+              "EUR",
+              "USD_2015",
+              "BZD",
+              "CRC",
+              "GTQ",
+              "HNL",
+              "NIO",
+              "records"
+            ],
+            "title": "Unit"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "USD",
+                  "EUR",
+                  "BZD",
+                  "CRC",
+                  "GTQ",
+                  "HNL",
+                  "NIO"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "published",
+              "lead"
+            ],
+            "title": "Verification"
+          },
+          "note": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "limitation": {
+            "$ref": "#/components/schemas/LocalText"
+          },
+          "license_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Url"
+          },
+          "noncommercial_only": {
+            "type": "boolean",
+            "title": "Noncommercial Only",
+            "default": false
+          },
+          "supplier_focus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "product",
+                  "textile"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Focus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "country",
+          "geography",
+          "kind",
+          "code",
+          "label",
+          "source",
+          "source_url",
+          "observed_on",
+          "unit",
+          "verification",
+          "note",
+          "limitation"
+        ],
+        "title": "MarketResearch"
       },
       "MarketSavedReport": {
         "properties": {

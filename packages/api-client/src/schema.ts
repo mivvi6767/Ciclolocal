@@ -1473,6 +1473,8 @@ export interface components {
              * @enum {string}
              */
             ai_status: "ready" | "assisted" | "unavailable" | "no_evidence";
+            /** Research Sources */
+            research_sources?: components["schemas"]["MarketResearch"][];
         };
         /** MarketFilter */
         MarketFilter: {
@@ -1619,6 +1621,8 @@ export interface components {
             mapped_retailers?: number | null;
             /** Affordability Gaps */
             affordability_gaps?: components["schemas"]["AffordabilityGap"][];
+            /** Research */
+            research?: components["schemas"]["MarketResearch"][];
         };
         /** MarketPriceRange */
         MarketPriceRange: {
@@ -1724,6 +1728,64 @@ export interface components {
             filters: components["schemas"]["MarketFilter"];
             /** Opportunity Id */
             opportunity_id?: string | null;
+        };
+        /** MarketResearch */
+        MarketResearch: {
+            /**
+             * Country
+             * @enum {string}
+             */
+            country: "BZ" | "GT" | "HN" | "SV" | "NI" | "CR" | "PA";
+            geography: components["schemas"]["LocalText"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "indicator" | "trade" | "finding" | "supplier" | "programme" | "procurement" | "wholesale" | "material";
+            /** Code */
+            code: string;
+            label: components["schemas"]["LocalText"];
+            /** Source */
+            source: string;
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /** Reference Period */
+            reference_period?: string | null;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /** Source Updated On */
+            source_updated_on?: string | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "people" | "percent" | "USD" | "EUR" | "USD_2015" | "BZD" | "CRC" | "GTQ" | "HNL" | "NIO" | "records";
+            /** Currency */
+            currency?: ("USD" | "EUR" | "BZD" | "CRC" | "GTQ" | "HNL" | "NIO") | null;
+            /** Amount */
+            amount?: string | null;
+            /**
+             * Verification
+             * @enum {string}
+             */
+            verification: "published" | "lead";
+            note: components["schemas"]["LocalText"];
+            limitation: components["schemas"]["LocalText"];
+            /** License Url */
+            license_url?: string | null;
+            /**
+             * Noncommercial Only
+             * @default false
+             */
+            noncommercial_only: boolean;
+            /** Supplier Focus */
+            supplier_focus?: ("product" | "textile") | null;
         };
         /** MarketSavedReport */
         MarketSavedReport: {

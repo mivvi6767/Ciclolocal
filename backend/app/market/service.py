@@ -31,6 +31,7 @@ from .contracts import (
     SupplyEvidence,
 )
 from .intelligence import affordability_gaps, budget_medians, comparable_prices, retailer_assortment
+from .research import records_for
 
 
 def budget_count(currency, band, requests):
@@ -412,6 +413,7 @@ def opportunities_for(cells, supply, affordability):
 def overview(db, filters, settings, now):
     database_listings = []
     mapped_retailers = None
+    research = []
     if filters.mode == "demo":
         names = {
             row.id: row.data["name"]
@@ -433,6 +435,7 @@ def overview(db, filters, settings, now):
             and (row.stock_observed_at is None or row.stock_observed_at <= now.date())
         ]
         if settings.catalogue_scope == "live":
+            research = records_for(db, filters.country, include_noncommercial=settings.market_noncommercial_research)
             combined = {row.id: row for row in supply}
             database_listings = live_supply(db, filters.country, now, settings.stale_days)
             combined.update({row.id: row for row in database_listings})
@@ -560,4 +563,5 @@ def overview(db, filters, settings, now):
         supply=supply,
         supply_limited=not any(row.kind != "retailer" for row in supply),
         opportunities=opportunities_for(cells, supply, affordable),
+        research=research,
     )
