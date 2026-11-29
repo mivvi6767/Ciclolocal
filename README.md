@@ -145,6 +145,20 @@ From `backend`, activate the project virtual environment and run `python -m app.
 
 ## Independent deployment
 
+### Fictional demo on Railway
+
+Use a separate Railway project with PostgreSQL and three services named `api`, `website`, and `consumer`. Set each service's source root to the repository root. Point the API service to `/deploy/railway/api-demo.toml` and both frontend services to `/deploy/railway/frontend.toml`. These files specify the Dockerfiles and health endpoints. Reserve the three HTTPS service domains before building either frontend. [Railway monorepo setup](https://docs.railway.com/deployments/monorepo)
+
+| Service | Variables |
+| --- | --- |
+| `api` | `APP_ENV=production`, `DATASET_SCOPE=demo`, `DEMO_MODE=true`, `MARKET_REGIONAL_DEMO=true`, `INGESTION_ENABLED=false`, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `ALLOWED_ORIGINS=https://WEBSITE_DOMAIN,https://CONSUMER_DOMAIN` |
+| `website` | `CICLOLOCAL_SURFACE=website`, `NEXT_PUBLIC_API_URL=https://API_DOMAIN`, `NEXT_PUBLIC_MOBILE_URL=https://CONSUMER_DOMAIN` |
+| `consumer` | `CICLOLOCAL_SURFACE=consumer`, `EXPO_PUBLIC_API_URL=https://API_DOMAIN`, `EXPO_PUBLIC_SITE_URL=https://WEBSITE_DOMAIN` |
+
+Use the actual domains in the URLs and the actual database service name in the Railway reference. Keep any optional `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, and `AI_ENABLED` on the API service. The API pre-deploy step applies Alembic and seeds fictional fixtures against private PostgreSQL. After deployment, verify `/ready`, the business demo, and save and reopen a fictional access plan through the consumer URL. [Railway pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
+
+### Live deployment
+
 Public deployment uses the configured Supabase project, authorized hosting accounts and separate web, app and API origins. The collector runs as a separate private job. The [prototype collector](docs/PROTOTYPE_INGESTION.md) can start with an empty retailer registry. Set `INGESTION_MODE=production` for the commercial reviewed-source workflow.
 
 1. Confirm the configured Supabase project's direct or session PostgreSQL connection. Set `DATABASE_URL` as a backend secret and review the [migration preflight](docs/DATABASE_SCHEMA.md).

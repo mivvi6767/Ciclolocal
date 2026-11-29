@@ -8,6 +8,8 @@
 **/dist
 **/out
 **/.expo
+**/build
+**/test-results
 .pgdata
 **/*.sqlite*
 **/*.db

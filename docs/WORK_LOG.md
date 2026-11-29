@@ -653,3 +653,22 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 - **HOW** Verified the restore copy and Git bundle under `%LOCALAPPDATA%/CicloLocal/Backups/Kdubs-pre-integration-20261129-112255-copy`. See its `RESTORE.txt` and bundle checksum. The environment files, `.gitignore` and `.vscode/settings.json` still match the restore copy byte for byte. Ruff, 88 backend tests, workspace typecheck, three web builds, the Expo export, six browser tests and the combined loopback smoke passed. [Commands and limitations](TEST_RESULTS.md)
 - **WHY** The existing ports remain available with the merged API. The map needs an eligible branch source to show a live point. The archive's reported extra branches had no accompanying import artifact and were not assumed present.
 - The local dashboards are on 3202 and 3000. Use the documented optional host commands to rehearse the combined exports again. Public hosting, live Google review and hosted catalogue imports were outside this run.
+
+### 2026-11-29T11:56:21-05:00 — Codex — Railway fictional demo and repository rename
+
+- Status IN PROGRESS on `main` at `7304f90`. Preserve the two pre-existing local settings edits. The user requested a new Railway project, fictional demo data and the GitHub repository name `Ciclolocal`.
+- **WHAT** Prepare Railway builds for API, website and the consumer app. Use a separate managed PostgreSQL demo database and rename the existing GitHub repository in place.
+- **HOW** Verify the Railway CLI session and the GitHub repository owner's permissions, reuse the containerized API and static workspace exports, and apply migrations and fictional seed only to the new demo database. Verify build outputs and the exact hosted URLs after deployment.
+- **WHY** Separate services preserve the independently hosted experiences. A new demo database keeps sample data and saved demo plans isolated. Railway account approval is pending. The GitHub connector can read the repository and lacks administrative permission.
+
+#### 2026-11-29T11:57:00-05:00 — Hosted demo configuration
+
+- **WHAT** Added Railway configuration for the demo API and the shared static frontend image. Railway authenticated account approval succeeded, and the `Ciclolocal` project was created. The GitHub connector reports read access without administration for the existing repository. Repository-owner GitHub authorization is pending.
+- **HOW** Build from the monorepo root. The API checks demo scope before migration and fake-data seeding. Both frontend builds receive their own public API and app links, and expose a static `/health` endpoint. Use the project-specific PostgreSQL service through a Railway variable reference. No Supabase credential is part of these deployment variables.
+- **WHY** The frontend builds remain independent and the hosted demo can preserve saved plans across deployments. See DEV-023 and the [Railway demo deployment instructions](../README.md#fictional-demo-on-railway).
+
+#### Railway provisioning and GitHub rename
+
+- **WHAT** Created the requested Railway project in the authorized workspace with private `Postgres` and `api`, `website`, and `consumer` services. Reserved a Railway HTTPS domain for each app service. GitHub renamed the existing repository to `mivvi6767/Ciclolocal` with its original repository ID, and local `origin` now uses the canonical URL.
+- **HOW** Railway CLI used the owner's browser-authorized session. GitHub used the repository owner's authenticated authorization and verified the repository ID after the rename. The deployment files are being checked before uploading committed source.
+- **WHY** Direct source uploads can deploy the current local release without publishing unrelated local commits or settings. The database service is dedicated to fictional application data.

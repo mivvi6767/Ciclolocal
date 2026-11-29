@@ -1,0 +1,6 @@
+:{$PORT:8080} {
+	encode zstd gzip
+	respond /health "ok" 200
+	root * /srv
+	file_server
+}

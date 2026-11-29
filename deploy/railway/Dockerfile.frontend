@@ -1,0 +1,34 @@
+FROM node:22-slim AS build
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY apps/web/package.json apps/web/package.json
+COPY apps/mobile/package.json apps/mobile/package.json
+COPY packages/api-client/package.json packages/api-client/package.json
+RUN npm ci --no-audit --no-fund
+
+COPY apps/web apps/web
+COPY apps/mobile apps/mobile
+COPY packages/api-client packages/api-client
+
+ARG CICLOLOCAL_SURFACE
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_MOBILE_URL
+ARG EXPO_PUBLIC_API_URL
+ARG EXPO_PUBLIC_SITE_URL
+ENV CI=1 NEXT_TELEMETRY_DISABLED=1 EXPO_NO_TELEMETRY=1 \
+    NEXT_PUBLIC_MARKET_MODE=demo EXPO_PUBLIC_DATASET_SCOPE=demo
+
+RUN case "$CICLOLOCAL_SURFACE" in \
+      website) \
+        test -n "$NEXT_PUBLIC_API_URL" && test -n "$NEXT_PUBLIC_MOBILE_URL" && \
+        npm run build -w @ciclolocal/web && mv apps/web/out /export ;; \
+      consumer) \
+        test -n "$EXPO_PUBLIC_API_URL" && test -n "$EXPO_PUBLIC_SITE_URL" && \
+        npm run build -w @ciclolocal/mobile && mv apps/mobile/dist /export ;; \
+      *) echo "Set CICLOLOCAL_SURFACE to website or consumer" >&2; exit 2 ;; \
+    esac
+
+FROM caddy:2-alpine
+COPY deploy/railway/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /export /srv
