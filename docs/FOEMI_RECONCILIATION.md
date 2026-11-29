@@ -17,3 +17,5 @@ Proposed repair is a canonical product projection with each named pack and its r
 ## Observed after migration
 
 Revision 0008 added the decision and membership tables. The Foemi audit required no memberships. FastAPI returned two grouped products, 16 distinct offers and all 16 genuine variants. The kit displayed once with 13 choices in the browser. A separate one-page Firecrawl price refresh rechecked each kit variant and added a dated observation to each one. It created zero listings and consumed one reported credit. The API exposed 29 observations across the 16 offers after refresh, including two per kit variant. The kit remains a reusable-pad multipack following the source evidence.
+
+On November 29, 2026, revision 0009 still contained one visible Foemi mixed kit product, 13 variants, 13 retailer offers and 26 kit price observations. The Playwright regression passed at phone and desktop widths and exposed all 13 variant choices and price history under one card. No Foemi merges or database migrations were needed for the follow-up.

@@ -456,3 +456,18 @@ Documentation starter provided to the team. Implementation, Git initialization, 
 
 - Added the checkout to GitHub Desktop and published the committed project to the signed-in account as the private `Kdubs` repository. Verified that Desktop configured `origin` and that the remote-tracking `main` points to the restore-point commit.
 - The restore point and reference files remain in the private local backup directory. The two pre-existing workspace edits remain uncommitted and were saved in the patch.
+
+### 2026-11-29T00:04:08-05:00 — Codex — Verify architecture with configured Spur GLM
+
+- Status IN PROGRESS on main at 4d71098 after the verified restore point. Preserve the local editor and ignore-file edits.
+- **WHAT** Recheck Foemi grouping and the current database, then exercise the existing semantic worker with the configured GLM model. Inspect queue eligibility before sending any catalogue facts.
+- **HOW** Use existing grouped product and ingestion services, bounded model requests with no Firecrawl recollection, read-only schema and catalogue checks, and focused tests. Verify proposed memberships in dry-run before applying any.
+- **WHY** The GLM connectivity test succeeded with the new timeout. The actual semantic contract and source gates need their own verification.
+
+#### 2026-11-29 — Foemi and Spur follow-up verified
+
+- Status PARTIAL, see DEV-015 for live structured acceptance and hosting. The Foemi grouped consumer result and semantic source eligibility corrections passed.
+- **WHAT** Rechecked 75 visible products, 115 offers and ten retailers before and after the worker checks. Foemi's kit is one canonical product with 13 valid variants, 13 offers and 26 price observations. The original repeated cards were the former flat per-offer rendering. No product or variant memberships changed.
+- **HOW** Source eligibility now gates each run's product and variant evidence. Held or superseded evidence stays in the audit. Previous-model provider failures can retry without reopening conflict reviews. Added `--stage` to bound a product or match check, and support for the provider's JSON-object response mode under the existing configuration. The approved processing run persisted 72 new product tasks and 110 match tasks. Its one attempted real product remained pending. A real match ran as a dry run and returned invalid or unsupported structured output. A separate synthetic comparison returned a validated same-variant result.
+- **WHY** A short successful GLM response establishes connectivity. A real catalogue decision still requires valid structured output and matching evidence. The root AI configuration was retained. No data correction was needed for the Foemi kit. Alembic remained at 0009 with no drift and no migration ran. The Belize discovery command planned one query offline and used zero Firecrawl credits.
+- **Verification** Ruff and 81 backend tests passed, including the isolated database migration fixtures and source-gate regression. The Foemi Chromium regression passed. FastAPI verified all seven country-filtered grouped payloads and returned real catalogue recommendations through the guide's deterministic fallback. See [test evidence](TEST_RESULTS.md).
